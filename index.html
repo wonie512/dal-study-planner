@@ -525,6 +525,13 @@ button[disabled] { opacity: .32; cursor: default; }
   -webkit-transition: opacity .18s ease, -webkit-transform .18s ease; transition: opacity .18s ease, transform .18s ease;
 }
 .stamp-toast.hide { opacity: 0; visibility: hidden; pointer-events: none; -webkit-transform: translateX(-50%) translateY(6px); transform: translateX(-50%) translateY(6px); }
+.stamp-toast.wb-toast { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; padding: 2px 4px 2px 14px; }
+.wb-toast span { display: block; padding: 10px 0; white-space: nowrap; }
+.toast-act {
+  min-height: 44px; padding: 0 12px; margin-left: 4px;
+  color: inherit; font-size: 13px; font-weight: 800; text-decoration: underline; white-space: nowrap;
+}
+.toast-act:active { opacity: .72; }
 @supports (padding: env(safe-area-inset-bottom)) {
   .stamp-toast { bottom: calc(78px + env(safe-area-inset-bottom)); }
 }
@@ -584,6 +591,25 @@ button[disabled] { opacity: .32; cursor: default; }
 .modal-foot { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: flex-end; justify-content: flex-end; margin-top: 8px; }
 .modal-foot > * + * { margin-left: 8px; }
 .modal-foot .spacer { -webkit-flex: 1 1 auto; flex: 1 1 auto; }
+
+/* ---------- 공부 더 추가하기 선택 시트 (할 일 추가 | 문제집 추가) ---------- */
+.choice-row { display: -webkit-flex; display: flex; margin: 6px -5px 0; }
+.choice-col { width: 50%; padding: 0 5px; }
+.choice-btn {
+  display: -webkit-flex; display: flex;
+  -webkit-flex-direction: column; flex-direction: column;
+  -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: center; justify-content: center;
+  width: 100%; min-height: 96px; padding: 12px 8px;
+  border: 1.5px solid #C6C6C1; border-radius: 14px;
+  background: #E5E5E1; color: #262624; text-align: center;
+  -webkit-transition: -webkit-transform .08s ease, background-color .15s ease;
+  transition: transform .08s ease, background-color .15s ease;
+}
+.choice-btn:active { background: #D5D5D0; -webkit-transform: scale(.97); transform: scale(.97); }
+.choice-btn svg { width: 26px; height: 26px; display: block; margin-bottom: 6px; color: #3D3D3A; }
+.choice-btn b { display: block; font-size: 16px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
+.choice-btn small { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 600; line-height: 1.3; color: #4D4D49; word-break: keep-all; }
 
 /* ---------- tablet landscape / desktop: single screen, no page scroll ---------- */
 @media (min-width: 760px) and (min-height: 480px) and (orientation: landscape) {
@@ -741,6 +767,10 @@ body.theme-dark .task.done .task-title { color: #A3A39C; }
 body.theme-dark .task-meta, body.theme-dark .amount { color: #C8C8C2; }
 body.theme-dark .empty-tasks { color: #C8C8C2; border-color: #52524D; background: #1E1E1C; }
 body.theme-dark .add-wide { border-color: #52524D; color: #ECECE8; background: #232321; }
+body.theme-dark .choice-btn { background: #2E2E2B; border-color: #52524D; color: #ECECE8; }
+body.theme-dark .choice-btn:active { background: #3E3E3A; }
+body.theme-dark .choice-btn svg { color: #ECECE8; }
+body.theme-dark .choice-btn small { color: #C8C8C2; }
 body.theme-dark .card-head h2 { color: #ECECE8; }
 body.theme-dark .dday-main:active, body.theme-dark .dday-row:active { background: #2E2E2B; }
 body.theme-dark .dday-label { color: #C8C8C2; }
@@ -854,7 +884,9 @@ body.theme-dark .star-pick.on { color: #ECECE8; }
     arrowLeft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     moon: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/></svg>',
-    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M18.6 5.4l-1.7 1.7M7.1 16.9l-1.7 1.7"/></svg>'
+    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M18.6 5.4l-1.7 1.7M7.1 16.9l-1.7 1.7"/></svg>',
+    list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5l2 2 3.5-4"/><path d="M13 7.5h7"/><path d="M4 16l2 2 3.5-4"/><path d="M13 16h7"/></svg>',
+    book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v16H7.5A2.5 2.5 0 0 0 5 21.5z"/><path d="M5 21.5A2.5 2.5 0 0 1 7.5 19H19"/><path d="M9 7.5h6"/><path d="M9 11h4"/></svg>'
   };
 
   var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -1175,13 +1207,34 @@ body.theme-dark .star-pick.on { color: #ECECE8; }
     render();
   }
   var stampToastTimer = null;
+  var wbToastTimer = null;
+  function hideToast() {
+    var t = $('stampToast');
+    if (!t) { return; }
+    addClass(t, 'hide');
+    if (stampToastTimer) { clearTimeout(stampToastTimer); stampToastTimer = null; }
+    if (wbToastTimer) { clearTimeout(wbToastTimer); wbToastTimer = null; }
+  }
   function showStampToast(msg) {
     var t = $('stampToast');
     if (!t) { return; }
+    if (wbToastTimer) { clearTimeout(wbToastTimer); wbToastTimer = null; }
+    removeClass(t, 'wb-toast');
     t.textContent = msg;
     removeClass(t, 'hide');
     if (stampToastTimer) { clearTimeout(stampToastTimer); }
-    stampToastTimer = setTimeout(function () { addClass(t, 'hide'); stampToastTimer = null; }, 2800);
+    stampToastTimer = setTimeout(hideToast, 2800);
+  }
+  /* 홈에서 문제집을 새로 저장했을 때: 자리를 잃지 않고 알려주고 문제집 탭으로 바로 갈 수 있는 토스트 */
+  function showWbToast() {
+    var t = $('stampToast');
+    if (!t) { return; }
+    if (stampToastTimer) { clearTimeout(stampToastTimer); stampToastTimer = null; }
+    t.innerHTML = '<span>문제집에 추가했어요!</span><button type="button" class="toast-act" data-act="tab" data-tab="workbooks">문제집 보기</button>';
+    addClass(t, 'wb-toast');
+    removeClass(t, 'hide');
+    if (wbToastTimer) { clearTimeout(wbToastTimer); }
+    wbToastTimer = setTimeout(hideToast, 4500);
   }
   function toggleStampManual(date) {
     var st = getStamp(date);
@@ -1324,7 +1377,7 @@ body.theme-dark .star-pick.on { color: #ECECE8; }
     h += stampButtonHTML(today);
     h += '</div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + tasks.length + '" aria-valuenow="' + done + '"><i style="width:' + pct + '%"></i></div></div>';
     h += taskListHTML(today, tasks);
-    if (tasks.length > 0) { h += '<button type="button" class="add-wide" data-act="add-task" data-date="' + today + '">+ 공부 더 추가하기</button>'; }
+    if (tasks.length > 0) { h += '<button type="button" class="add-wide" data-act="add-choice" data-date="' + today + '">+ 공부 더 추가하기</button>'; }
     h += '</section></div>';
 
     /* right 3 : 달이 해야 할 중요한 공부 + 미니 달력 */
@@ -1528,6 +1581,7 @@ body.theme-dark .star-pick.on { color: #ECECE8; }
   }
   function goHome() { setView('home'); }
   function handleTab(tabId) {
+    hideToast();
     if (state.view === tabId) { setView('home'); return; }
     if (tabId === 'calendar' && !state.calMonth) { state.calMonth = todayStr().slice(0, 7); }
     setView(tabId);
@@ -1582,6 +1636,15 @@ body.theme-dark .star-pick.on { color: #ECECE8; }
   }
 
   /* ---------- task modal ---------- */
+  function openAddChoice(date) {
+    var d = isValidYmd(date) ? date : todayStr();
+    var body = '';
+    body += '<div class="choice-row">';
+    body += '<div class="choice-col"><button type="button" class="choice-btn" id="choiceAddTask" data-act="choice-task" data-date="' + d + '">' + ICONS.list + '<b>할 일 추가</b><small>오늘의 공부 목록에</small></button></div>';
+    body += '<div class="choice-col"><button type="button" class="choice-btn" id="choiceAddWb" data-act="choice-wb">' + ICONS.book + '<b>문제집 추가</b><small>연산·맞춤법 문제집에</small></button></div>';
+    body += '</div>';
+    openModal('무엇을 추가할까요?', body, '');
+  }
   var taskModal = { date: null, id: null };
   function openTaskModal(date, id) {
     taskModal.date = date;
@@ -1688,10 +1751,11 @@ body.theme-dark .star-pick.on { color: #ECECE8; }
   }
 
   /* ---------- workbook modal / actions ---------- */
-  var wbModal = { id: null };
-  function openWorkbookModal(id) {
+  var wbModal = { id: null, fromHome: false };
+  function openWorkbookModal(id, fromHome) {
     var w = id ? findById(getWorkbooks(), id) : null;
     wbModal.id = id || null;
+    wbModal.fromHome = !!fromHome && !id;
     var body = '';
     body += '<label class="field"><span>문제집 이름</span><input id="wbName" type="text" maxlength="36" placeholder="예: 수학 연산 문제집" value="' + esc(w ? w.name : '') + '"></label>';
     body += '<label class="field"><span>과목</span><input id="wbSubject" type="text" maxlength="12" placeholder="수학, 국어, 영어…" value="' + esc(w ? w.subject : '') + '"></label>';
@@ -1725,8 +1789,10 @@ body.theme-dark .star-pick.on { color: #ECECE8; }
       wbs.push({ id: uid('w'), name: name, subject: subject, current: current, total: total });
     }
     saveWorkbooks(wbs);
+    var fromHome = wbModal.fromHome && !wbModal.id;
     closeModal();
     render();
+    if (fromHome) { showWbToast(); }
   }
   function deleteWorkbookModal() {
     var wbs = getWorkbooks();
@@ -1832,6 +1898,9 @@ body.theme-dark .star-pick.on { color: #ECECE8; }
       case 'toggle-task': toggleTask(el.getAttribute('data-date'), el.getAttribute('data-id')); break;
       case 'edit-task': openTaskModal(el.getAttribute('data-date'), el.getAttribute('data-id')); break;
       case 'add-task': openTaskModal(el.getAttribute('data-date'), null); break;
+      case 'add-choice': openAddChoice(el.getAttribute('data-date')); break;
+      case 'choice-task': openTaskModal(el.getAttribute('data-date'), null); break;
+      case 'choice-wb': openWorkbookModal(null, true); break;
       case 'move-task': moveTask(el.getAttribute('data-date'), el.getAttribute('data-id'), parseInt(el.getAttribute('data-dir'), 10)); break;
       case 'toggle-stamp': toggleStampManual(el.getAttribute('data-date')); break;
       case 'open-dday': openDdayModal(); break;
