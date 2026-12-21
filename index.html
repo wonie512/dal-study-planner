@@ -186,6 +186,10 @@ button[disabled] { opacity: .32; cursor: default; }
 }
 .stamp-btn.on .stamp { color: #3D3D3A; border-color: #3D3D3A; background: #E5E5E1; }
 .stamp-btn.on .stamp:before { opacity: .7; }
+.stamp-btn.locked { cursor: default; }
+.stamp-btn.locked .stamp { border-style: dashed; border-color: #BDBDB8; color: #666661; background: #EDEDEA; opacity: .72; }
+.stamp-btn.locked .stamp:before { opacity: .25; }
+.stamp-btn.locked:active .stamp { opacity: 1; }
 .stamp-btn.big .stamp { width: 56px; height: 56px; font-size: 12px; }
 .stamp-btn.big { width: 60px; height: 60px; min-width: 60px; }
 .stamp-btn.land .stamp { -webkit-animation: stampPop .55s ease; animation: stampPop .55s ease; }
@@ -314,7 +318,7 @@ button[disabled] { opacity: .32; cursor: default; }
 /* goals card */
 .goals-card { padding: 12px 14px 12px; }
 .card-head { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: space-between; justify-content: space-between; }
-.card-head h2 { font-size: 15px; font-weight: 800; letter-spacing: -.01em; color: #262624; }
+.card-head h2 { font-size: 15px; font-weight: 800; letter-spacing: -.01em; color: #262624; word-break: keep-all; overflow-wrap: break-word; }
 .dday-main { display: block; width: 100%; text-align: left; padding: 5px 8px 7px; margin: 3px 0 0; border-radius: 12px; }
 .dday-main:active { background: #E5E5E1; }
 .dday-label { display: block; font-size: 13px; font-weight: 800; color: #4D4D49; }
@@ -483,6 +487,20 @@ button[disabled] { opacity: .32; cursor: default; }
 .tab-emoji { font-size: 19px; line-height: 1; margin-bottom: 2px; }
 .tab-btn:active { -webkit-transform: scale(.97); transform: scale(.97); }
 
+/* ---------- 완주 도장 안내 토스트 ---------- */
+.stamp-toast {
+  position: fixed; left: 50%; bottom: 78px; z-index: 90;
+  max-width: 88vw; padding: 10px 16px; border-radius: 12px;
+  background: #262624; color: #F7F7F5; font-size: 13px; font-weight: 700; line-height: 1.4;
+  text-align: center; box-shadow: 0 8px 22px -10px rgba(38,38,36,.45);
+  -webkit-transform: translateX(-50%); transform: translateX(-50%);
+  -webkit-transition: opacity .18s ease, -webkit-transform .18s ease; transition: opacity .18s ease, transform .18s ease;
+}
+.stamp-toast.hide { opacity: 0; visibility: hidden; pointer-events: none; -webkit-transform: translateX(-50%) translateY(6px); transform: translateX(-50%) translateY(6px); }
+@supports (padding: env(safe-area-inset-bottom)) {
+  .stamp-toast { bottom: calc(78px + env(safe-area-inset-bottom)); }
+}
+
 /* ---------- modal (phone: bottom sheet) ---------- */
 .modal-layer { display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 100; }
 .modal-layer.open { display: block; }
@@ -638,6 +656,7 @@ button[disabled] { opacity: .32; cursor: default; }
   </main>
   <nav class="tabbar" aria-label="세부 메뉴"><div class="tabbar-inner" id="tabbarInner"></div></nav>
 </div>
+<div class="stamp-toast hide" id="stampToast" role="status" aria-live="polite"></div>
 
 <div class="modal-layer" id="modalLayer">
   <div class="modal-scrim" data-act="modal-close"></div>
@@ -890,15 +909,26 @@ button[disabled] { opacity: .32; cursor: default; }
     return 'D+' + (-diff);
   }
 
+  function taskProgressInfo(tasks) {
+    var done = 0, i;
+    for (i = 0; i < tasks.length; i++) { if (tasks[i].done) { done++; } }
+    return { total: tasks.length, done: done, remaining: tasks.length - done, allDone: tasks.length > 0 && done === tasks.length };
+  }
+  function stampLockReason(date) {
+    var p = taskProgressInfo(loadTasks(date));
+    if (p.allDone) { return ''; }
+    if (p.total === 0) { return '아직 할 일이 없어요. 할 일을 추가하면 완주 도장을 찍을 수 있어요!'; }
+    return '아직 ' + p.remaining + '개 남았어요. 모두 완료하면 도장을 찍을 수 있어요!';
+  }
   function reconcileStamp(date, tasks, opts) {
     opts = opts || {};
     var st = getStamp(date);
-    var allDone = tasks.length > 0;
-    for (var i = 0; i < tasks.length; i++) { if (!tasks[i].done) { allDone = false; break; } }
-    if (allDone && !st.on) {
+    var p = taskProgressInfo(tasks);
+    if (p.allDone && !st.on) {
       setStamp(date, { on: true, manual: false, at: new Date().toISOString() });
       if (opts.animate !== false) { stampAnimDay = date; }
-    } else if (!allDone && st.on && !st.manual) {
+    } else if (!p.allDone && st.on) {
+      /* 완주 도장은 모든 항목을 완료했을 때만 유지: 하나라도 미완료가 되면 떼어 낸다 */
       setStamp(date, { on: false, manual: false });
     }
   }
@@ -944,14 +974,27 @@ button[disabled] { opacity: .32; cursor: default; }
     saveTasks(date, tasks);
     render();
   }
+  var stampToastTimer = null;
+  function showStampToast(msg) {
+    var t = $('stampToast');
+    if (!t) { return; }
+    t.textContent = msg;
+    removeClass(t, 'hide');
+    if (stampToastTimer) { clearTimeout(stampToastTimer); }
+    stampToastTimer = setTimeout(function () { addClass(t, 'hide'); stampToastTimer = null; }, 2800);
+  }
   function toggleStampManual(date) {
     var st = getStamp(date);
     if (st.on) {
       setStamp(date, { on: false, manual: false, at: '' });
-    } else {
-      setStamp(date, { on: true, manual: true, at: new Date().toISOString() });
-      stampAnimDay = date;
+      render();
+      return;
     }
+    /* 미완료 항목이 남아 있거나 할 일이 없으면 도장을 찍을 수 없다 */
+    var reason = stampLockReason(date);
+    if (reason) { showStampToast(reason); return; }
+    setStamp(date, { on: true, manual: true, at: new Date().toISOString() });
+    stampAnimDay = date;
     render();
   }
 
@@ -983,7 +1026,12 @@ button[disabled] { opacity: .32; cursor: default; }
   function stampButtonHTML(date, big) {
     var st = getStamp(date);
     var land = stampAnimDay === date;
-    return '<button type="button" class="stamp-btn' + (st.on ? ' on' : '') + (land ? ' land' : '') + (big ? ' big' : '') + '" data-act="toggle-stamp" data-date="' + date + '" aria-pressed="' + (st.on ? 'true' : 'false') + '" aria-label="' + (st.on ? '완주 도장 떼기' : '완주 도장 찍기') + '" title="완주 도장"><span class="stamp">완주</span></button>';
+    var p = taskProgressInfo(loadTasks(date));
+    var locked = !st.on && !p.allDone;
+    var cls = 'stamp-btn' + (st.on ? ' on' : '') + (land ? ' land' : '') + (big ? ' big' : '') + (locked ? ' locked' : '');
+    var label = st.on ? '완주 도장 떼기' : (locked ? (p.total === 0 ? '완주 도장 찍기 (할 일 없음)' : '완주 도장 찍기 (아직 ' + p.remaining + '개 남음)') : '완주 도장 찍기');
+    var title = st.on ? '완주 도장 떼기' : (locked ? (p.total === 0 ? '할 일을 추가하면 완주 도장을 찍을 수 있어요' : '아직 ' + p.remaining + '개 남았어요. 모두 완료하면 도장을 찍을 수 있어요!') : '완주 도장');
+    return '<button type="button" class="' + cls + '" data-act="toggle-stamp" data-date="' + date + '" aria-pressed="' + (st.on ? 'true' : 'false') + '"' + (locked ? ' aria-disabled="true"' : '') + ' aria-label="' + label + '" title="' + title + '"><span class="stamp">완주</span></button>';
   }
 
   function calendarGridHTML(ym, selectedDate, mode, justDay) {
@@ -1020,6 +1068,7 @@ button[disabled] { opacity: .32; cursor: default; }
     var pct = tasks.length ? Math.round(done / tasks.length * 100) : 0;
     var st = getStamp(today);
     var allDone = tasks.length > 0 && done === tasks.length;
+    var hintText = allDone ? (st.on ? '오늘의 공부 완주! 완주 도장을 찍었어요' : '모두 완료했어요. 완주 도장을 찍어 보세요') : (tasks.length ? '모두 완료하면 완주 도장' : '할 일을 추가하면 완주 도장');
     var land = stampAnimDay === today;
     var main = getDdayMain();
     var customs = getCustomDdays();
@@ -1037,17 +1086,17 @@ button[disabled] { opacity: .32; cursor: default; }
     h += '<div class="today-head"><div class="today-title-wrap"><h1 id="todayTitle">오늘의 공부</h1><p class="today-date">' + fmtDateLong(today) + ' · 달의 공부 계획</p></div>';
     h += '<button type="button" class="btn-add" data-act="add-task" data-date="' + today + '">+ 할 일 추가</button></div>';
     h += '<div class="progress-wrap"><div class="progress-line">';
-    h += '<div class="progress-text"><b>' + done + ' / ' + tasks.length + '</b> 완료 <span class="dot">·</span> <span class="hint">' + (allDone ? '오늘의 공부 완주! 완주 도장을 찍었어요' : '모두 완료하면 완주 도장') + '</span></div>';
+    h += '<div class="progress-text"><b>' + done + ' / ' + tasks.length + '</b> 완료 <span class="dot">·</span> <span class="hint">' + hintText + '</span></div>';
     h += stampButtonHTML(today);
     h += '</div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + tasks.length + '" aria-valuenow="' + done + '"><i style="width:' + pct + '%"></i></div></div>';
     h += taskListHTML(today, tasks);
     if (tasks.length > 0) { h += '<button type="button" class="add-wide" data-act="add-task" data-date="' + today + '">+ 공부 더 추가하기</button>'; }
     h += '</section></div>';
 
-    /* right 3 : 개인적인 목표 + 미니 달력 */
+    /* right 3 : 달이 해야 할 중요한 공부 + 미니 달력 */
     h += '<div class="home-side">';
     h += '<section class="card goals-card" aria-labelledby="goalsTitle">';
-    h += '<div class="card-head"><h2 id="goalsTitle">개인적인 목표</h2><button type="button" class="icon-btn sm" data-act="open-dday" aria-label="디데이 관리">' + ICONS.pencil + '</button></div>';
+    h += '<div class="card-head"><h2 id="goalsTitle">달이 해야 할 중요한 공부</h2><button type="button" class="icon-btn sm" data-act="open-dday" aria-label="디데이 관리">' + ICONS.pencil + '</button></div>';
     h += '<button type="button" class="dday-main" data-act="open-dday"><span class="dday-label">' + esc(main.title) + '</span><span class="dday-big">' + ddayText(main.date) + '</span><span class="dday-date">' + fmtDateFull(main.date) + '</span></button>';
     if (customs.length) {
       var showN = Math.min(2, customs.length);
@@ -1084,6 +1133,8 @@ button[disabled] { opacity: .32; cursor: default; }
     for (i = 0; i < tasks.length; i++) { if (tasks[i].done) { done++; } }
     var pct = tasks.length ? Math.round(done / tasks.length * 100) : 0;
     var st = getStamp(sel);
+    var selInfo = taskProgressInfo(tasks);
+    var selStatus = st.on ? '완주 도장이 찍혔어요' : (selInfo.allDone ? '모두 완료 · 완주 도장을 찍어 보세요' : (selInfo.total ? '아직 ' + selInfo.remaining + '개 남았어요' : '아직 완주 전'));
     var land = stampAnimDay === sel;
     var h = '<div class="page-wrap cal-wide">';
 
@@ -1094,7 +1145,7 @@ button[disabled] { opacity: .32; cursor: default; }
     h += '</section></div>';
 
     h += '<div class="cal-col-right"><section class="card day-card">';
-    h += '<div class="day-head"><div class="day-head-text"><h2>' + fmtDateLong(sel) + (sel === today ? '<span class="today-pill">오늘</span>' : '') + '</h2><p class="day-sub">' + done + ' / ' + tasks.length + ' 완료 <span class="dot">·</span> ' + (st.on ? '완주 도장이 찍혔어요' : '아직 완주 전') + '</p></div>' + stampButtonHTML(sel, true) + '</div>';
+    h += '<div class="day-head"><div class="day-head-text"><h2>' + fmtDateLong(sel) + (sel === today ? '<span class="today-pill">오늘</span>' : '') + '</h2><p class="day-sub">' + done + ' / ' + tasks.length + ' 완료 <span class="dot">·</span> ' + selStatus + '</p></div>' + stampButtonHTML(sel, true) + '</div>';
     h += '<div class="bar"><i style="width:' + pct + '%"></i></div>';
     h += taskListHTML(sel, tasks);
     h += '<button type="button" class="add-wide" data-act="add-task" data-date="' + sel + '">+ 이 날 공부 추가하기</button>';
