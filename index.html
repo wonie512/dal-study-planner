@@ -578,6 +578,7 @@ button[disabled] { opacity: .32; cursor: default; }
 .file-hidden { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 .lib-toolbar { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: space-between; justify-content: space-between; margin: 2px 0 6px; }
 .lib-count { font-size: 12.5px; font-weight: 800; color: #4D4D49; }
+.wb-sync-status { margin: 0 0 2px; font-size: 11.5px; font-weight: 600; line-height: 1.4; color: #666661; }
 .lib-subject { margin-top: 12px; }
 .lib-subj-title { font-size: 15px; font-weight: 800; color: #262624; letter-spacing: -.01em; padding-bottom: 4px; border-bottom: 1.5px solid #C6C6C1; }
 .lib-group { margin-top: 8px; }
@@ -845,6 +846,7 @@ body.theme-dark .star-pick.on { color: #ECECE8; }
 body.theme-dark .modal-add-btn { background: #2E2E2B; border-color: #52524D; color: #ECECE8; }
 body.theme-dark .modal-add-btn:active { background: #3E3E3A; }
 body.theme-dark .lib-count { color: #C8C8C2; }
+body.theme-dark .wb-sync-status { color: #A3A39C; }
 body.theme-dark .lib-subj-title { color: #ECECE8; border-bottom-color: #3E3E3A; }
 body.theme-dark .lib-subcat-title { background: #2E2E2B; color: #C8C8C2; }
 body.theme-dark .lib-card { background: #1E1E1C; border-color: #3E3E3A; }
@@ -1144,7 +1146,7 @@ body.theme-dark .day-empty { color: #A3A39C; }
     for (k in obj) { if (obj.hasOwnProperty(k)) { out[k] = cloneArr(obj[k]); } }
     return out;
   }
-  function saveSubcats(obj) { subcatCache = obj; lsSet('dal_wb_subcats_v1', obj); }
+  function saveSubcats(obj) { subcatCache = obj; lsSet('dal_wb_subcats_v1', obj); wbSyncOnLocalSave(); }
   function subcatsFor(subject) {
     var subs = getSubcats();
     if (subs[subject] && isArray(subs[subject])) { return subs[subject]; }
@@ -1175,7 +1177,316 @@ body.theme-dark .day-empty { color: #A3A39C; }
   function saveWorkbooks(a) {
     var ok = lsSetOk('dal_workbooks_v1', a);
     wbCache = ok ? a : null; /* 저장 실패(용량 초과) 시 다음 읽기는 저장소에서 다시 읽는다 */
+    if (ok) { wbSyncOnLocalSave(); }
     return ok;
+  }
+
+  /* ---------- 문제집 웹 동기화 (웹 버전 전용 · MantleDB 경유) ----------
+     문제집 목록(dal_workbooks_v1)과 세부 분류(dal_wb_subcats_v1)만 기기 간에 맞춘다.
+     할 일·달력·도장·독서는 동기화하지 않는다.
+     - meta      : { v, updatedAt, order: [wbId...], subcats: {...} }
+     - wb/<wbId> : 문제집 객체 하나 (표지 사진 dataURL 포함, 64KB 이하)
+     로컬 기준 시각 dal_wb_sync_v1(epoch ms 문자열)과 meta.updatedAt을 비교해
+     나중에 저장된 쪽이 이긴다(last-write-wins, 전체 문서 단위).
+     실패는 조용히 넘기고 서재 모달의 작은 상태 문구로만 알린다.
+     iOS 9.3.5 Safari 호환: ES5, XMLHttpRequest 사용. */
+  var WB_SYNC_NS = 'dal-planner-j7hp7x8nci';
+  var WB_SYNC_BASE = 'https://mantledb.sh/v2/' + WB_SYNC_NS + '/';
+  var WB_SYNC_META_KEY = 'dal_wb_sync_v1';
+  var WB_SYNC_MAX_BYTES = 64000;
+  var wbSync = {
+    supported: (typeof XMLHttpRequest !== 'undefined'),
+    state: 'idle',          /* idle | syncing | ok | fail */
+    lastOkAt: 0,
+    lastCheckAt: 0,
+    checkQueued: false,
+    pushTimer: null,
+    pushedVersion: 0,
+    coverWarned: false,
+    sizeWarned: false,
+    queue: [],
+    busy: false
+  };
+
+  function wbSyncGetLocalSync() {
+    try {
+      var v = localStorage.getItem(WB_SYNC_META_KEY);
+      var n = parseInt(v, 10);
+      return (isNaN(n) || n < 0) ? 0 : n;
+    } catch (e) { return 0; }
+  }
+  function wbSyncSetLocalSync(n) {
+    try { localStorage.setItem(WB_SYNC_META_KEY, String(n)); } catch (e) {}
+  }
+  function wbSyncUtf8Len(s) {
+    var n = 0, i, c, d;
+    for (i = 0; i < s.length; i++) {
+      c = s.charCodeAt(i);
+      if (c < 128) { n += 1; }
+      else if (c < 2048) { n += 2; }
+      else if (c >= 0xD800 && c <= 0xDBFF) {
+        d = s.charCodeAt(i + 1);
+        if (d >= 0xDC00 && d <= 0xDFFF) { n += 4; i++; } else { n += 3; }
+      } else { n += 3; }
+    }
+    return n;
+  }
+  function wbSyncStatusText() {
+    if (wbSync.state === 'syncing') { return '동기화 중…'; }
+    if (wbSync.state === 'fail') {
+      var on = true;
+      try { if (typeof navigator !== 'undefined' && navigator.onLine === false) { on = false; } } catch (e) {}
+      return on ? '동기화 지연 · 다음에 다시 시도' : '오프라인';
+    }
+    if (wbSync.lastOkAt) {
+      var diff = Date.now() - wbSync.lastOkAt;
+      if (diff < 60000) { return '동기화됨 · 방금'; }
+      var mins = Math.floor(diff / 60000);
+      if (mins < 60) { return '동기화됨 · ' + mins + '분 전'; }
+      var hrs = Math.floor(mins / 60);
+      if (hrs < 24) { return '동기화됨 · ' + hrs + '시간 전'; }
+      return '동기화됨 · ' + Math.floor(hrs / 24) + '일 전';
+    }
+    return '동기화 대기 중';
+  }
+  function wbSyncRenderStatus() {
+    var el = $('wbSyncStatus');
+    if (!el) { return; }
+    var txt = wbSyncStatusText();
+    if (el.textContent !== txt) { el.textContent = txt; }
+  }
+  function wbSyncSetState(st) {
+    wbSync.state = st;
+    wbSyncRenderStatus();
+  }
+  function wbSyncMarkOk() {
+    wbSync.lastOkAt = Date.now();
+    wbSyncSetState('ok');
+  }
+  function wbSyncMarkFail() {
+    wbSyncSetState('fail');
+  }
+  function wbSyncEnqueue(fn) {
+    wbSync.queue.push(fn);
+    wbSyncPump();
+  }
+  function wbSyncPump() {
+    if (wbSync.busy || !wbSync.queue.length) { return; }
+    wbSync.busy = true;
+    var fn = wbSync.queue.shift();
+    var called = false;
+    try {
+      fn(function () {
+        if (called) { return; }
+        called = true;
+        wbSync.busy = false;
+        wbSyncPump();
+      });
+    } catch (e) {
+      if (!called) { called = true; wbSync.busy = false; wbSyncMarkFail(); wbSyncPump(); }
+    }
+  }
+  function wbSyncXhr(method, path, bodyText, cb) {
+    var xhr, finished = false;
+    function finish(st, data) {
+      if (finished) { return; }
+      finished = true;
+      cb(st, data);
+    }
+    try {
+      xhr = new XMLHttpRequest();
+      xhr.open(method, WB_SYNC_BASE + path, true);
+      try { xhr.timeout = 8000; } catch (e1) {}
+      if (method === 'POST') { xhr.setRequestHeader('Content-Type', 'application/json'); }
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState !== 4) { return; }
+        var st = 0, data = null;
+        try { st = xhr.status || 0; } catch (e2) { st = 0; }
+        if (st >= 200 && st < 300) {
+          try { data = JSON.parse(xhr.responseText); } catch (e3) { data = null; }
+        }
+        finish(st, data);
+      };
+      xhr.ontimeout = function () { finish(-2, null); };
+      xhr.onerror = function () { finish(0, null); };
+      xhr.onabort = function () { finish(-3, null); };
+      xhr.send(method === 'POST' ? bodyText : null);
+    } catch (e) {
+      finish(-1, null);
+    }
+  }
+  /* meta를 확인해 pull / push / 아무것도 안 함 중 하나를 고른다. 서버 요청은 큐로 하나씩 순차 처리 */
+  function wbSyncCheck(throttleMs) {
+    if (!wbSync.supported) { return; }
+    var now = Date.now();
+    if (throttleMs && wbSync.lastCheckAt && (now - wbSync.lastCheckAt) < throttleMs) { return; }
+    if (wbSync.checkQueued) { return; }
+    wbSync.checkQueued = true;
+    wbSyncSetState('syncing');
+    wbSyncEnqueue(function (done) {
+      wbSync.lastCheckAt = Date.now();
+      wbSyncXhr('GET', 'meta', null, function (st, meta) {
+        wbSync.checkQueued = false;
+        if (st === 404) {
+          var raw = null;
+          try { raw = localStorage.getItem('dal_workbooks_v1'); } catch (e) {}
+          if (raw !== null && raw !== undefined) {
+            wbSyncPushTask(done);
+          } else {
+            wbSyncMarkOk();
+            done();
+          }
+        } else if (st >= 200 && st < 300 && meta && typeof meta === 'object') {
+          var localSync = wbSyncGetLocalSync();
+          var remoteAt = Number(meta.updatedAt) || 0;
+          if (remoteAt > localSync) {
+            wbSyncPullTask(meta, done);
+          } else if (remoteAt < localSync) {
+            wbSyncPushTask(done);
+          } else {
+            wbSync.pushedVersion = remoteAt;
+            wbSyncMarkOk();
+            done();
+          }
+        } else {
+          wbSyncMarkFail();
+          done();
+        }
+      });
+    });
+  }
+  function wbSyncPushTask(done) {
+    var localSync = wbSyncGetLocalSync();
+    if (!localSync) {
+      localSync = Date.now();
+      wbSyncSetLocalSync(localSync);
+    }
+    if (wbSync.pushedVersion && wbSync.pushedVersion === localSync) {
+      wbSyncMarkOk();
+      done();
+      return;
+    }
+    wbSyncSetState('syncing');
+    var wbs = lsGet('dal_workbooks_v1', null);
+    if (!isArray(wbs)) { wbs = []; }
+    var order = [], entries = [], i;
+    for (i = 0; i < wbs.length; i++) {
+      if (!wbs[i] || !wbs[i].id) { continue; }
+      var wb = normalizeWorkbook(wbs[i]);
+      var body = JSON.stringify(wb);
+      if (wbSyncUtf8Len(body) > WB_SYNC_MAX_BYTES && wb.cover) {
+        /* 64KB 제한: 표지가 큰 문제집은 그 entry에서만 표지를 빼고 저장한다(서재엔 기본 표지) */
+        wb.cover = '';
+        body = JSON.stringify(wb);
+        if (!wbSync.coverWarned) {
+          wbSync.coverWarned = true;
+          try { if (window.console && console.warn) { console.warn('[달 스터디] 표지 사진이 커서 이 문제집의 표지는 동기화하지 않았어요.'); } } catch (e) {}
+        }
+      }
+      if (wbSyncUtf8Len(body) > WB_SYNC_MAX_BYTES) {
+        if (!wbSync.sizeWarned) {
+          wbSync.sizeWarned = true;
+          try { if (window.console && console.warn) { console.warn('[달 스터디] 내용이 너무 커서 동기화하지 못한 문제집이 있어요.'); } } catch (e) {}
+        }
+        continue;
+      }
+      order.push(wb.id);
+      entries.push({ id: wb.id, body: body });
+    }
+    var meta = { v: 1, updatedAt: localSync, order: order, subcats: cloneSubcats(getSubcats()) };
+    var metaBody = JSON.stringify(meta);
+    var idx = 0;
+    function fail() { wbSyncMarkFail(); done(); }
+    function postMeta() {
+      wbSyncXhr('POST', 'meta', metaBody, function (st) {
+        if (st >= 200 && st < 300) {
+          wbSync.pushedVersion = localSync;
+          wbSyncMarkOk();
+          var cur = wbSyncGetLocalSync();
+          if (cur && cur !== localSync) { wbSyncSchedulePush(120); }
+          done();
+        } else { fail(); }
+      });
+    }
+    function nextWb() {
+      if (idx >= entries.length) { postMeta(); return; }
+      var e = entries[idx++];
+      wbSyncXhr('POST', 'wb/' + encodeURIComponent(e.id), e.body, function (st) {
+        if (st >= 200 && st < 300) { nextWb(); } else { fail(); }
+      });
+    }
+    nextWb();
+  }
+  function wbSyncPullTask(meta, done) {
+    wbSyncSetState('syncing');
+    var order = isArray(meta.order) ? meta.order : [];
+    var remoteAt = Number(meta.updatedAt) || 0;
+    var startSync = wbSyncGetLocalSync();
+    var out = [], idx = 0, failed = false;
+    function apply() {
+      if (wbSyncGetLocalSync() !== startSync) {
+        /* 끌어오는 동안 이 기기에서 저장이 있었다 → 이 기기 것이 더 최신이므로 이어서 밀어 올린다 */
+        wbSyncSchedulePush(120);
+        done();
+        return;
+      }
+      var sc = (meta.subcats && typeof meta.subcats === 'object' && !isArray(meta.subcats)) ? meta.subcats : {};
+      try {
+        localStorage.setItem('dal_workbooks_v1', JSON.stringify(out));
+        localStorage.setItem('dal_wb_subcats_v1', JSON.stringify(sc));
+        localStorage.setItem(WB_SYNC_META_KEY, String(remoteAt));
+      } catch (e) {}
+      wbCache = null;
+      subcatCache = null;
+      wbSync.pushedVersion = remoteAt;
+      wbSyncMarkOk();
+      wbSyncRedraw();
+      done();
+    }
+    function next() {
+      if (failed) { return; }
+      if (idx >= order.length) { apply(); return; }
+      var id = String(order[idx++]);
+      wbSyncXhr('GET', 'wb/' + encodeURIComponent(id), null, function (st, data) {
+        if (st === 404) { next(); return; }
+        if (st >= 200 && st < 300 && data && typeof data === 'object') {
+          out.push(normalizeWorkbook(data));
+          next();
+        } else {
+          failed = true;
+          wbSyncMarkFail();
+          done();
+        }
+      });
+    }
+    next();
+  }
+  function wbSyncRedraw() {
+    try { render(); } catch (e) {}
+    try {
+      var layer = $('modalLayer');
+      if (layer && hasClass(layer, 'open') && $('modalTitle') && $('modalTitle').textContent === '문제집') {
+        $('modalBody').innerHTML = libraryBodyHTML();
+      }
+    } catch (e) {}
+    wbSyncRenderStatus();
+  }
+  function wbSyncSchedulePush(ms) {
+    if (!wbSync.supported) { return; }
+    if (wbSync.pushTimer) { clearTimeout(wbSync.pushTimer); }
+    wbSync.pushTimer = setTimeout(function () {
+      wbSync.pushTimer = null;
+      wbSyncEnqueue(function (done) { wbSyncPushTask(done); });
+    }, ms);
+  }
+  function wbSyncOnLocalSave() {
+    if (!wbSync.supported) { return; }
+    var prev = wbSyncGetLocalSync();
+    var now = Date.now();
+    if (now <= prev) { now = prev + 1; }
+    wbSyncSetLocalSync(now);
+    wbSyncSetState('syncing');
+    wbSyncSchedulePush(300);
   }
   function workbookProgress(w) {
     var days = workbookDays(w);
@@ -1636,12 +1947,14 @@ body.theme-dark .day-empty { color: #A3A39C; }
   }
   function libraryBodyHTML() {
     var wbs = getWorkbooks();
-    var h = '<div class="lib-toolbar"><span class="lib-count">등록한 문제집 ' + wbs.length + '권</span><button type="button" class="btn-soft btn-small" data-act="wb-subcat-manage" data-from="lib">분류 관리</button></div>';
+    var h = '<p class="wb-sync-status" id="wbSyncStatus" role="status">' + esc(wbSyncStatusText()) + '</p>';
+    h += '<div class="lib-toolbar"><span class="lib-count">등록한 문제집 ' + wbs.length + '권</span><button type="button" class="btn-soft btn-small" data-act="wb-subcat-manage" data-from="lib">분류 관리</button></div>';
     h += librarySectionsHTML(wbs, 'lib');
     return h;
   }
   function openWorkbookLibrary() {
     openModal('문제집', libraryBodyHTML(), '', null, { wide: true, addBtn: true });
+    wbSyncCheck(3000);
   }
 
   function workbooksHTML() {
@@ -2622,6 +2935,14 @@ body.theme-dark .day-empty { color: #A3A39C; }
     }
   }, true);
 
+  /* 문제집 동기화: 탭이 다시 보일 때 / 네트워크가 돌아왔을 때 서버와 맞춘다 */
+  document.addEventListener('visibilitychange', function () {
+    var hidden = false;
+    try { hidden = document.hidden || document.visibilityState === 'hidden'; } catch (e) {}
+    if (!hidden) { wbSyncCheck(3000); }
+  });
+  window.addEventListener('online', function () { wbSyncCheck(0); });
+
   /* wide layout: exact viewport height (covers iOS Safari toolbar) */
   function isWide() {
     if (window.matchMedia) {
@@ -2652,6 +2973,7 @@ body.theme-dark .day-empty { color: #A3A39C; }
   applyThemeClasses();
   fitAppHeight();
   render();
+  setTimeout(function () { wbSyncCheck(0); }, 900);
 })();
 </script>
 </body>
