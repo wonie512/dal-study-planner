@@ -1197,7 +1197,7 @@ body.theme-dark .day-empty { color: #A3A39C; }
     return ok;
   }
 
-  /* ---------- 문제집 웹 동기화 (웹 버전 전용 · MantleDB 경유) ----------
+  /* ---------- 문제집 웹 동기화 (웹 버전 전용 · textdb.online 경유) ----------
      문제집 목록(dal_workbooks_v1)과 세부 분류(dal_wb_subcats_v1), 그리고 날짜별 할 일(dal_tasks_YYYY-MM-DD)을
      기기 간에 맞춘다. 달력·완주 도장·개인 목표·D-Day·독서는 동기화하지 않는다.
      - meta      : { v, updatedAt, order: [wbId...], subcats: {...}, taskMonths: { "YYYY-MM": epoch ms, ... } }
@@ -1207,8 +1207,9 @@ body.theme-dark .day-empty { color: #A3A39C; }
      나중에 저장된 쪽이 이긴다(last-write-wins, 전체 문서 단위).
      실패는 조용히 넘기고 서재 모달의 작은 상태 문구로만 알린다.
      iOS 9.3.5 Safari 호환: ES5, XMLHttpRequest 사용. */
-  var WB_SYNC_NS = 'dal-planner-j7hp7x8nci';
-  var WB_SYNC_BASE = 'https://mantledb.sh/v2/' + WB_SYNC_NS + '/';
+  var WB_SYNC_NS = 'dsp-g8apg5auygpc84zi';
+  var WB_SYNC_BASE = 'https://textdb.online/';
+  var WB_SYNC_POST_URL = 'https://textdb.online/update';
   var WB_SYNC_META_KEY = 'dal_wb_sync_v1';
   var WB_SYNC_MAX_BYTES = 64000;
   var wbSync = {
@@ -1303,8 +1304,21 @@ body.theme-dark .day-empty { color: #A3A39C; }
       if (!called) { called = true; wbSync.busy = false; wbSyncMarkFail(); wbSyncPump(); }
     }
   }
+  /* 저장소 경로('meta', 'wb/<wbId>', 'tasks/YYYY-MM')를 textdb 키로 바꾼다.
+     textdb 키는 6~60자 0-9a-zA-Z-_만 허용하므로 경로의 encodeURIComponent 결과를 풀어서 이어 붙인다. */
+  function wbSyncKeyForPath(path) {
+    var p = String(path === undefined || path === null ? '' : path), rest;
+    if (p === 'meta') { return WB_SYNC_NS + '-meta'; }
+    if (p.indexOf('wb/') === 0) { rest = p.slice(3); try { rest = decodeURIComponent(rest); } catch (e1) {} return WB_SYNC_NS + '-wb-' + rest; }
+    if (p.indexOf('tasks/') === 0) { rest = p.slice(6); try { rest = decodeURIComponent(rest); } catch (e2) {} return WB_SYNC_NS + '-tasks-' + rest; }
+    return WB_SYNC_NS + '-' + p;
+  }
+  /* textdb.online 요청 (iOS 9.3.5 Safari 호환: ES5, XMLHttpRequest).
+     - GET  https://textdb.online/<key>  → text/plain 원문. 없는 키는 200 + 빈 본문이라 404(없음)로 콜백한다.
+     - POST https://textdb.online/update → 본문 key=<key>&value=<원문> (application/x-www-form-urlencoded라 preflight 없는 simple request).
+             응답 JSON의 status가 1이면 성공(200)으로 콜백한다. */
   function wbSyncXhr(method, path, bodyText, cb) {
-    var xhr, finished = false;
+    var xhr, finished = false, key = wbSyncKeyForPath(path);
     function finish(st, data) {
       if (finished) { return; }
       finished = true;
@@ -1312,22 +1326,50 @@ body.theme-dark .day-empty { color: #A3A39C; }
     }
     try {
       xhr = new XMLHttpRequest();
-      xhr.open(method, WB_SYNC_BASE + path, true);
-      try { xhr.timeout = 8000; } catch (e1) {}
-      if (method === 'POST') { xhr.setRequestHeader('Content-Type', 'application/json'); }
-      xhr.onreadystatechange = function () {
-        if (xhr.readyState !== 4) { return; }
-        var st = 0, data = null;
-        try { st = xhr.status || 0; } catch (e2) { st = 0; }
-        if (st >= 200 && st < 300) {
-          try { data = JSON.parse(xhr.responseText); } catch (e3) { data = null; }
-        }
-        finish(st, data);
-      };
-      xhr.ontimeout = function () { finish(-2, null); };
-      xhr.onerror = function () { finish(0, null); };
-      xhr.onabort = function () { finish(-3, null); };
-      xhr.send(method === 'POST' ? bodyText : null);
+      if (method === 'POST') {
+        xhr.open('POST', WB_SYNC_POST_URL, true);
+        try { xhr.timeout = 8000; } catch (e1) {}
+        xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+        xhr.onreadystatechange = function () {
+          if (xhr.readyState !== 4) { return; }
+          var st = 0, res = null, obj, ok = false;
+          try { st = xhr.status || 0; } catch (e2) { st = 0; }
+          if (st >= 200 && st < 300) {
+            try { res = JSON.parse(xhr.responseText); } catch (e3) { res = null; }
+            obj = res;
+            /* 응답이 [{status:1,...}] 배열로 올 때도 있어 첫 항목을 본다 */
+            if (obj && typeof obj.length === 'number' && typeof obj.status === 'undefined') { obj = obj.length ? obj[0] : null; }
+            ok = !!(obj && typeof obj === 'object' && (obj.status === 1 || obj.status === '1' || obj.status === true));
+            finish(ok ? 200 : 502, null);
+          } else {
+            finish(st, null);
+          }
+        };
+        xhr.ontimeout = function () { finish(-2, null); };
+        xhr.onerror = function () { finish(0, null); };
+        xhr.onabort = function () { finish(-3, null); };
+        xhr.send('key=' + encodeURIComponent(key) + '&value=' + encodeURIComponent(String(bodyText === undefined || bodyText === null ? '' : bodyText)));
+      } else {
+        xhr.open('GET', WB_SYNC_BASE + encodeURIComponent(key), true);
+        try { xhr.timeout = 8000; } catch (e1) {}
+        xhr.onreadystatechange = function () {
+          if (xhr.readyState !== 4) { return; }
+          var st = 0, txt = '', data = null;
+          try { st = xhr.status || 0; } catch (e2) { st = 0; }
+          if (st >= 200 && st < 300) {
+            try { txt = xhr.responseText || ''; } catch (e3) { txt = ''; }
+            if (txt.replace(/^\s+|\s+$/g, '') === '') { finish(404, null); return; }
+            try { data = JSON.parse(txt); } catch (e4) { data = null; }
+            finish(st, data);
+          } else {
+            finish(st, null);
+          }
+        };
+        xhr.ontimeout = function () { finish(-2, null); };
+        xhr.onerror = function () { finish(0, null); };
+        xhr.onabort = function () { finish(-3, null); };
+        xhr.send(null);
+      }
     } catch (e) {
       finish(-1, null);
     }
@@ -1541,7 +1583,7 @@ body.theme-dark .day-empty { color: #A3A39C; }
     wbSyncSchedulePush(300);
   }
 
-  /* ---------- 오늘의 공부 할 일 웹 동기화 (웹 버전 전용 · MantleDB 경유) ----------
+  /* ---------- 오늘의 공부 할 일 웹 동기화 (웹 버전 전용 · textdb.online 경유) ----------
      날짜별 할 일(dal_tasks_YYYY-MM-DD)만 월별 묶음으로 양방향 동기화한다.
      완주 도장(dal_stamp_*)·개인 목표(dal_goals_v1)·D-Day(dal_custom_ddays_v1)·독서(dal_books_v1)는 동기화하지 않는다.
      - meta.taskMonths[YYYY-MM] = epoch ms (월별 last-write-wins · meta의 문제집 필드는 그대로 보존)
