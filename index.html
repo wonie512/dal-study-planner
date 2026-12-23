@@ -592,24 +592,36 @@ button[disabled] { opacity: .32; cursor: default; }
 .modal-foot > * + * { margin-left: 8px; }
 .modal-foot .spacer { -webkit-flex: 1 1 auto; flex: 1 1 auto; }
 
-/* ---------- 공부 더 추가하기 선택 시트 (할 일 추가 | 문제집 추가) ---------- */
-.choice-row { display: -webkit-flex; display: flex; margin: 6px -5px 0; }
-.choice-col { width: 50%; padding: 0 5px; }
-.choice-btn {
-  display: -webkit-flex; display: flex;
-  -webkit-flex-direction: column; flex-direction: column;
-  -webkit-align-items: center; align-items: center;
-  -webkit-justify-content: center; justify-content: center;
-  width: 100%; min-height: 96px; padding: 12px 8px;
-  border: 1.5px solid #C6C6C1; border-radius: 14px;
-  background: #E5E5E1; color: #262624; text-align: center;
-  -webkit-transition: -webkit-transform .08s ease, background-color .15s ease;
-  transition: transform .08s ease, background-color .15s ease;
+/* ---------- 할 일 추가 시트: 과목 · 문제집 · Day 분량 선택 ---------- */
+.seg-row { display: -webkit-flex; display: flex; }
+.seg-btn {
+  -webkit-flex: 1 1 0; flex: 1 1 0; min-width: 0;
+  height: 44px; padding: 0 4px;
+  border: 1.5px solid #BDBDB8; border-radius: 12px;
+  background: #F7F7F5; color: #262624;
+  font-size: 14px; font-weight: 800; white-space: nowrap;
 }
-.choice-btn:active { background: #D5D5D0; -webkit-transform: scale(.97); transform: scale(.97); }
-.choice-btn svg { width: 26px; height: 26px; display: block; margin-bottom: 6px; color: #3D3D3A; }
-.choice-btn b { display: block; font-size: 16px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
-.choice-btn small { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 600; line-height: 1.3; color: #4D4D49; word-break: keep-all; }
+.seg-btn + .seg-btn { margin-left: 6px; }
+.seg-btn:active { background: #E5E5E1; }
+.seg-btn.on { background: #3D3D3A; border-color: #3D3D3A; color: #F7F7F5; }
+.seg-btn.on:active { background: #262624; }
+.select-wrap { position: relative; }
+.select-wrap select {
+  display: block; width: 100%; height: 46px; padding: 0 36px 0 12px;
+  border: 1.5px solid #BDBDB8; border-radius: 12px; background: #FDFDFB; color: #262624;
+  font-size: 16px; font-weight: 600; line-height: 46px;
+  -webkit-appearance: none; appearance: none; outline: none;
+}
+.select-wrap select:focus { border-color: #3D3D3A; }
+.select-wrap select[disabled] { color: #4D4D49; background: #EAEAE6; }
+.select-wrap:after {
+  content: ''; position: absolute; right: 14px; top: 50%; margin-top: -3px;
+  width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent;
+  border-top: 6px solid #4D4D49; pointer-events: none;
+}
+.field-note { margin-top: 5px; font-size: 12px; font-weight: 600; line-height: 1.45; color: #4D4D49; }
+.field > span small { font-weight: 600; font-size: 11.5px; color: #4D4D49; }
+.field textarea.days-input { height: 92px; }
 
 /* ---------- tablet landscape / desktop: single screen, no page scroll ---------- */
 @media (min-width: 760px) and (min-height: 480px) and (orientation: landscape) {
@@ -767,10 +779,15 @@ body.theme-dark .task.done .task-title { color: #A3A39C; }
 body.theme-dark .task-meta, body.theme-dark .amount { color: #C8C8C2; }
 body.theme-dark .empty-tasks { color: #C8C8C2; border-color: #52524D; background: #1E1E1C; }
 body.theme-dark .add-wide { border-color: #52524D; color: #ECECE8; background: #232321; }
-body.theme-dark .choice-btn { background: #2E2E2B; border-color: #52524D; color: #ECECE8; }
-body.theme-dark .choice-btn:active { background: #3E3E3A; }
-body.theme-dark .choice-btn svg { color: #ECECE8; }
-body.theme-dark .choice-btn small { color: #C8C8C2; }
+body.theme-dark .seg-btn { background: #2E2E2B; border-color: #52524D; color: #ECECE8; }
+body.theme-dark .seg-btn:active { background: #3E3E3A; }
+body.theme-dark .seg-btn.on { background: #D8D8D2; border-color: #D8D8D2; color: #1D1D1B; }
+body.theme-dark .seg-btn.on:active { background: #ECECE8; }
+body.theme-dark .select-wrap select { background: #1E1E1C; border-color: #52524D; color: #ECECE8; }
+body.theme-dark .select-wrap select:focus { border-color: #ECECE8; }
+body.theme-dark .select-wrap select[disabled] { background: #232321; color: #A3A39C; }
+body.theme-dark .select-wrap:after { border-top-color: #C8C8C2; }
+body.theme-dark .field-note, body.theme-dark .field > span small { color: #A3A39C; }
 body.theme-dark .card-head h2 { color: #ECECE8; }
 body.theme-dark .dday-main:active, body.theme-dark .dday-row:active { background: #2E2E2B; }
 body.theme-dark .dday-label { color: #C8C8C2; }
@@ -902,8 +919,14 @@ body.theme-dark .star-pick.on { color: #ECECE8; }
   ];
 
   var SAMPLE_WORKBOOKS = [
-    { id: 'w1', name: '수학 연산 문제집', subject: '수학', current: 12, total: 40 },
-    { id: 'w2', name: '국어 맞춤법 문제집', subject: '국어', current: 4, total: 24 }
+    { id: 'w1', name: '수학 연산 문제집', subject: '수학', current: 12, total: 40, days: [
+      { name: 'Day 1', amount: '1~4쪽' }, { name: 'Day 2', amount: '5~8쪽' }, { name: 'Day 3', amount: '9~12쪽' }, { name: 'Day 4', amount: '13~16쪽' }, { name: 'Day 5', amount: '17~20쪽' },
+      { name: 'Day 6', amount: '21~24쪽' }, { name: 'Day 7', amount: '25~28쪽' }, { name: 'Day 8', amount: '29~32쪽' }, { name: 'Day 9', amount: '33~36쪽' }, { name: 'Day 10', amount: '37~40쪽' }
+    ] },
+    { id: 'w2', name: '국어 맞춤법 문제집', subject: '국어', current: 4, total: 24, days: [
+      { name: 'Day 1', amount: '1~3쪽' }, { name: 'Day 2', amount: '4~6쪽' }, { name: 'Day 3', amount: '7~9쪽' }, { name: 'Day 4', amount: '10~12쪽' },
+      { name: 'Day 5', amount: '13~15쪽' }, { name: 'Day 6', amount: '16~18쪽' }, { name: 'Day 7', amount: '19~21쪽' }, { name: 'Day 8', amount: '22~24쪽' }
+    ] }
   ];
 
   var SAMPLE_BOOKS = [
@@ -1062,7 +1085,9 @@ body.theme-dark .star-pick.on { color: #ECECE8; }
     var out = [], i;
     for (i = 0; i < SAMPLE_WORKBOOKS.length; i++) {
       var w = SAMPLE_WORKBOOKS[i];
-      out.push({ id: w.id, name: w.name, subject: w.subject, current: w.current, total: w.total });
+      var ds = [], j;
+      if (isArray(w.days)) { for (j = 0; j < w.days.length; j++) { ds.push({ name: w.days[j].name, amount: w.days[j].amount }); } }
+      out.push({ id: w.id, name: w.name, subject: w.subject, current: w.current, total: w.total, days: ds });
     }
     return out;
   }
@@ -1371,13 +1396,13 @@ body.theme-dark .star-pick.on { color: #ECECE8; }
     /* left 7 : 오늘의 공부 */
     h += '<div class="home-main"><section class="card today-card" aria-labelledby="todayTitle">';
     h += '<div class="today-head"><div class="today-title-wrap"><h1 id="todayTitle">오늘의 공부</h1><p class="today-date">' + fmtDateLong(today) + ' · 달의 공부 계획</p></div>';
-    h += '<button type="button" class="btn-add" data-act="add-task" data-date="' + today + '">+ 할 일 추가</button></div>';
+    h += '<button type="button" class="btn-add" data-act="wb-add-home" aria-label="문제집 추가">+ 문제집 추가</button></div>';
     h += '<div class="progress-wrap"><div class="progress-line">';
     h += '<div class="progress-text"><b>' + done + ' / ' + tasks.length + '</b> 완료 <span class="dot">·</span> <span class="hint">' + hintText + '</span></div>';
     h += stampButtonHTML(today);
     h += '</div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + tasks.length + '" aria-valuenow="' + done + '"><i style="width:' + pct + '%"></i></div></div>';
     h += taskListHTML(today, tasks);
-    if (tasks.length > 0) { h += '<button type="button" class="add-wide" data-act="add-choice" data-date="' + today + '">+ 공부 더 추가하기</button>'; }
+    h += '<button type="button" class="add-wide" data-act="add-task" data-date="' + today + '">' + (tasks.length > 0 ? '+ 공부 더 추가하기' : '+ 공부 추가하기') + '</button>';
     h += '</section></div>';
 
     /* right 3 : 달이 해야 할 중요한 공부 + 미니 달력 */
@@ -1635,39 +1660,169 @@ body.theme-dark .star-pick.on { color: #ECECE8; }
     $('modalFoot').innerHTML = '';
   }
 
-  /* ---------- task modal ---------- */
-  function openAddChoice(date) {
-    var d = isValidYmd(date) ? date : todayStr();
-    var body = '';
-    body += '<div class="choice-row">';
-    body += '<div class="choice-col"><button type="button" class="choice-btn" id="choiceAddTask" data-act="choice-task" data-date="' + d + '">' + ICONS.list + '<b>할 일 추가</b><small>오늘의 공부 목록에</small></button></div>';
-    body += '<div class="choice-col"><button type="button" class="choice-btn" id="choiceAddWb" data-act="choice-wb">' + ICONS.book + '<b>문제집 추가</b><small>연산·맞춤법 문제집에</small></button></div>';
-    body += '</div>';
-    openModal('무엇을 추가할까요?', body, '');
+  /* ---------- task modal (과목 → 문제집 → Day 분량 → 제목/분량) ---------- */
+  var TASK_SUBJECTS = ['국어', '영어', '수학'];
+  var taskModal = { date: null, id: null, subject: '국어', other: '', wbId: '' };
+  /* 문제집 Day별 분량 입력: 한 줄에 하나씩 "Day 1 · 1~4쪽" (구분자 없이 "Day 1 1~4쪽", "1~4쪽"도 허용) */
+  function parseDayLines(text) {
+    var lines = String(text === null || text === undefined ? '' : text).split(/\r?\n/), out = [], i;
+    for (i = 0; i < lines.length; i++) {
+      var ln = trimWs(lines[i]);
+      if (!ln) { continue; }
+      var m = ln.match(/^(day\s*\d+)\s*[·:\-–—]?\s*(.*)$/i);
+      var name, amount;
+      if (m) {
+        name = m[1].replace(/\s+/g, ' ').replace(/^day\s*/i, 'Day ');
+        amount = trimWs(m[2]);
+      } else {
+        name = 'Day ' + (out.length + 1);
+        amount = ln;
+      }
+      out.push({ name: name, amount: amount });
+    }
+    return out;
   }
-  var taskModal = { date: null, id: null };
+  function daysToText(days) {
+    var out = [], i;
+    if (!isArray(days)) { return ''; }
+    for (i = 0; i < days.length; i++) {
+      var d = days[i];
+      if (!d || !d.name) { continue; }
+      out.push(d.name + (d.amount ? ' · ' + d.amount : ''));
+    }
+    return out.join('\n');
+  }
+  function workbookDays(w) { return (w && isArray(w.days)) ? w.days : []; }
   function openTaskModal(date, id) {
     taskModal.date = date;
     taskModal.id = id || null;
     var t = id ? findById(loadTasks(date), id) : null;
+    var tag = t ? trimWs(t.tag || '') : '';
+    var basic = false, i;
+    for (i = 0; i < TASK_SUBJECTS.length; i++) { if (TASK_SUBJECTS[i] === tag) { basic = true; } }
+    taskModal.subject = t ? (basic ? tag : '기타') : '국어';
+    taskModal.other = (t && !basic) ? tag : '';
+    taskModal.wbId = '';
     var body = '';
-    body += '<label class="field"><span>할 일</span><input id="tfTitle" type="text" maxlength="40" placeholder="예: 수학 연산 2쪽" value="' + esc(t ? t.title : '') + '"></label>';
-    body += '<label class="field"><span>과목 · 태그</span><input id="tfTag" type="text" maxlength="12" placeholder="수학, 국어, 영어, 독서…" value="' + esc(t ? t.tag : '') + '"></label>';
+    body += '<div class="field"><span>과목</span><div class="seg-row" id="tfSubjRow" role="group" aria-label="과목 선택">';
+    for (i = 0; i < TASK_SUBJECTS.length; i++) {
+      var onS = taskModal.subject === TASK_SUBJECTS[i];
+      body += '<button type="button" class="seg-btn' + (onS ? ' on' : '') + '" data-act="tf-subj" data-v="' + TASK_SUBJECTS[i] + '" aria-pressed="' + (onS ? 'true' : 'false') + '">' + TASK_SUBJECTS[i] + '</button>';
+    }
+    body += '<button type="button" class="seg-btn' + (taskModal.subject === '기타' ? ' on' : '') + '" data-act="tf-subj" data-v="기타" aria-pressed="' + (taskModal.subject === '기타' ? 'true' : 'false') + '">기타</button>';
+    body += '</div></div>';
+    body += '<label class="field" id="tfOtherWrap"' + (taskModal.subject === '기타' ? '' : ' style="display:none"') + '><span>과목 직접 입력</span><input id="tfOther" type="text" maxlength="8" placeholder="예: 과학, 독서" value="' + esc(taskModal.other) + '"></label>';
+    body += '<label class="field" id="tfWbWrap"><span>문제집</span><div class="select-wrap"><select id="tfWb"></select></div><p class="field-note" id="tfWbNote" style="display:none">이 과목에 등록된 문제집이 없어요. 문제집 탭에서 추가하거나 아래에 제목을 직접 입력하세요.</p></label>';
+    body += '<label class="field" id="tfDayWrap"><span>Day 분량</span><div class="select-wrap"><select id="tfDay"></select></div></label>';
+    body += '<label class="field"><span>할 일 제목</span><input id="tfTitle" type="text" maxlength="40" placeholder="예: 수학 연산 2쪽" value="' + esc(t ? t.title : '') + '"></label>';
     body += '<label class="field"><span>분량 · 시간</span><input id="tfAmount" type="text" maxlength="24" placeholder="예: 2쪽, 15분, 3개" value="' + esc(t ? t.amount : '') + '"></label>';
     var foot = '';
     if (t) { foot += '<button type="button" class="btn-danger" data-act="task-delete">삭제</button><span class="spacer"></span>'; }
     foot += '<button type="button" class="btn-soft" data-act="modal-close">취소</button><button type="button" class="btn-primary" id="modalSaveBtn" data-act="task-save">저장</button>';
     openModal(t ? '할 일 수정' : '할 일 추가', body, foot, function () {
-      var i = $('tfTitle');
-      if (i) { i.focus(); if (i.select) { i.select(); } }
+      fillWorkbookSelect();
+      if (t) { var i2 = $('tfTitle'); if (i2) { i2.focus(); if (i2.select) { i2.select(); } } }
     });
+  }
+  function setTaskSubject(v) {
+    taskModal.subject = v;
+    var row = $('tfSubjRow');
+    if (row) {
+      var btns = row.getElementsByTagName('button'), i;
+      for (i = 0; i < btns.length; i++) {
+        if (btns[i].getAttribute('data-v') === v) { addClass(btns[i], 'on'); btns[i].setAttribute('aria-pressed', 'true'); }
+        else { removeClass(btns[i], 'on'); btns[i].setAttribute('aria-pressed', 'false'); }
+      }
+    }
+    var ow = $('tfOtherWrap');
+    if (ow) { ow.style.display = (v === '기타') ? '' : 'none'; }
+    taskModal.wbId = '';
+    fillWorkbookSelect();
+    if (v === '기타') { var o = $('tfOther'); if (o) { o.focus(); } }
+  }
+  function fillWorkbookSelect() {
+    var wbSel = $('tfWb'), note = $('tfWbNote'), wbWrap = $('tfWbWrap'), dayWrap = $('tfDayWrap');
+    if (!wbSel) { return; }
+    var showWb = taskModal.subject !== '기타';
+    if (wbWrap) { wbWrap.style.display = showWb ? '' : 'none'; }
+    if (dayWrap) { dayWrap.style.display = showWb ? '' : 'none'; }
+    taskModal.wbId = '';
+    if (!showWb) { return; }
+    var wbs = getWorkbooks(), list = [], i, h = '';
+    for (i = 0; i < wbs.length; i++) {
+      if (trimWs(wbs[i].subject || '') === taskModal.subject) { list.push(wbs[i]); }
+    }
+    if (!list.length) {
+      wbSel.innerHTML = '<option value="">이 과목에 등록된 문제집이 없어요</option>';
+      wbSel.disabled = true;
+      if (note) { note.style.display = ''; }
+    } else {
+      h = '<option value="">직접 입력 (문제집 선택 안 함)</option>';
+      for (i = 0; i < list.length; i++) {
+        h += '<option value="' + esc(list[i].id) + '">' + esc(list[i].name) + '</option>';
+      }
+      wbSel.innerHTML = h;
+      wbSel.disabled = false;
+      wbSel.value = '';
+      if (note) { note.style.display = 'none'; }
+    }
+    fillDaySelect();
+  }
+  function fillDaySelect() {
+    var daySel = $('tfDay');
+    if (!daySel) { return; }
+    var wb = taskModal.wbId ? findById(getWorkbooks(), taskModal.wbId) : null;
+    var days = workbookDays(wb);
+    if (!wb) {
+      daySel.innerHTML = '<option value="">문제집을 고르면 Day 분량이 채워져요</option>';
+      daySel.disabled = true;
+      return;
+    }
+    if (!days.length) {
+      daySel.innerHTML = '<option value="">Day 분량이 없어요 — 직접 입력</option>';
+      daySel.disabled = true;
+      return;
+    }
+    var h = '<option value="">Day 선택</option>', i;
+    for (i = 0; i < days.length; i++) {
+      var d = days[i];
+      if (!d || !d.name) { continue; }
+      h += '<option value="' + i + '">' + esc(d.name + (d.amount ? ' · ' + d.amount : '')) + '</option>';
+    }
+    daySel.innerHTML = h;
+    daySel.disabled = false;
+    daySel.value = '';
+  }
+  function onTaskWorkbookChange() {
+    var wbSel = $('tfWb');
+    if (!wbSel) { return; }
+    taskModal.wbId = wbSel.value || '';
+    fillDaySelect();
+    var wb = taskModal.wbId ? findById(getWorkbooks(), taskModal.wbId) : null;
+    var ti = $('tfTitle');
+    if (wb && ti && !trimWs(ti.value)) { ti.value = wb.name; }
+  }
+  function applyTaskDay(v) {
+    if (v === '' || v === null || v === undefined) { return; }
+    var wb = taskModal.wbId ? findById(getWorkbooks(), taskModal.wbId) : null;
+    var days = workbookDays(wb);
+    var i = parseInt(v, 10);
+    if (!wb || isNaN(i) || !days[i]) { return; }
+    var d = days[i];
+    var ti = $('tfTitle'), am = $('tfAmount');
+    if (ti) { ti.value = wb.name + ' ' + d.name; }
+    if (am) { am.value = d.amount || d.name; }
   }
   function saveTaskModal() {
     var ti = $('tfTitle');
     if (!ti) { return; }
     var title = trimWs(ti.value);
     if (!title) { ti.focus(); addClass(ti, 'input-err'); return; }
-    var tag = trimWs($('tfTag').value) || '공부';
+    var tag = taskModal.subject;
+    if (tag === '기타') {
+      var oi = $('tfOther');
+      tag = trimWs(oi ? oi.value : '') || '기타';
+    }
     var amount = trimWs($('tfAmount').value);
     var tasks = loadTasks(taskModal.date);
     if (taskModal.id) {
@@ -1763,6 +1918,7 @@ body.theme-dark .star-pick.on { color: #ECECE8; }
     body += '<label class="field field-half"><span>현재 푼 쪽</span><input id="wbCurrent" type="number" inputmode="numeric" min="0" value="' + (w ? w.current : '0') + '"></label>';
     body += '<label class="field field-half"><span>전체 쪽수</span><input id="wbTotal" type="number" inputmode="numeric" min="1" placeholder="40" value="' + (w ? w.total : '') + '"></label>';
     body += '</div>';
+    body += '<label class="field"><span>Day별 분량 <small>(선택 · 한 줄에 하나씩)</small></span><textarea id="wbDays" class="days-input" maxlength="600" placeholder="Day 1 · 1~4쪽&#10;Day 2 · 5~8쪽">' + esc(w ? daysToText(w.days) : '') + '</textarea></label>';
     var foot = '';
     if (w) { foot += '<button type="button" class="btn-danger" data-act="wb-delete">삭제</button><span class="spacer"></span>'; }
     foot += '<button type="button" class="btn-soft" data-act="modal-close">취소</button><button type="button" class="btn-primary" id="modalSaveBtn" data-act="wb-save">저장</button>';
@@ -1781,12 +1937,14 @@ body.theme-dark .star-pick.on { color: #ECECE8; }
     var current = parseInt($('wbCurrent').value, 10);
     if (isNaN(current) || current < 0) { current = 0; }
     if (current > total) { current = total; }
+    var daysEl = $('wbDays');
+    var days = parseDayLines(daysEl ? daysEl.value : '');
     var wbs = getWorkbooks();
     if (wbModal.id) {
       var w = findById(wbs, wbModal.id);
-      if (w) { w.name = name; w.subject = subject; w.total = total; w.current = current; }
+      if (w) { w.name = name; w.subject = subject; w.total = total; w.current = current; w.days = days; }
     } else {
-      wbs.push({ id: uid('w'), name: name, subject: subject, current: current, total: total });
+      wbs.push({ id: uid('w'), name: name, subject: subject, current: current, total: total, days: days });
     }
     saveWorkbooks(wbs);
     var fromHome = wbModal.fromHome && !wbModal.id;
@@ -1898,9 +2056,8 @@ body.theme-dark .star-pick.on { color: #ECECE8; }
       case 'toggle-task': toggleTask(el.getAttribute('data-date'), el.getAttribute('data-id')); break;
       case 'edit-task': openTaskModal(el.getAttribute('data-date'), el.getAttribute('data-id')); break;
       case 'add-task': openTaskModal(el.getAttribute('data-date'), null); break;
-      case 'add-choice': openAddChoice(el.getAttribute('data-date')); break;
-      case 'choice-task': openTaskModal(el.getAttribute('data-date'), null); break;
-      case 'choice-wb': openWorkbookModal(null, true); break;
+      case 'tf-subj': setTaskSubject(el.getAttribute('data-v')); break;
+      case 'wb-add-home': openWorkbookModal(null, true); break;
       case 'move-task': moveTask(el.getAttribute('data-date'), el.getAttribute('data-id'), parseInt(el.getAttribute('data-dir'), 10)); break;
       case 'toggle-stamp': toggleStampManual(el.getAttribute('data-date')); break;
       case 'open-dday': openDdayModal(); break;
@@ -1944,6 +2101,14 @@ body.theme-dark .star-pick.on { color: #ECECE8; }
     if (!actEl) { return; }
     if (actEl.disabled) { return; }
     handleAction(actEl.getAttribute('data-act'), actEl);
+  });
+
+  document.addEventListener('change', function (e) {
+    e = e || window.event;
+    var el = e.target || e.srcElement;
+    if (!el || !el.id) { return; }
+    if (el.id === 'tfWb') { onTaskWorkbookChange(); }
+    else if (el.id === 'tfDay') { applyTaskDay(el.value); }
   });
 
   $('modalLayer').onkeydown = function (ev) {
