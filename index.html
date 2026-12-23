@@ -104,15 +104,9 @@ button[disabled] { opacity: .32; cursor: default; }
 .back-btn svg { width: 17px; height: 17px; margin-right: 3px; }
 .view-title { font-weight: 800; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.stage { padding-bottom: 78px; }
+.stage { padding-bottom: 16px; }
 @supports (padding: env(safe-area-inset-bottom)) {
-  .stage { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
-}
-/* 홈 화면은 하단 탭 바를 완전히 숨겨 첫 화면을 깔끔하게 (가로·세로 모두) */
-#app.hide-tabs .tabbar { display: none; }
-#app.hide-tabs .stage { padding-bottom: 16px; }
-@supports (padding: env(safe-area-inset-bottom)) {
-  #app.hide-tabs .stage { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .stage { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
 }
 .view { display: none; }
 .view.active { display: block; }
@@ -474,34 +468,10 @@ button[disabled] { opacity: .32; cursor: default; }
 .book-meta { margin-top: 2px; font-size: 12.5px; color: #666661; }
 .book-note { margin-top: 5px; font-size: 13.5px; color: #4D4D49; word-break: break-word; }
 
-/* ---------- tab bar (phone: fixed bottom) ---------- */
-.tabbar {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-  background: #F7F7F5; border-top: 1px solid #C6C6C1;
-  padding: 6px 10px 6px;
-  -webkit-flex-shrink: 0; flex-shrink: 0; min-height: 64px;
-}
-@supports (padding: env(safe-area-inset-bottom)) {
-  .tabbar { padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
-}
-.tabbar-inner { display: -webkit-flex; display: flex; -webkit-flex-shrink: 0; flex-shrink: 0; min-height: 52px; }
-.tab-btn {
-  -webkit-flex: 1 1 0; flex: 1 1 0;
-  min-width: 0; height: 52px; min-height: 44px; border-radius: 14px;
-  display: -webkit-flex; display: flex;
-  -webkit-flex-direction: column; flex-direction: column;
-  -webkit-align-items: center; align-items: center;
-  -webkit-justify-content: center; justify-content: center;
-  color: #4D4D49; font-weight: 800; font-size: 11.5px;
-}
-.tab-btn + .tab-btn { margin-left: 6px; }
-.tab-btn.active { background: #E5E5E1; color: #262624; }
-.tab-emoji { font-size: 19px; line-height: 1; margin-bottom: 2px; }
-.tab-btn:active { -webkit-transform: scale(.97); transform: scale(.97); }
 
 /* ---------- 완주 도장 안내 토스트 ---------- */
 .stamp-toast {
-  position: fixed; left: 50%; bottom: 78px; z-index: 130;
+  position: fixed; left: 50%; bottom: 24px; z-index: 130;
   max-width: 88vw; padding: 10px 16px; border-radius: 12px;
   background: #262624; color: #F7F7F5; font-size: 13px; font-weight: 700; line-height: 1.4;
   text-align: center; box-shadow: 0 8px 22px -10px rgba(38,38,36,.45);
@@ -510,7 +480,7 @@ button[disabled] { opacity: .32; cursor: default; }
 }
 .stamp-toast.hide { opacity: 0; visibility: hidden; pointer-events: none; -webkit-transform: translateX(-50%) translateY(6px); transform: translateX(-50%) translateY(6px); }
 @supports (padding: env(safe-area-inset-bottom)) {
-  .stamp-toast { bottom: calc(78px + env(safe-area-inset-bottom)); }
+  .stamp-toast { bottom: calc(24px + env(safe-area-inset-bottom)); }
 }
 
 /* ---------- modal (phone: bottom sheet) ---------- */
@@ -680,32 +650,15 @@ button[disabled] { opacity: .32; cursor: default; }
   .topbar { position: absolute; top: 0; left: 0; right: 0; height: 44px; padding: 0 18px; z-index: 20; }
   .brand-name { font-size: 17px; }
   .stage {
-    position: absolute; top: 44px; bottom: 56px; left: 0; right: 0;
+    position: absolute; top: 44px; bottom: 0; left: 0; right: 0;
     padding: 0; overflow: hidden;
   }
-  /* 홈 화면(탭 바 숨김)에서는 카드가 화면 바닥까지 꽉 차게 */
-  #app.hide-tabs .stage { padding: 0; bottom: 0; }
   .view.active { display: block; height: 100%; }
   #homeRoot { height: 100%; }
   .page-scroll { height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 2px 18px 10px; }
   .page-wrap { max-width: 1020px; margin: 0 auto; padding: 0 0 12px; }
   .page-head { margin: 2px 0 12px; }
   .page-head h1 { font-size: 24px; }
-
-  .tabbar {
-    /* iOS 9.3.5 Safari: 100vh 안에서 하단이 밀려도 탭 바가 화면 아래에 고정되도록 position: fixed + 고정 높이 + shrink 0 */
-    position: fixed; top: auto; bottom: 0; left: 0; right: 0; height: 56px; min-height: 56px; z-index: 20;
-    background: transparent; border-top: 0; padding: 0 18px 6px;
-    -webkit-flex-shrink: 0; flex-shrink: 0;
-  }
-  .tabbar-inner {
-    max-width: 560px; height: 48px; min-height: 48px; margin: 0 auto; padding: 4px;
-    background: #F7F7F5; border: 1px solid #C6C6C1; border-radius: 18px;
-    box-shadow: 0 8px 22px -14px rgba(38,38,36,.35);
-    -webkit-flex-shrink: 0; flex-shrink: 0;
-  }
-  .tab-btn { height: 38px; min-height: 38px; -webkit-flex-direction: row; flex-direction: row; font-size: 14px; border-radius: 13px; }
-  .tab-emoji { font-size: 17px; margin-bottom: 0; margin-right: 5px; }
 
   /* home 7 : 3 */
   .home-wide {
@@ -868,9 +821,6 @@ body.theme-dark .stars svg { color: #52524D; }
 body.theme-dark .stars svg.on { color: #ECECE8; }
 body.theme-dark .book-meta { color: #A3A39C; }
 body.theme-dark .book-note { color: #C8C8C2; }
-body.theme-dark .tabbar { background: #232321; border-top-color: #3E3E3A; }
-body.theme-dark .tab-btn { color: #C8C8C2; }
-body.theme-dark .tab-btn.active { background: #2E2E2B; color: #ECECE8; }
 body.theme-dark .stamp-toast { background: #ECECE8; color: #1D1D1B; box-shadow: 0 8px 22px -10px rgba(0,0,0,.6); }
 body.theme-dark .modal-scrim { background: rgba(0,0,0,.64); }
 body.theme-dark .modal-panel { background: #232321; box-shadow: 0 -4px 14px rgba(0,0,0,.5); }
@@ -889,8 +839,6 @@ body.theme-dark .dday-empty { color: #A3A39C; }
 body.theme-dark .star-pick { color: #52524D; }
 body.theme-dark .star-pick.on { color: #ECECE8; }
 @media (min-width: 760px) and (min-height: 480px) and (orientation: landscape) {
-  body.theme-dark .tabbar { background: transparent; border-top: 0; }
-  body.theme-dark .tabbar-inner { background: #232321; border-color: #3E3E3A; box-shadow: 0 8px 22px -14px rgba(0,0,0,.55); }
   body.theme-dark .modal-panel { box-shadow: 0 8px 22px rgba(0,0,0,.5); }
 }
 /* 문제집 서재 다크 모드 */
@@ -918,7 +866,7 @@ body.theme-dark .day-empty { color: #A3A39C; }
 </style>
 </head>
 <body>
-<div id="app" class="hide-tabs">
+<div id="app">
   <header class="topbar" id="topbar"></header>
   <main class="stage" id="stage">
     <section class="view" id="view-home"><div id="homeRoot"></div></section>
@@ -926,7 +874,6 @@ body.theme-dark .day-empty { color: #A3A39C; }
     <section class="view" id="view-workbooks"><div id="workbooksRoot" class="page-scroll"></div></section>
     <section class="view" id="view-reading"><div id="readingRoot" class="page-scroll"></div></section>
   </main>
-  <nav class="tabbar" aria-label="세부 메뉴"><div class="tabbar-inner" id="tabbarInner"></div></nav>
 </div>
 <div class="stamp-toast hide" id="stampToast" role="status" aria-live="polite"></div>
 
@@ -950,12 +897,12 @@ body.theme-dark .day-empty { color: #A3A39C; }
   'use strict';
 
   /* ============================================================
-     TABS — 세부 탭 목록 (이 배열에 항목을 추가하면 탭이 늘어납니다)
-     새 탭 추가: 1) 아래 TABS에 { id:'notes', emoji:'📝', label:'메모' } 추가
-                2) <main class="stage"> 안에 <section class="view" id="view-notes"><div id="notesRoot" class="page-scroll"></div></section> 추가
-                3) render()의 if/else에 state.view === 'notes' 일 때의 렌더 함수 추가
+     VIEWS — 홈에서 들어가는 세부 화면 목록 (하단 탭 바 없음, 각 화면 상단 ← 홈으로 복귀)
+     새 화면 추가: 1) 아래 VIEWS에 { id:'notes', emoji:'📝', label:'메모' } 추가
+                  2) <main class="stage"> 안에 <section class="view" id="view-notes"><div id="notesRoot" class="page-scroll"></div></section> 추가
+                  3) render()의 if/else에 state.view === 'notes' 일 때의 렌더 함수 추가
      ============================================================ */
-  var TABS = [
+  var VIEWS = [
     { id: 'calendar', emoji: '📅', label: '달력' },
     { id: 'workbooks', emoji: '📘', label: '문제집' },
     { id: 'reading', emoji: '📚', label: '독서' }
@@ -1346,7 +1293,7 @@ body.theme-dark .day-empty { color: #A3A39C; }
   function initState() {
     var today = todayStr();
     var valid = ['home'], i;
-    for (i = 0; i < TABS.length; i++) { valid.push(TABS[i].id); }
+    for (i = 0; i < VIEWS.length; i++) { valid.push(VIEWS[i].id); }
     var v = ssGet('dal_view', 'home');
     if (valid.indexOf(v) === -1) { v = 'home'; }
     var sd = ssGet('dal_cal_date', today);
@@ -1355,9 +1302,9 @@ body.theme-dark .day-empty { color: #A3A39C; }
   }
   var state = initState();
 
-  function findTab(id) {
-    for (var i = 0; i < TABS.length; i++) { if (TABS[i].id === id) { return TABS[i]; } }
-    return TABS[0];
+  function findView(id) {
+    for (var i = 0; i < VIEWS.length; i++) { if (VIEWS[i].id === id) { return VIEWS[i]; } }
+    return VIEWS[0];
   }
 
   /* ---------- task actions ---------- */
@@ -1575,8 +1522,8 @@ body.theme-dark .day-empty { color: #A3A39C; }
       h += '</ul>';
     }
     h += '<div class="goal-stats">';
-    h += '<button type="button" class="stat" data-act="tab" data-tab="calendar" aria-label="연속 공부일 ' + streak + '일, 달력 열기"><span class="stat-label">연속 공부일</span><span class="stat-big">' + streak + '<small>일</small></span></button>';
-    h += '<button type="button" class="stat" data-act="tab" data-tab="reading" aria-label="이번 달 독서 ' + monthBooks + '권, 목표 ' + goal + '권, 독서장 열기"><span class="stat-label">이번 달 독서</span><span class="stat-big">' + monthBooks + '<small> / ' + goal + '권</small></span><span class="bar mini"><i style="width:' + readPct + '%"></i></span></button>';
+    h += '<button type="button" class="stat" data-act="view" data-view="calendar" aria-label="연속 공부일 ' + streak + '일, 달력 열기"><span class="stat-label">연속 공부일</span><span class="stat-big">' + streak + '<small>일</small></span></button>';
+    h += '<button type="button" class="stat" data-act="view" data-view="reading" aria-label="이번 달 독서 ' + monthBooks + '권, 목표 ' + goal + '권, 독서장 열기"><span class="stat-label">이번 달 독서</span><span class="stat-big">' + monthBooks + '<small> / ' + goal + '권</small></span><span class="bar mini"><i style="width:' + readPct + '%"></i></span></button>';
     h += '</div></section>';
 
     h += '<section class="card mini-cal-card" aria-labelledby="miniCalTitle">';
@@ -1759,35 +1706,20 @@ body.theme-dark .day-empty { color: #A3A39C; }
     if (state.view === 'home') {
       h = '<div class="topbar-left"><span class="brand-mark">' + ICONS.moon + '</span><span class="brand-name">달 스터디 플래너</span></div>' + right;
     } else {
-      var tab = findTab(state.view);
-      h = '<div class="topbar-left"><button type="button" class="back-btn" data-act="home" aria-label="오늘의 공부로 돌아가기">' + ICONS.arrowLeft + '<span>홈</span></button><span class="view-title">' + tab.emoji + ' ' + esc(tab.label) + '</span></div>' + right;
+      var vw = findView(state.view);
+      h = '<div class="topbar-left"><button type="button" class="back-btn" data-act="home" aria-label="오늘의 공부로 돌아가기">' + ICONS.arrowLeft + '<span>홈</span></button><span class="view-title">' + vw.emoji + ' ' + esc(vw.label) + '</span></div>' + right;
     }
     $('topbar').innerHTML = h;
   }
 
-  function renderTabbar() {
-    var h = '', i;
-    for (i = 0; i < TABS.length; i++) {
-      var t = TABS[i];
-      var active = state.view === t.id;
-      h += '<button type="button" class="tab-btn' + (active ? ' active' : '') + '" data-act="tab" data-tab="' + t.id + '" aria-pressed="' + (active ? 'true' : 'false') + '"><span class="tab-emoji" aria-hidden="true">' + t.emoji + '</span><span class="tab-label">' + esc(t.label) + '</span></button>';
-    }
-    $('tabbarInner').innerHTML = h;
-  }
-
   function render() {
     var ids = ['home'], i;
-    for (i = 0; i < TABS.length; i++) { ids.push(TABS[i].id); }
-    var appEl = $('app');
-    if (appEl) {
-      if (state.view === 'home') { addClass(appEl, 'hide-tabs'); } else { removeClass(appEl, 'hide-tabs'); }
-    }
+    for (i = 0; i < VIEWS.length; i++) { ids.push(VIEWS[i].id); }
     for (i = 0; i < ids.length; i++) {
       var el = $('view-' + ids[i]);
       if (el) { el.className = 'view' + (state.view === ids[i] ? ' active' : ''); }
     }
     renderTopbar();
-    renderTabbar();
     var landed = stampAnimDay;
     if (state.view === 'home') { $('homeRoot').innerHTML = homeHTML(); }
     else if (state.view === 'calendar') { $('calendarRoot').innerHTML = calendarHTML(); }
@@ -1814,11 +1746,11 @@ body.theme-dark .day-empty { color: #A3A39C; }
     }
   }
   function goHome() { setView('home'); }
-  function handleTab(tabId) {
+  function handleView(viewId) {
     hideToast();
-    if (state.view === tabId) { setView('home'); return; }
-    if (tabId === 'calendar' && !state.calMonth) { state.calMonth = todayStr().slice(0, 7); }
-    setView(tabId);
+    if (state.view === viewId) { setView('home'); return; }
+    if (viewId === 'calendar' && !state.calMonth) { state.calMonth = todayStr().slice(0, 7); }
+    setView(viewId);
   }
 
   /* ---------- calendar actions ---------- */
@@ -2588,7 +2520,7 @@ body.theme-dark .day-empty { color: #A3A39C; }
     switch (act) {
       case 'home': goHome(); break;
       case 'toggle-theme': toggleTheme(); break;
-      case 'tab': handleTab(el.getAttribute('data-tab')); break;
+      case 'view': handleView(el.getAttribute('data-view')); break;
       case 'toggle-task': toggleTask(el.getAttribute('data-date'), el.getAttribute('data-id')); break;
       case 'edit-task': openTaskModal(el.getAttribute('data-date'), el.getAttribute('data-id')); break;
       case 'add-task': openTaskModal(el.getAttribute('data-date'), null); break;
