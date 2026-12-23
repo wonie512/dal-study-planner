@@ -1118,23 +1118,29 @@ body.theme-dark .day-empty { color: #A3A39C; }
 
   /* ---------- 문제집 서재 도우미: 세부 분류(localStorage dal_wb_subcats_v1) · 완북 % ---------- */
   var WB_SUBJECTS = ['국어', '영어', '수학', '기타'];
-  var WB_DEFAULT_SUBCATS = { '국어': ['어법', '독해', '교과'], '영어': ['단어', '리딩'], '수학': ['연산', '사고력', '교과', '심화'], '기타': [] };
+  var WB_DEFAULT_SUBCATS = { '국어': ['교과', '독해', '어법'], '영어': ['단어', '리딩'], '수학': ['교과', '문장제', '사고력', '심화', '연산'], '기타': [] };
+  /* 세부 분류 가나다순 정렬 — UTF-16 코드포인트 비교(ES5)라 iOS 9.3.5 Safari에서도 로케일 차이 없이 일관됨. 빈 값·중복 제거 포함 */
+  function sortSubcats(arr) {
+    var out = [], seen = {}, i, s;
+    if (!isArray(arr)) { return out; }
+    for (i = 0; i < arr.length; i++) {
+      s = trimWs(String(arr[i] === null || arr[i] === undefined ? '' : arr[i]));
+      if (s && !seen['$' + s]) { seen['$' + s] = true; out.push(s); }
+    }
+    out.sort(function (a, b) { return a < b ? -1 : (a > b ? 1 : 0); });
+    return out;
+  }
   function getSubcats() {
     if (subcatCache) { return subcatCache; }
     var v = lsGet('dal_wb_subcats_v1', null);
     var out = {}, k;
     for (k in WB_DEFAULT_SUBCATS) {
-      if (WB_DEFAULT_SUBCATS.hasOwnProperty(k)) { out[k] = cloneArr(WB_DEFAULT_SUBCATS[k]); }
+      if (WB_DEFAULT_SUBCATS.hasOwnProperty(k)) { out[k] = sortSubcats(WB_DEFAULT_SUBCATS[k]); }
     }
     if (v && typeof v === 'object' && !isArray(v)) {
       for (k in v) {
         if (v.hasOwnProperty(k) && isArray(v[k])) {
-          var arr = [], j;
-          for (j = 0; j < v[k].length; j++) {
-            var s = trimWs(String(v[k][j] === null || v[k][j] === undefined ? '' : v[k][j]));
-            if (s && arr.indexOf(s) === -1) { arr.push(s); }
-          }
-          out[k] = arr;
+          out[k] = sortSubcats(v[k]);
         }
       }
     }
@@ -1143,13 +1149,21 @@ body.theme-dark .day-empty { color: #A3A39C; }
   }
   function cloneSubcats(obj) {
     var out = {}, k;
-    for (k in obj) { if (obj.hasOwnProperty(k)) { out[k] = cloneArr(obj[k]); } }
+    for (k in obj) { if (obj.hasOwnProperty(k)) { out[k] = sortSubcats(obj[k]); } }
     return out;
   }
-  function saveSubcats(obj) { subcatCache = obj; lsSet('dal_wb_subcats_v1', obj); wbSyncOnLocalSave(); }
+  function saveSubcats(obj) {
+    var out = {}, k;
+    if (obj && typeof obj === 'object') {
+      for (k in obj) { if (obj.hasOwnProperty(k)) { out[k] = sortSubcats(obj[k]); } }
+    }
+    obj = out;
+    subcatCache = obj;
+    lsSet('dal_wb_subcats_v1', obj); wbSyncOnLocalSave();
+  }
   function subcatsFor(subject) {
     var subs = getSubcats();
-    if (subs[subject] && isArray(subs[subject])) { return subs[subject]; }
+    if (subs[subject] && isArray(subs[subject])) { return sortSubcats(subs[subject]); }
     return [];
   }
   function normalizeWorkbook(w) {
@@ -1430,7 +1444,9 @@ body.theme-dark .day-empty { color: #A3A39C; }
         done();
         return;
       }
-      var sc = (meta.subcats && typeof meta.subcats === 'object' && !isArray(meta.subcats)) ? meta.subcats : {};
+      var scRaw = (meta.subcats && typeof meta.subcats === 'object' && !isArray(meta.subcats)) ? meta.subcats : {};
+      var sc = {}, sk;
+      for (sk in scRaw) { if (scRaw.hasOwnProperty(sk)) { sc[sk] = sortSubcats(scRaw[sk]); } }
       try {
         localStorage.setItem('dal_workbooks_v1', JSON.stringify(out));
         localStorage.setItem('dal_wb_subcats_v1', JSON.stringify(sc));
@@ -1932,6 +1948,7 @@ body.theme-dark .day-empty { color: #A3A39C; }
         var c = list[j].subcat || '';
         if (c && !catSeen[c]) { catSeen[c] = true; catOrder.push(c); }
       }
+      catOrder = sortSubcats(catOrder);
       h += '<section class="lib-subject"><h4 class="lib-subj-title">' + esc(subj) + '</h4>';
       for (j = 0; j < catOrder.length; j++) {
         var items = [];
@@ -2679,7 +2696,8 @@ body.theme-dark .day-empty { color: #A3A39C; }
     }
     body += '</div>';
     body += '<div class="field-sep">' + esc(subcatMgr.subject) + ' 세부 분류</div>';
-    var arr = subcatMgr.draft[subcatMgr.subject] || [];
+    var arr = sortSubcats(subcatMgr.draft[subcatMgr.subject] || []);
+    subcatMgr.draft[subcatMgr.subject] = arr;
     body += '<div class="field"><ul class="sc-list" id="wbScList">';
     if (!arr.length) {
       body += '<li class="day-empty">아직 세부 분류가 없어요. 아래에서 추가해 보세요.</li>';
