@@ -1054,7 +1054,7 @@ body.theme-dark .day-empty { color: #A3A39C; }
     taskCache[date] = out;
     return out;
   }
-  function saveTasks(date, arr) { taskCache[date] = arr; lsSet('dal_tasks_' + date, arr); }
+  function saveTasks(date, arr) { taskCache[date] = arr; lsSet('dal_tasks_' + date, arr); taskSyncOnLocalSave(date); }
 
   function getStamp(date) {
     if (stampCache.hasOwnProperty(date)) { return stampCache[date]; }
@@ -1196,10 +1196,11 @@ body.theme-dark .day-empty { color: #A3A39C; }
   }
 
   /* ---------- 문제집 웹 동기화 (웹 버전 전용 · MantleDB 경유) ----------
-     문제집 목록(dal_workbooks_v1)과 세부 분류(dal_wb_subcats_v1)만 기기 간에 맞춘다.
-     할 일·달력·도장·독서는 동기화하지 않는다.
-     - meta      : { v, updatedAt, order: [wbId...], subcats: {...} }
+     문제집 목록(dal_workbooks_v1)과 세부 분류(dal_wb_subcats_v1), 그리고 날짜별 할 일(dal_tasks_YYYY-MM-DD)을
+     기기 간에 맞춘다. 달력·완주 도장·개인 목표·D-Day·독서는 동기화하지 않는다.
+     - meta      : { v, updatedAt, order: [wbId...], subcats: {...}, taskMonths: { "YYYY-MM": epoch ms, ... } }
      - wb/<wbId> : 문제집 객체 하나 (표지 사진 dataURL 포함, 64KB 이하)
+     - tasks/YYYY-MM : { v: 1, updatedAt, days: { "YYYY-MM-DD": [task, ...], ... } }  (할 일 월별 묶음 · 아래 taskSync)
      로컬 기준 시각 dal_wb_sync_v1(epoch ms 문자열)과 meta.updatedAt을 비교해
      나중에 저장된 쪽이 이긴다(last-write-wins, 전체 문서 단위).
      실패는 조용히 넘기고 서재 모달의 작은 상태 문구로만 알린다.
@@ -1329,7 +1330,8 @@ body.theme-dark .day-empty { color: #A3A39C; }
       finish(-1, null);
     }
   }
-  /* meta를 확인해 pull / push / 아무것도 안 함 중 하나를 고른다. 서버 요청은 큐로 하나씩 순차 처리 */
+  /* meta를 확인해 문제집(wb)과 날짜별 할 일(tasks)의 pull / push / 아무것도 안 함을 고르고 하나씩 실행한다.
+     서버 요청은 큐로 하나씩 순차 처리 */
   function wbSyncCheck(throttleMs) {
     if (!wbSync.supported) { return; }
     var now = Date.now();
@@ -1342,32 +1344,56 @@ body.theme-dark .day-empty { color: #A3A39C; }
       wbSyncXhr('GET', 'meta', null, function (st, meta) {
         wbSync.checkQueued = false;
         if (st === 404) {
-          var raw = null;
-          try { raw = localStorage.getItem('dal_workbooks_v1'); } catch (e) {}
-          if (raw !== null && raw !== undefined) {
-            wbSyncPushTask(done);
-          } else {
-            wbSyncMarkOk();
-            done();
-          }
+          wbSyncApplyCheck(null, done);
         } else if (st >= 200 && st < 300 && meta && typeof meta === 'object') {
-          var localSync = wbSyncGetLocalSync();
-          var remoteAt = Number(meta.updatedAt) || 0;
-          if (remoteAt > localSync) {
-            wbSyncPullTask(meta, done);
-          } else if (remoteAt < localSync) {
-            wbSyncPushTask(done);
-          } else {
-            wbSync.pushedVersion = remoteAt;
-            wbSyncMarkOk();
-            done();
-          }
+          wbSyncApplyCheck(meta, done);
         } else {
           wbSyncMarkFail();
           done();
         }
       });
     });
+  }
+  function wbSyncApplyCheck(meta, done) {
+    var steps = [], i;
+    var localSync = wbSyncGetLocalSync();
+    if (meta === null) {
+      if (taskSyncHasLocalWorkbooks()) {
+        steps.push(function (next) { wbSyncPushTask(next); });
+      }
+    } else {
+      var remoteAt = Number(meta.updatedAt) || 0;
+      var hasWb = taskSyncHasLocalWorkbooks();
+      var remoteOrderEmpty = !(isArray(meta.order) && meta.order.length > 0);
+      if (remoteAt > localSync) {
+        steps.push(function (next) { wbSyncPullTask(meta, next); });
+      } else if (remoteAt < localSync || (localSync === 0 && hasWb && remoteOrderEmpty)) {
+        steps.push(function (next) { wbSyncPushTask(next); });
+      } else {
+        wbSync.pushedVersion = remoteAt;
+      }
+    }
+    var plan = taskSyncPlan(meta);
+    for (i = 0; i < plan.pulls.length; i++) {
+      (function (pl) {
+        steps.push(function (next) { taskSyncPullMonth(pl.month, pl.ts, next); });
+      })(plan.pulls[i]);
+    }
+    if (plan.pushes.length) {
+      (function (pms) {
+        steps.push(function (next) { taskSyncPushMonths(pms, next); });
+      })(plan.pushes);
+    }
+    var idx = 0;
+    function step() {
+      if (idx >= steps.length) { wbSyncMarkOk(); done(); return; }
+      var fn = steps[idx++];
+      fn(function () {
+        if (wbSync.state === 'fail') { done(); return; }
+        step();
+      });
+    }
+    step();
   }
   function wbSyncPushTask(done) {
     var localSync = wbSyncGetLocalSync();
@@ -1407,12 +1433,12 @@ body.theme-dark .day-empty { color: #A3A39C; }
       order.push(wb.id);
       entries.push({ id: wb.id, body: body });
     }
-    var meta = { v: 1, updatedAt: localSync, order: order, subcats: cloneSubcats(getSubcats()) };
-    var metaBody = JSON.stringify(meta);
     var idx = 0;
     function fail() { wbSyncMarkFail(); done(); }
-    function postMeta() {
-      wbSyncXhr('POST', 'meta', metaBody, function (st) {
+    function postMeta(remoteMeta) {
+      /* 문제집 meta를 올릴 때 다른 기기의 meta.taskMonths(할 일 월별 시각)를 잃지 않게 그대로 보존한다 */
+      var meta = { v: 1, updatedAt: localSync, order: order, subcats: cloneSubcats(getSubcats()), taskMonths: taskSyncKeptMonths(remoteMeta) };
+      wbSyncXhr('POST', 'meta', JSON.stringify(meta), function (st) {
         if (st >= 200 && st < 300) {
           wbSync.pushedVersion = localSync;
           wbSyncMarkOk();
@@ -1422,8 +1448,16 @@ body.theme-dark .day-empty { color: #A3A39C; }
         } else { fail(); }
       });
     }
+    function mergeAndPost() {
+      /* 실제 meta를 먼저 GET해 다른 기기의 order/subcats/taskMonths를 보존한 뒤 병합한다 */
+      wbSyncXhr('GET', 'meta', null, function (st, remoteMeta) {
+        if (st === 404) { postMeta(null); }
+        else if (st >= 200 && st < 300 && remoteMeta && typeof remoteMeta === 'object') { postMeta(remoteMeta); }
+        else { fail(); }
+      });
+    }
     function nextWb() {
-      if (idx >= entries.length) { postMeta(); return; }
+      if (idx >= entries.length) { mergeAndPost(); return; }
       var e = entries[idx++];
       wbSyncXhr('POST', 'wb/' + encodeURIComponent(e.id), e.body, function (st) {
         if (st >= 200 && st < 300) { nextWb(); } else { fail(); }
@@ -1503,6 +1537,343 @@ body.theme-dark .day-empty { color: #A3A39C; }
     wbSyncSetLocalSync(now);
     wbSyncSetState('syncing');
     wbSyncSchedulePush(300);
+  }
+
+  /* ---------- 오늘의 공부 할 일 웹 동기화 (웹 버전 전용 · MantleDB 경유) ----------
+     날짜별 할 일(dal_tasks_YYYY-MM-DD)만 월별 묶음으로 양방향 동기화한다.
+     완주 도장(dal_stamp_*)·개인 목표(dal_goals_v1)·D-Day(dal_custom_ddays_v1)·독서(dal_books_v1)는 동기화하지 않는다.
+     - meta.taskMonths[YYYY-MM] = epoch ms (월별 last-write-wins · meta의 문제집 필드는 그대로 보존)
+     - tasks/<YYYY-MM>          = { v: 1, updatedAt: <epoch ms>, days: { "YYYY-MM-DD": [task, ...], ... } }
+     로컬 기준 시각 dal_tasks_sync_v1 = { "YYYY-MM": <epoch ms>, ... }
+     meta를 쓸 때는 항상 GET meta로 실제 meta를 먼저 읽어 다른 기기의 order/subcats/taskMonths를 보존한다.
+     실패(오프라인·타임아웃)는 조용히 넘기고 다음 기회(로드·visibilitychange·online·서재 열기)에 다시 시도한다. */
+  var TASK_SYNC_MAP_KEY = 'dal_tasks_sync_v1';
+  var TASK_SYNC_MAX_BYTES = 64000;
+  var taskSync = {
+    pushTimer: null,
+    pending: {},      /* month -> true (아직 서버에 못 올린 달) */
+    sizeSkipped: {},  /* month -> ts (64KB 초과로 건너뛴 로컬 버전) */
+    sizeWarned: false
+  };
+
+  function taskSyncGetLocalMap() {
+    var m = lsGet(TASK_SYNC_MAP_KEY, null);
+    var out = {}, k, n;
+    if (m && typeof m === 'object' && !isArray(m)) {
+      for (k in m) {
+        if (m.hasOwnProperty(k) && /^\d{4}-\d{2}$/.test(k)) {
+          n = Number(m[k]) || 0;
+          if (n > 0) { out[k] = n; }
+        }
+      }
+    }
+    return out;
+  }
+  function taskSyncSetLocalMap(m) { lsSet(TASK_SYNC_MAP_KEY, m); }
+  function taskSyncRemoteMonths(meta) {
+    var out = {};
+    if (meta && meta.taskMonths && typeof meta.taskMonths === 'object' && !isArray(meta.taskMonths)) {
+      for (var k in meta.taskMonths) {
+        if (meta.taskMonths.hasOwnProperty(k) && /^\d{4}-\d{2}$/.test(k)) {
+          var n = Number(meta.taskMonths[k]) || 0;
+          if (n > 0) { out[k] = n; }
+        }
+      }
+    }
+    return out;
+  }
+  /* 문제집 meta를 올릴 때 다른 기기의 meta.taskMonths를 잃지 않도록 그대로 옮겨 담는다 */
+  function taskSyncKeptMonths(remoteMeta) { return taskSyncRemoteMonths(remoteMeta); }
+  function taskSyncListLocalDates(month) {
+    var out = [], i, k, d;
+    try {
+      for (i = 0; i < localStorage.length; i++) {
+        k = localStorage.key(i);
+        if (k && k.indexOf('dal_tasks_') === 0) {
+          d = k.slice(10);
+          if (d.length === 10 && d.slice(0, 7) === month && isValidYmd(d)) { out.push(d); }
+        }
+      }
+    } catch (e) {}
+    out.sort();
+    return out;
+  }
+  function taskSyncMonthHasData(month) { return taskSyncListLocalDates(month).length > 0; }
+  function taskSyncHasLocalWorkbooks() {
+    try { return localStorage.getItem('dal_workbooks_v1') !== null; } catch (e) { return false; }
+  }
+  function taskSyncLocalMonths() {
+    var set = {}, out = [], i, k, d;
+    try {
+      for (i = 0; i < localStorage.length; i++) {
+        k = localStorage.key(i);
+        if (k && k.indexOf('dal_tasks_') === 0) {
+          d = k.slice(10);
+          if (d.length === 10 && isValidYmd(d)) { set[d.slice(0, 7)] = true; }
+        }
+      }
+    } catch (e) {}
+    for (k in set) { if (set.hasOwnProperty(k)) { out.push(k); } }
+    out.sort();
+    return out;
+  }
+  function taskSyncLocalDays(month) {
+    var dates = taskSyncListLocalDates(month), days = {}, i, arr;
+    for (i = 0; i < dates.length; i++) {
+      arr = lsGet('dal_tasks_' + dates[i], null);
+      days[dates[i]] = isArray(arr) ? arr : [];
+    }
+    return days;
+  }
+  function normalizeTask(t) {
+    var out = {
+      id: (t && t.id) ? String(t.id) : uid('t'),
+      title: (t && t.title !== undefined && t.title !== null) ? String(t.title) : '',
+      tag: (t && t.tag !== undefined && t.tag !== null) ? String(t.tag) : '',
+      amount: (t && t.amount !== undefined && t.amount !== null) ? String(t.amount) : '',
+      done: !!(t && t.done)
+    };
+    if (t && t.wbId) {
+      out.wbId = String(t.wbId);
+      var di = parseInt(t.dayIdx, 10);
+      out.dayIdx = isNaN(di) ? -1 : di;
+      out.dayName = (t.dayName !== undefined && t.dayName !== null) ? String(t.dayName) : '';
+    }
+    return out;
+  }
+  /* 원격에서 받은 월 묶음을 localStorage(dal_tasks_YYYY-MM-DD)와 taskCache에 반영한다.
+     완주 도장(dal_stamp_*)·목표·D-Day·독서는 건드리지 않는다. */
+  function taskSyncApplyMonth(month, data) {
+    var days = (data && data.days && typeof data.days === 'object' && !isArray(data.days)) ? data.days : {};
+    var localDates = taskSyncListLocalDates(month), i, k, d, arr, j;
+    for (i = 0; i < localDates.length; i++) {
+      d = localDates[i];
+      if (!days.hasOwnProperty(d)) {
+        try { localStorage.removeItem('dal_tasks_' + d); } catch (e) {}
+        delete taskCache[d];
+      }
+    }
+    for (k in days) {
+      if (!days.hasOwnProperty(k)) { continue; }
+      d = String(k);
+      if (d.slice(0, 7) !== month || !isValidYmd(d) || !isArray(days[k])) { continue; }
+      arr = [];
+      for (j = 0; j < days[k].length; j++) { if (days[k][j]) { arr.push(normalizeTask(days[k][j])); } }
+      taskCache[d] = arr;
+      try { localStorage.setItem('dal_tasks_' + d, JSON.stringify(arr)); } catch (e) {}
+    }
+  }
+  /* 할 일이 저장될 때마다(추가·수정·삭제·체크·순서 변경) 그 달의 로컬 시각을 올리고 300ms 뒤 push */
+  function taskSyncOnLocalSave(date) {
+    if (!wbSync.supported || !isValidYmd(date)) { return; }
+    var month = String(date).slice(0, 7);
+    var m = taskSyncGetLocalMap();
+    var prev = Number(m[month]) || 0;
+    var now = Date.now();
+    if (now <= prev) { now = prev + 1; }
+    m[month] = now;
+    taskSyncSetLocalMap(m);
+    taskSync.pending[month] = true;
+    wbSyncSetState('syncing');
+    taskSyncSchedulePush(300);
+  }
+  function taskSyncSchedulePush(ms) {
+    if (!wbSync.supported) { return; }
+    if (taskSync.pushTimer) { clearTimeout(taskSync.pushTimer); }
+    taskSync.pushTimer = setTimeout(function () {
+      taskSync.pushTimer = null;
+      wbSyncEnqueue(function (done) { taskSyncPushPending(done); });
+    }, ms);
+  }
+  function taskSyncRestorePending(months) {
+    for (var i = 0; i < months.length; i++) { taskSync.pending[months[i]] = true; }
+  }
+  function taskSyncPushPending(done) {
+    var months = [], k;
+    for (k in taskSync.pending) { if (taskSync.pending.hasOwnProperty(k) && taskSync.pending[k]) { months.push(k); } }
+    months.sort();
+    taskSync.pending = {};
+    if (!months.length) { done(); return; }
+    taskSyncPushMonths(months, done);
+  }
+  /* meta 확인 결과(meta 또는 404)로 달마다 pull/push를 고른다 */
+  function taskSyncPlan(meta) {
+    var remote = taskSyncRemoteMonths(meta);
+    var local = taskSyncGetLocalMap();
+    var seen = {}, months = [], k, i;
+    for (k in remote) { if (remote.hasOwnProperty(k) && !seen[k]) { seen[k] = true; months.push(k); } }
+    for (k in local) { if (local.hasOwnProperty(k) && !seen[k]) { seen[k] = true; months.push(k); } }
+    var lms = taskSyncLocalMonths();
+    for (i = 0; i < lms.length; i++) { if (!seen[lms[i]]) { seen[lms[i]] = true; months.push(lms[i]); } }
+    months.sort();
+    var pulls = [], pushes = [], lts, rts;
+    for (i = 0; i < months.length; i++) {
+      k = months[i];
+      lts = Number(local[k]) || 0;
+      rts = Number(remote[k]) || 0;
+      if (rts > lts) { pulls.push({ month: k, ts: rts }); }
+      else if (lts > rts) { pushes.push(k); }
+      else if (rts === 0 && lts === 0 && taskSyncMonthHasData(k)) { pushes.push(k); }  /* 최초 1회 자동 push */
+    }
+    return { pulls: pulls, pushes: pushes };
+  }
+  function taskSyncPullMonth(month, remoteTs, done) {
+    var startLocal = Number(taskSyncGetLocalMap()[month]) || 0;
+    wbSyncXhr('GET', 'tasks/' + encodeURIComponent(month), null, function (st, data) {
+      if (st === 404) {
+        /* meta에는 있지만 묶음이 없음: 로컬에 밀어 올릴 내용이 있으면 push, 없으면 빈 달로 맞춘다 */
+        var m0 = taskSyncGetLocalMap();
+        if (taskSyncMonthHasData(month) && (Number(m0[month]) || 0) > 0) {
+          taskSync.pending[month] = true;
+          taskSyncSchedulePush(120);
+        } else {
+          m0[month] = remoteTs;
+          taskSyncSetLocalMap(m0);
+          taskSyncApplyMonth(month, { days: {} });
+          try { render(); } catch (e) {}
+          wbSyncRenderStatus();
+        }
+        done();
+        return;
+      }
+      if (!(st >= 200 && st < 300 && data && typeof data === 'object')) {
+        wbSyncMarkFail();
+        done();
+        return;
+      }
+      var m = taskSyncGetLocalMap();
+      if ((Number(m[month]) || 0) !== startLocal) {
+        /* 끌어오는 동안 이 기기에서 할 일 저장이 있었다 → 이 기기 것이 더 최신이므로 이어서 밀어 올린다 */
+        taskSync.pending[month] = true;
+        taskSyncSchedulePush(120);
+        done();
+        return;
+      }
+      taskSyncApplyMonth(month, data);
+      m = taskSyncGetLocalMap();
+      m[month] = Math.max(Number(remoteTs) || 0, Number(data.updatedAt) || 0);
+      taskSyncSetLocalMap(m);
+      try { render(); } catch (e) {}
+      wbSyncRenderStatus();
+      done();
+    });
+  }
+  /* 달 묶음들을 올리기 전에 실제 meta를 다시 GET해 다른 기기의 order/subcats/taskMonths를 보존한 뒤 병합 */
+  function taskSyncPushMonths(months, done) {
+    if (!months || !months.length) { done(); return; }
+    wbSyncSetState('syncing');
+    wbSyncXhr('GET', 'meta', null, function (st, meta) {
+      if (st === 404 && taskSyncHasLocalWorkbooks()) {
+        wbSyncPushTask(function () {
+          if (wbSync.state === 'fail') { taskSyncRestorePending(months); done(); return; }
+          wbSyncXhr('GET', 'meta', null, function (st2, meta2) { taskSyncAfterMeta(st2, meta2, months, done); });
+        });
+        return;
+      }
+      taskSyncAfterMeta(st, meta, months, done);
+    });
+  }
+  function taskSyncAfterMeta(st, meta, months, done) {
+    if (st !== 404 && !(st >= 200 && st < 300 && meta && typeof meta === 'object')) {
+      taskSyncRestorePending(months);
+      wbSyncMarkFail();
+      done();
+      return;
+    }
+    var base = (st === 404) ? null : meta;
+    var remote = taskSyncRemoteMonths(base);
+    var local = taskSyncGetLocalMap();
+    var pushes = [], pulls = [], i, mo, lts, rts;
+    for (i = 0; i < months.length; i++) {
+      mo = months[i];
+      lts = Number(local[mo]) || 0;
+      rts = Number(remote[mo]) || 0;
+      if (rts > lts) { pulls.push({ month: mo, ts: rts }); }
+      else if (lts > rts || (rts === 0 && taskSyncMonthHasData(mo))) { pushes.push(mo); }
+    }
+    taskSyncPostMonths(pushes, pulls, base, done);
+  }
+  function taskSyncPostMonths(pushMonths, pullMonths, baseMeta, done) {
+    var localMap = taskSyncGetLocalMap();
+    var prepared = [], i, month, ts, body, j;
+    for (i = 0; i < pushMonths.length; i++) {
+      month = pushMonths[i];
+      ts = Number(localMap[month]) || 0;
+      if (!ts) { ts = Date.now(); localMap[month] = ts; }
+      if (taskSync.sizeSkipped[month] && taskSync.sizeSkipped[month] === ts) { continue; }
+      body = JSON.stringify({ v: 1, updatedAt: ts, days: taskSyncLocalDays(month) });
+      if (wbSyncUtf8Len(body) > TASK_SYNC_MAX_BYTES) {
+        /* 64KB 제한: 넘는 달은 올리지 않고 조용히 건너뛴다(경고는 한 번만) */
+        taskSync.sizeSkipped[month] = ts;
+        if (!taskSync.sizeWarned) {
+          taskSync.sizeWarned = true;
+          try { if (window.console && console.warn) { console.warn('[달 스터디] 할 일이 너무 많아 이 달은 동기화하지 못했어요.'); } } catch (e) {}
+        }
+        continue;
+      }
+      prepared.push({ month: month, ts: ts, body: body });
+    }
+    taskSyncSetLocalMap(localMap);
+    var idx = 0;
+    function finishAll() {
+      var pi = 0;
+      function nextPull() {
+        if (pi >= pullMonths.length) { wbSyncMarkOk(); done(); return; }
+        var pl = pullMonths[pi++];
+        taskSyncPullMonth(pl.month, pl.ts, function () {
+          if (wbSync.state === 'fail') { done(); return; }
+          nextPull();
+        });
+      }
+      nextPull();
+    }
+    function postMeta() {
+      var out = {}, k, baseTm, tm = {}, n;
+      if (baseMeta && typeof baseMeta === 'object') {
+        for (k in baseMeta) { if (baseMeta.hasOwnProperty(k)) { out[k] = baseMeta[k]; } }
+        if (!out.v) { out.v = 1; }
+      } else {
+        out = { v: 1, updatedAt: 0, order: [], subcats: cloneSubcats(getSubcats()) };
+      }
+      baseTm = (out.taskMonths && typeof out.taskMonths === 'object' && !isArray(out.taskMonths)) ? out.taskMonths : {};
+      for (k in baseTm) {
+        if (baseTm.hasOwnProperty(k)) {
+          n = Number(baseTm[k]) || 0;
+          if (n > 0) { tm[k] = n; }
+        }
+      }
+      for (j = 0; j < prepared.length; j++) { tm[prepared[j].month] = prepared[j].ts; }
+      out.taskMonths = tm;
+      wbSyncXhr('POST', 'meta', JSON.stringify(out), function (st) {
+        if (st >= 200 && st < 300) {
+          var m2 = taskSyncGetLocalMap();
+          for (j = 0; j < prepared.length; j++) { m2[prepared[j].month] = prepared[j].ts; }
+          taskSyncSetLocalMap(m2);
+          finishAll();
+        } else {
+          for (j = 0; j < prepared.length; j++) { taskSync.pending[prepared[j].month] = true; }
+          wbSyncMarkFail();
+          done();
+        }
+      });
+    }
+    function nextPost() {
+      if (idx >= prepared.length) {
+        if (prepared.length) { postMeta(); } else { finishAll(); }
+        return;
+      }
+      var p = prepared[idx++];
+      wbSyncXhr('POST', 'tasks/' + encodeURIComponent(p.month), p.body, function (st) {
+        if (st >= 200 && st < 300) { nextPost(); }
+        else {
+          taskSync.pending[p.month] = true;
+          for (var q = idx; q < prepared.length; q++) { taskSync.pending[prepared[q].month] = true; }
+          wbSyncMarkFail();
+          done();
+        }
+      });
+    }
+    nextPost();
   }
   function workbookProgress(w) {
     var days = workbookDays(w);
