@@ -122,7 +122,6 @@ button[disabled] { opacity: .32; cursor: default; }
   background: #F7F7F5;
   border: 1px solid #C6C6C1;
   border-radius: 16px;
-  box-shadow: 0 1px 0 rgba(38,38,36,.03);
 }
 .tag {
   display: inline-block; padding: 1px 8px; border-radius: 99px;
@@ -186,7 +185,7 @@ button[disabled] { opacity: .32; cursor: default; }
 }
 .btn-danger:active { background: #E5E5E1; }
 .btn-primary:active, .btn-soft:active, .btn-accent:active, .btn-danger:active,
-.btn-add:active, .add-wide:active, .stat:active, .dday-main:active, .wb-btns button:active {
+.btn-add:active, .add-wide:active, .stat:active, .dday-main:active {
   -webkit-transform: scale(.97); transform: scale(.97);
 }
 
@@ -448,21 +447,6 @@ button[disabled] { opacity: .32; cursor: default; }
   background: #E5E5E1; color: #3D3D3A; font-size: 11.5px; font-weight: 800; vertical-align: middle;
 }
 
-/* workbooks tab */
-.wb-grid { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 0 -6px; }
-.wb-item { width: 100%; padding: 0 6px 12px; }
-.wb-card { padding: 14px 16px 14px; height: 100%; }
-.wb-top { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: space-between; justify-content: space-between; }
-.wb-top-right { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
-.done-pill { font-size: 11.5px; font-weight: 800; color: #3D3D3A; background: #E5E5E1; border-radius: 99px; padding: 1px 8px; margin-right: 2px; }
-.wb-card h3 { margin-top: 5px; font-size: 17px; font-weight: 800; letter-spacing: -.01em; word-break: break-word; }
-.wb-progress-line { display: -webkit-flex; display: flex; -webkit-align-items: baseline; align-items: baseline; -webkit-justify-content: space-between; justify-content: space-between; margin-top: 8px; font-size: 13px; color: #4D4D49; }
-.wb-pages b { color: #262624; font-size: 16px; font-weight: 800; }
-.wb-pct { font-weight: 700; color: #666661; }
-.wb-btns { display: -webkit-flex; display: flex; margin-top: 10px; }
-.wb-btns button { -webkit-flex: 1 1 0; flex: 1 1 0; }
-.wb-btns button + button { margin-left: 6px; }
-
 /* reading tab */
 .read-card { padding: 14px 16px 12px; }
 .read-fig { display: -webkit-flex; display: flex; -webkit-align-items: flex-end; align-items: flex-end; -webkit-justify-content: space-between; justify-content: space-between; }
@@ -525,13 +509,6 @@ button[disabled] { opacity: .32; cursor: default; }
   -webkit-transition: opacity .18s ease, -webkit-transform .18s ease; transition: opacity .18s ease, transform .18s ease;
 }
 .stamp-toast.hide { opacity: 0; visibility: hidden; pointer-events: none; -webkit-transform: translateX(-50%) translateY(6px); transform: translateX(-50%) translateY(6px); }
-.stamp-toast.wb-toast { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; padding: 2px 4px 2px 14px; }
-.wb-toast span { display: block; padding: 10px 0; white-space: nowrap; }
-.toast-act {
-  min-height: 44px; padding: 0 12px; margin-left: 4px;
-  color: inherit; font-size: 13px; font-weight: 800; text-decoration: underline; white-space: nowrap;
-}
-.toast-act:active { opacity: .72; }
 @supports (padding: env(safe-area-inset-bottom)) {
   .stamp-toast { bottom: calc(78px + env(safe-area-inset-bottom)); }
 }
@@ -545,7 +522,7 @@ button[disabled] { opacity: .32; cursor: default; }
   background: #F7F7F5; border-radius: 20px 20px 0 0;
   padding: 14px 16px 16px;
   max-height: 88vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
-  box-shadow: 0 -10px 30px rgba(38,38,36,.2);
+  box-shadow: 0 -4px 14px rgba(38,38,36,.18);
   -webkit-animation: sheetUp .22s ease; animation: sheetUp .22s ease;
 }
 @supports (padding: env(safe-area-inset-bottom)) {
@@ -621,7 +598,6 @@ button[disabled] { opacity: .32; cursor: default; }
 }
 .field-note { margin-top: 5px; font-size: 12px; font-weight: 600; line-height: 1.45; color: #4D4D49; }
 .field > span small { font-weight: 600; font-size: 11.5px; color: #4D4D49; }
-.field textarea.days-input { height: 92px; }
 
 /* ---------- 문제집 서재: 과목·분류별 표지 카드 + 완북 % ---------- */
 .modal-head-left { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; min-width: 0; }
@@ -641,9 +617,8 @@ button[disabled] { opacity: .32; cursor: default; }
 .lib-card {
   display: block; width: 100%; text-align: left; padding: 7px 7px 9px;
   background: #FDFDFB; border: 1px solid #C6C6C1; border-radius: 12px;
-  -webkit-transition: -webkit-transform .08s ease; transition: transform .08s ease;
 }
-.lib-card:active { background: #E5E5E1; -webkit-transform: scale(.98); transform: scale(.98); }
+.lib-card:active { background: #E5E5E1; }
 .lib-cover {
   display: block; width: 100%; height: 128px; border-radius: 8px; overflow: hidden;
   background-color: #E5E5E1; border: 1px solid #C6C6C1;
@@ -659,7 +634,7 @@ button[disabled] { opacity: .32; cursor: default; }
 .lib-badge { display: inline-block; margin-left: 5px; padding: 1px 7px; border-radius: 99px; background: #F2C94C; color: #3D3D3A; font-size: 11px; font-weight: 800; white-space: nowrap; }
 .lib-meta { font-size: 11.5px; font-weight: 700; color: #4D4D49; white-space: nowrap; margin-left: 4px; }
 .lib-bar { display: block; width: 100%; height: 8px; margin-top: 4px; background: #E5E5E1; border-radius: 99px; overflow: hidden; }
-.lib-bar > i { display: block; height: 100%; width: 0; background: #595954; border-radius: 99px; -webkit-transition: width .35s ease; transition: width .35s ease; }
+.lib-bar > i { display: block; height: 100%; width: 0; background: #595954; border-radius: 99px; }
 .lib-empty { padding: 22px 14px; text-align: center; color: #4D4D49; font-size: 13.5px; line-height: 1.6; border: 1px dashed #BDBDB8; border-radius: 12px; background: #FAFAF8; }
 .page-head-btns { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-flex: 0 0 auto; flex: 0 0 auto; }
 .page-head-btns .btn-soft { margin-left: 6px; }
@@ -769,7 +744,6 @@ button[disabled] { opacity: .32; cursor: default; }
   .day-card .task-list { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 3px; }
 
   /* workbooks / reading two columns */
-  .wb-item { width: 50%; padding: 0 6px 12px; }
   .book-item-wrap { width: 50%; padding: 0 6px 10px; }
   .book-grid { margin-top: 10px; }
   .read-wrap { max-width: 880px; margin: 0 auto; }
@@ -779,7 +753,7 @@ button[disabled] { opacity: .32; cursor: default; }
   .modal-panel {
     position: relative; left: auto; right: auto; bottom: auto; width: 420px; max-width: 92vw; max-height: 86vh;
     border-radius: 18px; padding: 16px 18px 16px;
-    box-shadow: 0 20px 50px rgba(38,38,36,.25);
+    box-shadow: 0 8px 22px rgba(38,38,36,.22);
   }
 }
 
@@ -801,7 +775,7 @@ body.theme-dark .topbar { background: #191918; }
 body.theme-dark .brand-mark { color: #ECECE8; }
 body.theme-dark .date-chip { color: #C8C8C2; }
 body.theme-dark .back-btn { border-color: #52524D; background: #232321; color: #ECECE8; }
-body.theme-dark .card { background: #232321; border-color: #3E3E3A; box-shadow: 0 1px 0 rgba(0,0,0,.35); }
+body.theme-dark .card { background: #232321; border-color: #3E3E3A; }
 body.theme-dark .tag { background: #2E2E2B; color: #ECECE8; }
 body.theme-dark .dot { color: #A3A39C; }
 body.theme-dark .bar { background: #2E2E2B; }
@@ -884,10 +858,6 @@ body.theme-dark .cal-summary { color: #C8C8C2; }
 body.theme-dark .cal-summary b { color: #ECECE8; }
 body.theme-dark .day-sub { color: #C8C8C2; }
 body.theme-dark .today-pill { background: #2E2E2B; color: #ECECE8; }
-body.theme-dark .done-pill { background: #2E2E2B; color: #ECECE8; }
-body.theme-dark .wb-progress-line { color: #C8C8C2; }
-body.theme-dark .wb-pages b { color: #ECECE8; }
-body.theme-dark .wb-pct { color: #A3A39C; }
 body.theme-dark .read-big { color: #ECECE8; }
 body.theme-dark .read-big small { color: #C8C8C2; }
 body.theme-dark .stepper button { background: #2E2E2B; border-color: #52524D; color: #ECECE8; }
@@ -903,7 +873,7 @@ body.theme-dark .tab-btn { color: #C8C8C2; }
 body.theme-dark .tab-btn.active { background: #2E2E2B; color: #ECECE8; }
 body.theme-dark .stamp-toast { background: #ECECE8; color: #1D1D1B; box-shadow: 0 8px 22px -10px rgba(0,0,0,.6); }
 body.theme-dark .modal-scrim { background: rgba(0,0,0,.64); }
-body.theme-dark .modal-panel { background: #232321; box-shadow: 0 -10px 30px rgba(0,0,0,.55); }
+body.theme-dark .modal-panel { background: #232321; box-shadow: 0 -4px 14px rgba(0,0,0,.5); }
 body.theme-dark .field > span, body.theme-dark .field-label { color: #C8C8C2; }
 body.theme-dark .field input[type="text"], body.theme-dark .field input[type="number"], body.theme-dark .field input[type="date"], body.theme-dark .field textarea,
 body.theme-dark .dday-add-row input { border-color: #52524D; background: #1E1E1C; color: #ECECE8; }
@@ -921,7 +891,7 @@ body.theme-dark .star-pick.on { color: #ECECE8; }
 @media (min-width: 760px) and (min-height: 480px) and (orientation: landscape) {
   body.theme-dark .tabbar { background: transparent; border-top: 0; }
   body.theme-dark .tabbar-inner { background: #232321; border-color: #3E3E3A; box-shadow: 0 8px 22px -14px rgba(0,0,0,.55); }
-  body.theme-dark .modal-panel { box-shadow: 0 20px 50px rgba(0,0,0,.55); }
+  body.theme-dark .modal-panel { box-shadow: 0 8px 22px rgba(0,0,0,.5); }
 }
 /* 문제집 서재 다크 모드 */
 body.theme-dark .modal-add-btn { background: #2E2E2B; border-color: #52524D; color: #ECECE8; }
@@ -1112,29 +1082,41 @@ body.theme-dark .day-empty { color: #A3A39C; }
   function findById(arr, id) { for (var i = 0; i < arr.length; i++) { if (arr[i].id === id) { return arr[i]; } } return null; }
   function indexById(arr, id) { for (var i = 0; i < arr.length; i++) { if (arr[i].id === id) { return i; } } return -1; }
 
+  /* ---------- read caches: localStorage 읽기·JSON.parse는 저장된 값이 바뀔 때만 (iPad 2 반응성) ---------- */
+  var wbCache = null;
+  var subcatCache = null;
+  var booksCache = null;
+  var stampCache = {};
+  var taskCache = {};
+
   /* ---------- data access (each thing has its own key; never written on load) ---------- */
   function loadTasks(date) {
+    if (taskCache.hasOwnProperty(date)) { return taskCache[date]; }
     var v = lsGet('dal_tasks_' + date, null);
-    if (isArray(v)) { return v; }
+    if (isArray(v)) { taskCache[date] = v; return v; }
+    var out = [];
     if (date === todayStr()) {
-      var out = [], i;
+      var i;
       for (i = 0; i < SAMPLE_TASKS.length; i++) {
         var t = SAMPLE_TASKS[i];
         out.push({ id: t.id, title: t.title, tag: t.tag, amount: t.amount, done: false });
       }
-      return out;
     }
-    return [];
+    taskCache[date] = out;
+    return out;
   }
-  function saveTasks(date, arr) { lsSet('dal_tasks_' + date, arr); }
+  function saveTasks(date, arr) { taskCache[date] = arr; lsSet('dal_tasks_' + date, arr); }
 
   function getStamp(date) {
-    var v = lsGet('dal_stamp_' + date, null);
-    if (!v) { return { on: false, manual: false, at: '' }; }
-    if (typeof v === 'string') { return { on: (v === '1' || v === 'true' || v === 'on'), manual: false, at: '' }; }
-    return { on: !!v.on, manual: !!v.manual, at: v.at || '' };
+    if (stampCache.hasOwnProperty(date)) { return stampCache[date]; }
+    var v = lsGet('dal_stamp_' + date, null), out;
+    if (!v) { out = { on: false, manual: false, at: '' }; }
+    else if (typeof v === 'string') { out = { on: (v === '1' || v === 'true' || v === 'on'), manual: false, at: '' }; }
+    else { out = { on: !!v.on, manual: !!v.manual, at: v.at || '' }; }
+    stampCache[date] = out;
+    return out;
   }
-  function setStamp(date, obj) { lsSet('dal_stamp_' + date, obj); }
+  function setStamp(date, obj) { stampCache[date] = obj; lsSet('dal_stamp_' + date, obj); }
   function isStamped(date) { return getStamp(date).on; }
 
   function getDdayMain() {
@@ -1172,21 +1154,24 @@ body.theme-dark .day-empty { color: #A3A39C; }
   function setReadingGoal(n) { lsSet('dal_reading_goal_v1', n); }
 
   function getBooks() {
+    if (booksCache) { return booksCache; }
     var a = lsGet('dal_books_v1', null);
-    if (isArray(a)) { return a; }
+    if (isArray(a)) { booksCache = a; return a; }
     var out = [], i;
     for (i = 0; i < SAMPLE_BOOKS.length; i++) {
       var b = SAMPLE_BOOKS[i];
       out.push({ id: b.id, title: b.title, author: b.author, date: b.date, rating: b.rating, note: b.note });
     }
+    booksCache = out;
     return out;
   }
-  function saveBooks(a) { lsSet('dal_books_v1', a); }
+  function saveBooks(a) { booksCache = a; lsSet('dal_books_v1', a); }
 
   /* ---------- 문제집 서재 도우미: 세부 분류(localStorage dal_wb_subcats_v1) · 완북 % ---------- */
   var WB_SUBJECTS = ['국어', '영어', '수학', '기타'];
   var WB_DEFAULT_SUBCATS = { '국어': ['어법', '독해', '교과'], '영어': ['단어', '리딩'], '수학': ['연산', '사고력', '교과', '심화'], '기타': [] };
   function getSubcats() {
+    if (subcatCache) { return subcatCache; }
     var v = lsGet('dal_wb_subcats_v1', null);
     var out = {}, k;
     for (k in WB_DEFAULT_SUBCATS) {
@@ -1204,9 +1189,15 @@ body.theme-dark .day-empty { color: #A3A39C; }
         }
       }
     }
+    subcatCache = out;
     return out;
   }
-  function saveSubcats(obj) { lsSet('dal_wb_subcats_v1', obj); }
+  function cloneSubcats(obj) {
+    var out = {}, k;
+    for (k in obj) { if (obj.hasOwnProperty(k)) { out[k] = cloneArr(obj[k]); } }
+    return out;
+  }
+  function saveSubcats(obj) { subcatCache = obj; lsSet('dal_wb_subcats_v1', obj); }
   function subcatsFor(subject) {
     var subs = getSubcats();
     if (subs[subject] && isArray(subs[subject])) { return subs[subject]; }
@@ -1224,15 +1215,21 @@ body.theme-dark .day-empty { color: #A3A39C; }
     return out;
   }
   function getWorkbooks() {
+    if (wbCache) { return wbCache; }
     var a = lsGet('dal_workbooks_v1', null);
     var src = isArray(a) ? a : SAMPLE_WORKBOOKS;
     var out = [], i;
     for (i = 0; i < src.length; i++) {
       if (src[i]) { out.push(normalizeWorkbook(src[i])); }
     }
+    wbCache = out;
     return out;
   }
-  function saveWorkbooks(a) { return lsSetOk('dal_workbooks_v1', a); }
+  function saveWorkbooks(a) {
+    var ok = lsSetOk('dal_workbooks_v1', a);
+    wbCache = ok ? a : null; /* 저장 실패(용량 초과) 시 다음 읽기는 저장소에서 다시 읽는다 */
+    return ok;
+  }
   function workbookProgress(w) {
     var days = workbookDays(w);
     if (days.length) {
@@ -1405,34 +1402,19 @@ body.theme-dark .day-empty { color: #A3A39C; }
     render();
   }
   var stampToastTimer = null;
-  var wbToastTimer = null;
   function hideToast() {
     var t = $('stampToast');
     if (!t) { return; }
     addClass(t, 'hide');
     if (stampToastTimer) { clearTimeout(stampToastTimer); stampToastTimer = null; }
-    if (wbToastTimer) { clearTimeout(wbToastTimer); wbToastTimer = null; }
   }
   function showStampToast(msg) {
     var t = $('stampToast');
     if (!t) { return; }
-    if (wbToastTimer) { clearTimeout(wbToastTimer); wbToastTimer = null; }
-    removeClass(t, 'wb-toast');
     t.textContent = msg;
     removeClass(t, 'hide');
     if (stampToastTimer) { clearTimeout(stampToastTimer); }
     stampToastTimer = setTimeout(hideToast, 2800);
-  }
-  /* 홈에서 문제집을 새로 저장했을 때: 자리를 잃지 않고 알려주고 문제집 탭으로 바로 갈 수 있는 토스트 */
-  function showWbToast() {
-    var t = $('stampToast');
-    if (!t) { return; }
-    if (stampToastTimer) { clearTimeout(stampToastTimer); stampToastTimer = null; }
-    t.innerHTML = '<span>문제집에 추가했어요!</span><button type="button" class="toast-act" data-act="tab" data-tab="workbooks">문제집 보기</button>';
-    addClass(t, 'wb-toast');
-    removeClass(t, 'hide');
-    if (wbToastTimer) { clearTimeout(wbToastTimer); }
-    wbToastTimer = setTimeout(hideToast, 4500);
   }
   function toggleStampManual(date) {
     var st = getStamp(date);
@@ -1896,35 +1878,6 @@ body.theme-dark .day-empty { color: #A3A39C; }
   /* ---------- task modal (과목 → 문제집 → Day 분량 → 제목/분량) ---------- */
   var TASK_SUBJECTS = ['국어', '영어', '수학'];
   var taskModal = { date: null, id: null, subject: '국어', other: '', wbId: '', dayIdx: -1, dayName: '' };
-  /* 문제집 Day별 분량 입력: 한 줄에 하나씩 "Day 1 · 1~4쪽" (구분자 없이 "Day 1 1~4쪽", "1~4쪽"도 허용) */
-  function parseDayLines(text) {
-    var lines = String(text === null || text === undefined ? '' : text).split(/\r?\n/), out = [], i;
-    for (i = 0; i < lines.length; i++) {
-      var ln = trimWs(lines[i]);
-      if (!ln) { continue; }
-      var m = ln.match(/^(day\s*\d+)\s*[·:\-–—]?\s*(.*)$/i);
-      var name, amount;
-      if (m) {
-        name = m[1].replace(/\s+/g, ' ').replace(/^day\s*/i, 'Day ');
-        amount = trimWs(m[2]);
-      } else {
-        name = 'Day ' + (out.length + 1);
-        amount = ln;
-      }
-      out.push({ name: name, amount: amount });
-    }
-    return out;
-  }
-  function daysToText(days) {
-    var out = [], i;
-    if (!isArray(days)) { return ''; }
-    for (i = 0; i < days.length; i++) {
-      var d = days[i];
-      if (!d || !d.name) { continue; }
-      out.push(d.name + (d.amount ? ' · ' + d.amount : ''));
-    }
-    return out.join('\n');
-  }
   function workbookDays(w) { return (w && isArray(w.days)) ? w.days : []; }
   function openTaskModal(date, id) {
     taskModal.date = date;
@@ -2255,7 +2208,7 @@ body.theme-dark .day-empty { color: #A3A39C; }
     h += '<div class="cover-btns">';
     h += '<label class="btn-soft cover-pick"><span id="wbCoverPickTxt">' + (w.cover ? '사진 바꾸기' : '사진 올리기') + '</span><input type="file" id="wbCoverFile" accept="image/*" class="file-hidden"></label>';
     h += '<button type="button" class="btn-soft cover-del' + (w.cover ? '' : ' hide') + '" id="wbCoverDel" data-act="wb-cover-clear">사진 삭제</button>';
-    h += '<p class="cover-hint">사진은 가장 긴 변 480px로 줄여 저장해요.</p>';
+    h += '<p class="cover-hint">사진은 가장 긴 변 360px로 줄여 저장해요.</p>';
     h += '</div></div></div>';
     /* 이름 */
     h += '<label class="field"><span>문제집 이름</span><input id="wbName" type="text" maxlength="36" placeholder="예: 기적의 계산법 2권" value="' + esc(w.name) + '"></label>';
@@ -2348,7 +2301,7 @@ body.theme-dark .day-empty { color: #A3A39C; }
       var img = new Image();
       img.onload = function () {
         try {
-          var MAX = 480;
+          var MAX = 360;
           var iw = img.naturalWidth || img.width || 1;
           var ih = img.naturalHeight || img.height || 1;
           var scale = Math.min(1, MAX / Math.max(iw, ih));
@@ -2361,7 +2314,7 @@ body.theme-dark .day-empty { color: #A3A39C; }
           ctx.fillStyle = '#F7F7F5';
           ctx.fillRect(0, 0, cw, ch);
           ctx.drawImage(img, 0, 0, cw, ch);
-          var url = canvas.toDataURL('image/jpeg', 0.7);
+          var url = canvas.toDataURL('image/jpeg', 0.65);
           if (!url || url.indexOf('data:image') !== 0) { showStampToast('사진을 저장하지 못했어요. 다른 사진으로 다시 시도해 주세요.'); return; }
           wbDraft.cover = url;
           updateCoverPreview();
@@ -2423,19 +2376,6 @@ body.theme-dark .day-empty { color: #A3A39C; }
     if (wbDraft.from === 'library') { openWorkbookLibrary(); }
     else { closeModal(); render(); }
   }
-  function incWorkbook(id, delta) {
-    var wbs = getWorkbooks();
-    var w = findById(wbs, id);
-    if (!w) { return; }
-    var total = (w.total && w.total > 0) ? w.total : 1;
-    w.total = total;
-    var cur = (w.current || 0) + delta;
-    if (cur < 0) { cur = 0; }
-    if (cur > total) { cur = total; }
-    w.current = cur;
-    saveWorkbooks(wbs);
-    render();
-  }
 
   /* ---------- 세부 분류 관리 (과목별 추가·이름 수정·삭제) ---------- */
   var subcatMgr = { draft: null, subject: '국어', returnTo: 'lib', extraSubject: '' };
@@ -2456,7 +2396,7 @@ body.theme-dark .day-empty { color: #A3A39C; }
   }
   function openSubcatManager(returnTo, currentSubject) {
     subcatMgr.returnTo = returnTo || 'lib';
-    subcatMgr.draft = getSubcats();
+    subcatMgr.draft = cloneSubcats(getSubcats());
     subcatMgr.extraSubject = currentSubject || '';
     var list = subcatSubjectList(subcatMgr.extraSubject);
     subcatMgr.subject = (currentSubject && list.indexOf(currentSubject) !== -1) ? currentSubject : (list.indexOf('국어') !== -1 ? '국어' : list[0]);
@@ -2667,7 +2607,6 @@ body.theme-dark .day-empty { color: #A3A39C; }
       case 'dday-save': saveDdayModal(); break;
       case 'wb-add': openWorkbookModal(null, 'page'); break;
       case 'wb-edit': openWorkbookModal(el.getAttribute('data-id'), el.getAttribute('data-src') === 'lib' ? 'library' : 'page'); break;
-      case 'wb-inc': incWorkbook(el.getAttribute('data-id'), parseInt(el.getAttribute('data-delta'), 10)); break;
       case 'wb-save': saveWorkbookModal(); break;
       case 'wb-delete': deleteWorkbookModal(); break;
       case 'wb-subj': setWbFormSubject(el.getAttribute('data-v')); break;
