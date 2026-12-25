@@ -1197,20 +1197,22 @@ body.theme-dark .day-empty { color: #A3A39C; }
     return ok;
   }
 
-  /* ---------- 문제집 웹 동기화 (웹 버전 전용 · textdb.online 경유) ----------
+  /* ---------- 문제집 웹 동기화 (웹 버전 전용 · jsonstorage.com 경유) ----------
      문제집 목록(dal_workbooks_v1)과 세부 분류(dal_wb_subcats_v1), 그리고 날짜별 할 일(dal_tasks_YYYY-MM-DD)을
      기기 간에 맞춘다. 달력·완주 도장·개인 목표·D-Day·독서는 동기화하지 않는다.
-     - meta      : { v, updatedAt, order: [wbId...], subcats: {...}, taskMonths: { "YYYY-MM": epoch ms, ... } }
+     - meta      : { v, updatedAt, order: [wbId...], subcats: {...}, taskMonths: { "YYYY-MM": epoch ms, ... },
+                     bins: { "wb/<wbId>": { id, key }, "tasks/YYYY-MM": { id, key } } }
      - wb/<wbId> : 문제집 객체 하나 (표지 사진 dataURL 포함, 64KB 이하)
      - tasks/YYYY-MM : { v: 1, updatedAt, days: { "YYYY-MM-DD": [task, ...], ... } }  (할 일 월별 묶음 · 아래 taskSync)
+     meta는 고정 bin 하나(WB_SYNC_META_ID / WB_SYNC_META_KEY)에 두고, 나머지 조각은 meta.bins에 적힌 bin을 쓴다.
      로컬 기준 시각 dal_wb_sync_v1(epoch ms 문자열)과 meta.updatedAt을 비교해
      나중에 저장된 쪽이 이긴다(last-write-wins, 전체 문서 단위).
      실패는 조용히 넘기고 서재 모달의 작은 상태 문구로만 알린다.
      iOS 9.3.5 Safari 호환: ES5, XMLHttpRequest 사용. */
-  var WB_SYNC_NS = 'dsp-g8apg5auygpc84zi';
-  var WB_SYNC_BASE = 'https://textdb.online/';
-  var WB_SYNC_POST_URL = 'https://textdb.online/update';
-  var WB_SYNC_META_KEY = 'dal_wb_sync_v1';
+  var WB_SYNC_META_ID = '4LaSfYo4DGL4dF';
+  var WB_SYNC_META_KEY = 'yINyrPVVAPZsxLfUeeVjWzX4El-aZV0m';
+  var WB_SYNC_BASE = 'https://jsonstorage.com/';
+  var WB_SYNC_LS_KEY = 'dal_wb_sync_v1';
   var WB_SYNC_MAX_BYTES = 64000;
   var wbSync = {
     supported: (typeof XMLHttpRequest !== 'undefined'),
@@ -1222,19 +1224,53 @@ body.theme-dark .day-empty { color: #A3A39C; }
     pushedVersion: 0,
     coverWarned: false,
     sizeWarned: false,
+    bins: {},               /* 경로('wb/<id>' | 'tasks/YYYY-MM') -> { id, key } (meta.bins와 같은 모양) */
     queue: [],
     busy: false
   };
 
   function wbSyncGetLocalSync() {
     try {
-      var v = localStorage.getItem(WB_SYNC_META_KEY);
+      var v = localStorage.getItem(WB_SYNC_LS_KEY);
       var n = parseInt(v, 10);
       return (isNaN(n) || n < 0) ? 0 : n;
     } catch (e) { return 0; }
   }
   function wbSyncSetLocalSync(n) {
-    try { localStorage.setItem(WB_SYNC_META_KEY, String(n)); } catch (e) {}
+    try { localStorage.setItem(WB_SYNC_LS_KEY, String(n)); } catch (e) {}
+  }
+  function wbSyncIsBin(b) {
+    return !!(b && typeof b === 'object' && typeof b.id === 'string' && b.id && typeof b.key === 'string' && b.key);
+  }
+  function wbSyncNormBins(obj) {
+    var out = {}, k, b;
+    if (obj && typeof obj === 'object' && !isArray(obj)) {
+      for (k in obj) {
+        if (obj.hasOwnProperty(k)) {
+          b = obj[k];
+          if (wbSyncIsBin(b)) { out[k] = { id: b.id, key: b.key }; }
+        }
+      }
+    }
+    return out;
+  }
+  /* meta.bins에 적힌 다른 기기의 bin들 위에 이 기기 메모리 wbSync.bins(방금 만든 bin 포함)를 합친다 */
+  function wbSyncMergeBins(remoteBins) {
+    var out = wbSyncNormBins(remoteBins), k, b;
+    for (k in wbSync.bins) {
+      if (wbSync.bins.hasOwnProperty(k)) {
+        b = wbSync.bins[k];
+        if (wbSyncIsBin(b)) { out[k] = { id: b.id, key: b.key }; }
+      }
+    }
+    return out;
+  }
+  /* GET meta로 받은 bins를 메모리에 반영한다(이미 메모리에 있는 경로는 그대로 둔다) */
+  function wbSyncAbsorbBins(meta) {
+    var b = wbSyncNormBins(meta && meta.bins), k;
+    for (k in b) {
+      if (b.hasOwnProperty(k) && !wbSyncIsBin(wbSync.bins[k])) { wbSync.bins[k] = b[k]; }
+    }
   }
   function wbSyncUtf8Len(s) {
     var n = 0, i, c, d;
@@ -1304,71 +1340,115 @@ body.theme-dark .day-empty { color: #A3A39C; }
       if (!called) { called = true; wbSync.busy = false; wbSyncMarkFail(); wbSyncPump(); }
     }
   }
-  /* 저장소 경로('meta', 'wb/<wbId>', 'tasks/YYYY-MM')를 textdb 키로 바꾼다.
-     textdb 키는 6~60자 0-9a-zA-Z-_만 허용하므로 경로의 encodeURIComponent 결과를 풀어서 이어 붙인다. */
-  function wbSyncKeyForPath(path) {
-    var p = String(path === undefined || path === null ? '' : path), rest;
-    if (p === 'meta') { return WB_SYNC_NS + '-meta'; }
-    if (p.indexOf('wb/') === 0) { rest = p.slice(3); try { rest = decodeURIComponent(rest); } catch (e1) {} return WB_SYNC_NS + '-wb-' + rest; }
-    if (p.indexOf('tasks/') === 0) { rest = p.slice(6); try { rest = decodeURIComponent(rest); } catch (e2) {} return WB_SYNC_NS + '-tasks-' + rest; }
-    return WB_SYNC_NS + '-' + p;
-  }
-  /* textdb.online 요청 (iOS 9.3.5 Safari 호환: ES5, XMLHttpRequest).
-     - GET  https://textdb.online/<key>  → text/plain 원문. 없는 키는 200 + 빈 본문이라 404(없음)로 콜백한다.
-     - POST https://textdb.online/update → 본문 key=<key>&value=<원문> (application/x-www-form-urlencoded라 preflight 없는 simple request).
-             응답 JSON의 status가 1이면 성공(200)으로 콜백한다. */
+  /* jsonstorage.com 요청 (iOS 9.3.5 Safari 호환: ES5, XMLHttpRequest).
+     - 'meta'      : 고정 bin(WB_SYNC_META_ID)을 GET, 또는 PUT(X-Bin-Key: WB_SYNC_META_KEY).
+     - 'wb/<id>', 'tasks/YYYY-MM' : meta.bins[path]의 bin을 GET / PUT(X-Bin-Key). meta.bins에 없으면 GET은 404.
+       POST인데 bins에 없으면 POST https://jsonstorage.com/ 로 새 bin을 만들어 본문을 그대로 저장하고
+       { id, key }를 메모리 wbSync.bins[path]에 기록한다(뒤이어 meta를 저장할 때 meta.bins에 병합된다).
+     - PUT 하려던 bin이 사라졌으면(404) 새 bin을 만들어 대신 저장한다(meta bin은 다시 만들지 않는다).
+     - 응답: 2xx면 200(또는 새 bin 201), 없으면 404, 그 밖의 실패는 상태 코드(-1 요청 실패, -2 타임아웃, 0 네트워크 오류)로 콜백한다. */
   function wbSyncXhr(method, path, bodyText, cb) {
-    var xhr, finished = false, key = wbSyncKeyForPath(path);
+    var finished = false;
+    var p = String(path === undefined || path === null ? '' : path);
+    var body = (bodyText === undefined || bodyText === null) ? '' : String(bodyText);
     function finish(st, data) {
       if (finished) { return; }
       finished = true;
       cb(st, data);
     }
-    try {
-      xhr = new XMLHttpRequest();
-      if (method === 'POST') {
-        xhr.open('POST', WB_SYNC_POST_URL, true);
-        try { xhr.timeout = 8000; } catch (e1) {}
-        xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
-        xhr.onreadystatechange = function () {
-          if (xhr.readyState !== 4) { return; }
-          var st = 0, res = null, obj, ok = false;
-          try { st = xhr.status || 0; } catch (e2) { st = 0; }
+    function setFailHandlers(x) {
+      x.ontimeout = function () { finish(-2, null); };
+      x.onerror = function () { finish(0, null); };
+      x.onabort = function () { finish(-3, null); };
+    }
+    /* 새 bin을 만들어 본문(body)을 그대로 저장하고 wbSync.bins[p]에 기록한다 */
+    function createBin() {
+      var x;
+      try {
+        x = new XMLHttpRequest();
+        x.open('POST', WB_SYNC_BASE, true);
+        try { x.timeout = 8000; } catch (e1) {}
+        x.setRequestHeader('Content-Type', 'application/json');
+        setFailHandlers(x);
+        x.onreadystatechange = function () {
+          if (x.readyState !== 4) { return; }
+          var st = 0, res = null;
+          try { st = x.status || 0; } catch (e2) { st = 0; }
           if (st >= 200 && st < 300) {
-            try { res = JSON.parse(xhr.responseText); } catch (e3) { res = null; }
-            obj = res;
-            /* 응답이 [{status:1,...}] 배열로 올 때도 있어 첫 항목을 본다 */
-            if (obj && typeof obj.length === 'number' && typeof obj.status === 'undefined') { obj = obj.length ? obj[0] : null; }
-            ok = !!(obj && typeof obj === 'object' && (obj.status === 1 || obj.status === '1' || obj.status === true));
-            finish(ok ? 200 : 502, null);
+            try { res = JSON.parse(x.responseText || ''); } catch (e3) { res = null; }
+            if (res && typeof res === 'object' && wbSyncIsBin(res)) {
+              wbSync.bins[p] = { id: String(res.id), key: String(res.key) };
+              finish(201, null);
+            } else {
+              finish(502, null);
+            }
           } else {
             finish(st, null);
           }
         };
-        xhr.ontimeout = function () { finish(-2, null); };
-        xhr.onerror = function () { finish(0, null); };
-        xhr.onabort = function () { finish(-3, null); };
-        xhr.send('key=' + encodeURIComponent(key) + '&value=' + encodeURIComponent(String(bodyText === undefined || bodyText === null ? '' : bodyText)));
+        x.send(body);
+      } catch (e) { finish(-1, null); }
+    }
+    /* 이미 있는 bin을 PUT으로 덮어쓴다. 사라진 bin(404)이면 새 bin을 만들어 대신 저장한다 */
+    function putBin(id, key, recreateIfMissing) {
+      var x;
+      try {
+        x = new XMLHttpRequest();
+        x.open('PUT', WB_SYNC_BASE + encodeURIComponent(id), true);
+        try { x.timeout = 8000; } catch (e1) {}
+        x.setRequestHeader('Content-Type', 'application/json');
+        x.setRequestHeader('X-Bin-Key', key);
+        setFailHandlers(x);
+        x.onreadystatechange = function () {
+          if (x.readyState !== 4) { return; }
+          var st = 0;
+          try { st = x.status || 0; } catch (e2) { st = 0; }
+          if (st >= 200 && st < 300) { finish(200, null); }
+          else if (st === 404 && recreateIfMissing) { createBin(); }
+          else { finish(st, null); }
+        };
+        x.send(body);
+      } catch (e) { finish(-1, null); }
+    }
+    try {
+      if (method === 'POST') {
+        if (p === 'meta') {
+          var obj = null;
+          try { obj = JSON.parse(body); } catch (e0) { obj = null; }
+          if (obj && typeof obj === 'object' && !isArray(obj)) {
+            obj.bins = wbSyncMergeBins(obj.bins);
+            body = JSON.stringify(obj);
+          }
+          putBin(WB_SYNC_META_ID, WB_SYNC_META_KEY, false);
+        } else if (wbSyncIsBin(wbSync.bins[p])) {
+          putBin(wbSync.bins[p].id, wbSync.bins[p].key, true);
+        } else {
+          createBin();
+        }
       } else {
-        xhr.open('GET', WB_SYNC_BASE + encodeURIComponent(key), true);
-        try { xhr.timeout = 8000; } catch (e1) {}
-        xhr.onreadystatechange = function () {
-          if (xhr.readyState !== 4) { return; }
+        var gid = WB_SYNC_META_ID;
+        if (p !== 'meta') {
+          if (!wbSyncIsBin(wbSync.bins[p])) { finish(404, null); return; }
+          gid = wbSync.bins[p].id;
+        }
+        var gx = new XMLHttpRequest();
+        gx.open('GET', WB_SYNC_BASE + encodeURIComponent(gid), true);
+        try { gx.timeout = 8000; } catch (e4) {}
+        setFailHandlers(gx);
+        gx.onreadystatechange = function () {
+          if (gx.readyState !== 4) { return; }
           var st = 0, txt = '', data = null;
-          try { st = xhr.status || 0; } catch (e2) { st = 0; }
+          try { st = gx.status || 0; } catch (e5) { st = 0; }
           if (st >= 200 && st < 300) {
-            try { txt = xhr.responseText || ''; } catch (e3) { txt = ''; }
-            if (txt.replace(/^\s+|\s+$/g, '') === '') { finish(404, null); return; }
-            try { data = JSON.parse(txt); } catch (e4) { data = null; }
+            try { txt = gx.responseText || ''; } catch (e6) { txt = ''; }
+            try { data = JSON.parse(txt); } catch (e7) { data = null; }
+            if (p === 'meta' && data && typeof data === 'object' && !isArray(data)) { wbSyncAbsorbBins(data); }
             finish(st, data);
           } else {
             finish(st, null);
           }
         };
-        xhr.ontimeout = function () { finish(-2, null); };
-        xhr.onerror = function () { finish(0, null); };
-        xhr.onabort = function () { finish(-3, null); };
-        xhr.send(null);
+        gx.send(null);
       }
     } catch (e) {
       finish(-1, null);
@@ -1480,8 +1560,8 @@ body.theme-dark .day-empty { color: #A3A39C; }
     var idx = 0;
     function fail() { wbSyncMarkFail(); done(); }
     function postMeta(remoteMeta) {
-      /* 문제집 meta를 올릴 때 다른 기기의 meta.taskMonths(할 일 월별 시각)를 잃지 않게 그대로 보존한다 */
-      var meta = { v: 1, updatedAt: localSync, order: order, subcats: cloneSubcats(getSubcats()), taskMonths: taskSyncKeptMonths(remoteMeta) };
+      /* 문제집 meta를 올릴 때 다른 기기의 meta.taskMonths(할 일 월별 시각)와 bins를 잃지 않게 그대로 보존한다 */
+      var meta = { v: 1, updatedAt: localSync, order: order, subcats: cloneSubcats(getSubcats()), taskMonths: taskSyncKeptMonths(remoteMeta), bins: wbSyncMergeBins(remoteMeta && remoteMeta.bins) };
       wbSyncXhr('POST', 'meta', JSON.stringify(meta), function (st) {
         if (st >= 200 && st < 300) {
           wbSync.pushedVersion = localSync;
@@ -1528,7 +1608,7 @@ body.theme-dark .day-empty { color: #A3A39C; }
       try {
         localStorage.setItem('dal_workbooks_v1', JSON.stringify(out));
         localStorage.setItem('dal_wb_subcats_v1', JSON.stringify(sc));
-        localStorage.setItem(WB_SYNC_META_KEY, String(remoteAt));
+        localStorage.setItem(WB_SYNC_LS_KEY, String(remoteAt));
       } catch (e) {}
       wbCache = null;
       subcatCache = null;
@@ -1583,7 +1663,7 @@ body.theme-dark .day-empty { color: #A3A39C; }
     wbSyncSchedulePush(300);
   }
 
-  /* ---------- 오늘의 공부 할 일 웹 동기화 (웹 버전 전용 · textdb.online 경유) ----------
+  /* ---------- 오늘의 공부 할 일 웹 동기화 (웹 버전 전용 · jsonstorage.com 경유) ----------
      날짜별 할 일(dal_tasks_YYYY-MM-DD)만 월별 묶음으로 양방향 동기화한다.
      완주 도장(dal_stamp_*)·개인 목표(dal_goals_v1)·D-Day(dal_custom_ddays_v1)·독서(dal_books_v1)는 동기화하지 않는다.
      - meta.taskMonths[YYYY-MM] = epoch ms (월별 last-write-wins · meta의 문제집 필드는 그대로 보존)
@@ -1888,6 +1968,8 @@ body.theme-dark .day-empty { color: #A3A39C; }
       }
       for (j = 0; j < prepared.length; j++) { tm[prepared[j].month] = prepared[j].ts; }
       out.taskMonths = tm;
+      /* 다른 기기의 bins를 보존하고, 이 기기에서 새로 만든 bin(wbSync.bins)을 합쳐 meta에 영구 보존한다 */
+      out.bins = wbSyncMergeBins(out.bins);
       wbSyncXhr('POST', 'meta', JSON.stringify(out), function (st) {
         if (st >= 200 && st < 300) {
           var m2 = taskSyncGetLocalMap();
