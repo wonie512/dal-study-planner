@@ -1,0 +1,2050 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="악보 퀴즈" />
+<meta name="theme-color" content="#FBF6EC" />
+<meta name="theme-color" content="#1B1511" media="(prefers-color-scheme: dark)" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="favicon.png" />
+<link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png" />
+<title>악보 읽기 퀴즈</title>
+<script>
+/* Layout mode before first paint: effective orientation/size classes so CSS never flashes
+   the wrong orientation. In a portrait viewport with forceLandscape saved in srq.prefs,
+   the app is drawn rotated 90° (html.srq-rot) at the size of a landscape phone. */
+(function () {
+  try {
+    var p = null;
+    try { p = JSON.parse(localStorage.getItem('srq.prefs') || 'null'); } catch (e) { p = null; }
+    var w = window.innerWidth || document.documentElement.clientWidth;
+    var h = window.innerHeight || document.documentElement.clientHeight;
+    var nativeLand = w > h;
+    var rot = !nativeLand && !!(p && p.forceLandscape === true);
+    var ew = rot ? h : w, eh = rot ? w : h;
+    var eLand = rot || nativeLand;
+    var c = document.documentElement.classList;
+    if (rot) c.add('srq-rot');
+    if (nativeLand) c.add('nat-land');
+    c.add(eLand ? 'land' : 'port');
+    if (ew <= 760) c.add('wle760');
+    if (ew <= 700) c.add('wle700');
+    if (ew <= 690) c.add('wle690');
+    if (ew <= 620) c.add('wle620');
+    if (ew <= 380) c.add('wle380');
+    if (ew >= 900) c.add('wge900');
+    if (eh >= 600) c.add('hge600');
+  } catch (e) {}
+})();
+</script>
+<style>
+/* ==========================================================================
+   악보 읽기 퀴즈 — look notes
+   Three things this page could be:
+   1. a grand piano's ivory-and-ebony keyboard under the lid of a walnut piano
+   2. a brass metronome ticking on a shelf of an old music room
+   3. a music teacher's manuscript notebook: cream paper, deep walnut ink,
+      a brass clip, a sage ribbon
+   What fits this request and no other: a classic music-studio notebook.
+   Ground = warm cream parchment (#F2E8D5); the staff is a cream sheet of
+   manuscript paper (#FFFBF1); everything is written in deep walnut ink
+   (#2C2118) with a brass accent (#8A5A12 text, #C8912F lines) and a quiet
+   sage (#4E6B54). The keyboard sits below like the piano itself: ivory keys,
+   ebony sharps, a thin burgundy felt strip, and one brass pin on middle C.
+   Dark mode is the same studio at night: walnut-black ground (#1B1511),
+   ivory ink (#F0E4CE), lamplit brass (#E2B260).
+   Everything sits in soft, touch-friendly shapes (>= 44px targets).
+   ========================================================================== */
+:root {
+  color-scheme: light;
+  --ground: #F2E8D5;
+  --ground-hi: #F8F1E2;
+  --sheet: #FFFBF1;
+  --sheet-2: #F8F0E0;
+  --fill: #EFE4CF;
+  --line: #D6C3A1;
+  --line-soft: #E6D8BE;
+  --ink: #2C2118;
+  --ink-2: #44342A;
+  --quiet: #6E5E4C;
+  --faint: #85735D;
+  --brass: #8A5A12;          /* brass text (4.86:1 on ground) */
+  --brass-line: #C8912F;     /* decorative brass lines / dots */
+  --brass-soft: #F1E1BF;
+  --brass-ink: #6B4A12;
+  --brass-on-key: #6E4608;   /* deep brass that stays readable on ivory keys in both themes */
+  --sage: #4E6B54;
+  --ok: #2A7548;
+  --ok-bg: #E1F0E3;
+  --ok-line: #9CCBAA;
+  --ok-key: #BFE2C8;
+  --ok-key-hi: #D6EFDB;
+  --ok-glow: rgba(42, 117, 72, .35);
+  --ok-dark-key: #2A6B48;
+  --bad: #B03A2E;
+  --bad-bg: #F7E2DC;
+  --bad-line: #DFAE9F;
+  --bad-key-hi: #F1C3B8;
+  --bad-key: #E3A799;
+  --key-white: #FCF8EE;
+  --key-white-2: #EFE6D3;
+  --key-press: #E2D7C0;
+  --key-edge: #B6A588;
+  --key-edge-soft: #D9CCB4;
+  --key-black: #211910;
+  --key-black-2: #3D3024;
+  --key-text: #3A2C1E;
+  --key-text-dark: #EFE3CC;
+  --felt: #8E3B36;
+  --felt-hi: #B2514A;
+  --shadow: 0 2px 10px rgba(60, 40, 15, .08);
+  --sheet-shadow: 0 22px 60px rgba(30, 18, 6, .4);
+  --backdrop: rgba(24, 15, 6, .52);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --ground: #1B1511;
+    --ground-hi: #241C15;
+    --sheet: #251E17;
+    --sheet-2: #2C241B;
+    --fill: #332A20;
+    --line: #4C3D2D;
+    --line-soft: #3B2F23;
+    --ink: #F0E4CE;
+    --ink-2: #DCCDB3;
+    --quiet: #BCAB92;
+    --faint: #9C8B75;
+    --brass: #E2B260;
+    --brass-line: #C8912F;
+    --brass-soft: #3A2D1B;
+    --brass-ink: #F0C779;
+    --brass-on-key: #6E4608;
+    --sage: #9BBFA0;
+    --ok: #8AD3A2;
+    --ok-bg: #1E3527;
+    --ok-line: #3F6E52;
+    --ok-key: #26553A;
+    --ok-key-hi: #2E6545;
+    --ok-glow: rgba(138, 211, 162, .3);
+    --ok-dark-key: #2C6B49;
+    --bad: #FF9E8E;
+    --bad-bg: #43241F;
+    --bad-line: #74423A;
+    --bad-key-hi: #8A3B32;
+    --bad-key: #6C2C25;
+    --key-white: #E9DFC9;
+    --key-white-2: #D6C9B0;
+    --key-press: #C5B89E;
+    --key-edge: #7A6C58;
+    --key-edge-soft: #9A8C76;
+    --key-black: #0D0A07;
+    --key-black-2: #2B2219;
+    --key-text: #3A2C1E;
+    --key-text-dark: #EFE3CC;
+    --felt: #7E332E;
+    --felt-hi: #A24741;
+    --shadow: 0 2px 12px rgba(0, 0, 0, .4);
+    --sheet-shadow: 0 22px 60px rgba(0, 0, 0, .65);
+    --backdrop: rgba(0, 0, 0, .62);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+html { background: var(--ground); }
+body {
+  font-family: Pretendard, system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  color: var(--ink);
+  background: var(--ground);
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 2px solid var(--brass-line); outline-offset: 2px; }
+
+.app {
+  position: relative;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 70% at 50% 0%, var(--ground-hi) 0%, rgba(0, 0, 0, 0) 62%),
+    var(--ground);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* ---------------- top bar ---------------- */
+.topbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 44px;
+  padding: 0 8px;
+  min-width: 0;
+}
+.brand { display: flex; align-items: center; gap: 6px; flex: none; color: var(--brass); }
+.brand-mark { width: 22px; height: 22px; display: block; }
+.brand-name { display: none; font-family: Hahmlet, Pretendard, serif; font-weight: 700; font-size: 15.5px; color: var(--ink); letter-spacing: -.01em; white-space: nowrap; }
+html.wge900 .brand-name { display: inline; }
+
+.key-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 7px 0 10px;
+  border-radius: 11px;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 0 rgba(60, 40, 15, .05);
+  text-align: left;
+}
+.key-chip:active { background: var(--fill); }
+.kc-text { display: flex; flex-direction: column; line-height: 1.08; }
+.kc-text b { font-family: Hahmlet, Pretendard, serif; font-size: 13.5px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.kc-text small { font-size: 9.5px; font-weight: 600; color: var(--quiet); white-space: nowrap; }
+.chev { width: 10px; height: 10px; color: var(--quiet); flex: none; }
+
+.seg {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 34px;
+  padding: 2px;
+  border-radius: 11px;
+  background: var(--fill);
+  border: 1px solid var(--line-soft);
+}
+.seg button {
+  height: 100%;
+  padding: 0 7px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+  color: var(--quiet);
+  white-space: nowrap;
+}
+.seg button b { font-weight: 700; font-size: 11.5px; letter-spacing: -.01em; }
+.seg button small { font-size: 8.5px; font-weight: 600; opacity: .85; letter-spacing: .01em; }
+.seg button[aria-pressed="true"] {
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(40, 25, 8, .2), 0 0 0 1px var(--line);
+}
+.seg button[aria-pressed="true"] b { color: var(--brass); }
+.seg button:active { transform: translateY(1px); }
+
+.spacer { flex: 1 1 0; min-width: 0; }
+
+.score {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 10px;
+  background: var(--sheet-2);
+  border: 1px solid var(--line-soft);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--quiet);
+  white-space: nowrap;
+}
+.score b { font-family: Hahmlet, Pretendard, serif; font-size: 14px; font-weight: 700; color: var(--ink); }
+.score .sc + .sc::before { content: '·'; margin-right: 5px; color: var(--faint); font-weight: 800; }
+.sc-count { color: var(--ink-2); font-weight: 700; font-variant-numeric: tabular-nums; }
+.sc-acc { color: var(--brass); font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.top-actions { flex: none; display: flex; align-items: center; gap: 4px; }
+.iconbtn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+}
+.iconbtn:active { background: var(--fill); }
+.iconbtn .ic { width: 20px; height: 20px; display: block; }
+#soundBtn .ic-off { display: none; }
+#soundBtn.off .ic-on { display: none; }
+#soundBtn.off .ic-off { display: block; color: var(--quiet); }
+
+/* Layout breakpoints are written as classes on <html> (land / port / wle* / wge900 / hge600),
+   set from the EFFECTIVE dimensions: in 90° rotated mode the effective width is the phone's
+   portrait height (e.g. 844) so the real landscape rules apply inside the portrait viewport. */
+html.wle760 .sc-acc { display: none; }
+html.wle760 .score { gap: 4px; padding: 0 7px; }
+html.land.wle700 .topbar { gap: 4px; padding: 0 5px; }
+html.land.wle700 .seg button { padding: 0 5px; }
+html.land.wle700 .seg button b { font-size: 11px; }
+html.land.wle700 .seg button small { font-size: 8px; }
+html.land.wle700 .key-chip { padding: 0 5px 0 8px; }
+html.land.wle700 .iconbtn { width: 34px; height: 34px; }
+html.land.wle690 .brand { display: none; }
+
+/* ---------------- rotate tip (portrait phones) ---------------- */
+.rotate-tip {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  margin: 0 10px 4px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--brass-soft);
+  color: var(--brass-ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  flex: none;
+}
+.rotate-tip svg { width: 18px; height: 18px; flex: none; }
+.rotate-tip > span { flex: 1 1 auto; min-width: 0; line-height: 1.25; }
+.tip-btn {
+  flex: none;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--sheet);
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.tip-btn:active { transform: translateY(1px); }
+html.port.wle620 .rotate-tip { display: flex; }
+
+/* ---------------- stage ---------------- */
+.stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: clamp(114px, 18.5vw, 176px) minmax(0, 1fr);
+  gap: 7px;
+  padding: 2px 8px 6px;
+}
+.feed {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  min-height: 0;
+  padding: 8px 11px 12px;
+  border-radius: 14px;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: background-color .18s, border-color .18s;
+}
+.feed[data-state="ok"] { background: var(--ok-bg); border-color: var(--ok-line); }
+.feed[data-state="bad"] { background: var(--bad-bg); border-color: var(--bad-line); }
+.feed-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; width: 100%; }
+.feed-kicker { font-size: 10.5px; font-weight: 800; letter-spacing: .02em; color: var(--quiet); }
+.feed[data-state="ok"] .feed-kicker { color: var(--ok); }
+.feed[data-state="bad"] .feed-kicker { color: var(--bad); }
+.feed-main {
+  font-family: Hahmlet, Pretendard, 'Apple SD Gothic Neo', serif;
+  font-weight: 700;
+  font-size: clamp(17px, 2.3vw, 24px);
+  line-height: 1.12;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.feed-main.small { font-family: Pretendard, sans-serif; font-weight: 700; font-size: clamp(12.5px, 1.55vw, 16px); white-space: normal; }
+.feed-main .lat { font-family: 'Bodoni Moda', Hahmlet, Georgia, serif; font-size: .62em; font-weight: 600; color: var(--quiet); margin-left: 3px; letter-spacing: .01em; }
+.feed[data-state="ok"] .feed-main { color: var(--ok); }
+.feed[data-state="bad"] .feed-main { color: var(--bad); }
+.feed-sub { font-size: 10.5px; font-weight: 600; color: var(--quiet); line-height: 1.3; }
+.feed-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.feed-btn {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: var(--ink);
+  color: var(--sheet);
+  white-space: nowrap;
+}
+.feed-btn:active { transform: translateY(1px); }
+.feed-btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--quiet); }
+.feed[data-state="bad"] .feed-btn:not(.ghost) { background: var(--bad); color: #fff; }
+.feed-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 0;
+  background: var(--ok);
+  border-radius: 0 3px 3px 0;
+  animation: feedProg .88s linear forwards;
+}
+@keyframes feedProg { from { width: 100%; } to { width: 0%; } }
+
+.staffbox {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  display: flex;
+}
+#staffSvg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+#staffSvg .sl { stroke: var(--ink); stroke-width: .085; opacity: .78; }
+#staffSvg .clef { fill: var(--ink); }
+#staffSvg .acc-thin { fill: none; stroke: var(--ink); stroke-width: .15; stroke-linecap: round; }
+#staffSvg .acc-thick { fill: none; stroke: var(--ink); stroke-width: .27; stroke-linecap: round; }
+#staffSvg .acc-flat { fill: var(--ink); }
+#staffSvg .ledger { stroke: var(--ink); stroke-width: .095; }
+#staffSvg .notehead { fill: var(--ink); transition: fill .15s; }
+#staffSvg .stem { stroke: var(--ink); stroke-width: .105; stroke-linecap: round; transition: stroke .15s; }
+#staffSvg .bar.thin { stroke: var(--ink); stroke-width: .09; }
+#staffSvg .bar.thick { stroke: var(--ink); stroke-width: .3; }
+#staffSvg .c4line { stroke: var(--brass-line); stroke-width: .085; stroke-dasharray: .24 .2; opacity: .9; }
+#staffSvg .c4label { fill: var(--brass); font-family: Pretendard, 'Apple SD Gothic Neo', sans-serif; font-size: .7px; font-weight: 700; }
+#staffSvg .note-grp { transform-box: fill-box; transform-origin: center; animation: noteIn .26s ease-out both; }
+#staffSvg .note-grp.ok .notehead { fill: var(--ok); }
+#staffSvg .note-grp.ok .stem { stroke: var(--ok); }
+#staffSvg[data-fb="bad"] .note-grp { animation: noteShake .34s ease-in-out both; }
+@keyframes noteIn { from { opacity: 0; transform: scale(.78); } to { opacity: 1; transform: none; } }
+@keyframes noteShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-.28px); }
+  55% { transform: translateX(.24px); }
+  80% { transform: translateX(-.14px); }
+}
+
+/* ---------------- keyboard ---------------- */
+.kbdwrap {
+  flex: 0 0 45%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.felt {
+  flex: none;
+  height: 5px;
+  background: linear-gradient(180deg, var(--felt-hi), var(--felt));
+  position: relative;
+  z-index: 4;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .25);
+}
+.felt::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: -4px; height: 4px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .32), rgba(0, 0, 0, 0));
+  pointer-events: none;
+}
+.keys {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  padding: 0;
+  border-left: 1px solid var(--key-edge);
+  border-right: 1px solid var(--key-edge);
+}
+.key {
+  position: relative;
+  padding: 0;
+  border-radius: 0 0 6px 6px;
+  outline: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.key.white {
+  flex: 1 1 0;
+  min-width: 0;
+  z-index: 1;
+  background-color: var(--key-white);
+  background-image: linear-gradient(180deg, var(--key-white) 0%, var(--key-white) 68%, var(--key-white-2) 100%);
+  border: 1px solid var(--key-edge);
+  border-top: 0;
+  border-left: 0;
+  box-shadow: inset 0 -4px 0 var(--key-edge-soft), inset 0 -7px 8px rgba(60, 40, 15, .12), inset 1px 0 0 rgba(255, 255, 255, .25);
+  transition: background .1s;
+}
+.key.white:first-child { border-left: 0; }
+.key.white.pressed {
+  background-color: var(--key-press);
+  background-image: linear-gradient(180deg, var(--key-white-2) 0%, var(--key-press) 100%);
+  box-shadow: inset 0 4px 8px rgba(60, 40, 15, .3);
+}
+.key.black {
+  position: absolute;
+  top: 0;
+  height: 60%;
+  z-index: 2;
+  background-color: var(--key-black);
+  background-image: linear-gradient(180deg, var(--key-black-2) 0%, var(--key-black) 62%, #050403 100%);
+  border-radius: 0 0 5px 5px;
+  box-shadow: 0 3px 5px rgba(0, 0, 0, .4), inset 0 -4px 0 rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .16);
+  transition: background .1s;
+}
+.key.black.pressed {
+  background-color: #0a0705;
+  background-image: linear-gradient(180deg, #1d1711 0%, #0a0705 100%);
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, .6);
+  transform: translateY(2px);
+}
+.key .kl {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  font-size: clamp(10px, 1.3vw, 15px);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--key-text);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.key.black .kl { bottom: 9px; font-size: clamp(8px, .98vw, 11px); font-weight: 600; color: var(--key-text-dark); }
+.key .kl:empty { display: none; }
+.key.white.c4 .kl { color: var(--brass-on-key); }
+.key.white.correct { background-color: var(--ok-key); background-image: linear-gradient(180deg, var(--ok-key-hi) 0%, var(--ok-key) 100%); border-color: var(--ok); box-shadow: inset 0 0 0 2px var(--ok), 0 0 16px var(--ok-glow); }
+.key.black.correct { background-color: var(--ok-dark-key); background-image: linear-gradient(180deg, #3f9a68 0%, var(--ok-dark-key) 100%); box-shadow: inset 0 0 0 2px var(--ok), 0 0 16px var(--ok-glow); }
+.key.white.hint { background-color: var(--ok-key); background-image: linear-gradient(180deg, var(--ok-key-hi) 0%, var(--ok-key) 100%); animation: hintPulse 1s ease-in-out infinite; }
+.key.black.hint { animation: hintPulseDark 1s ease-in-out infinite; }
+.key.white.wrong { background-color: var(--bad-key); background-image: linear-gradient(180deg, var(--bad-key-hi) 0%, var(--bad-key) 100%); box-shadow: inset 0 0 0 2px var(--bad); }
+.key.black.wrong { background-color: #7a2c22; background-image: linear-gradient(180deg, #b0503f 0%, #7a2c22 100%); box-shadow: inset 0 0 0 2px var(--bad); }
+@keyframes hintPulse {
+  0%, 100% { box-shadow: inset 0 0 0 3px var(--ok), 0 0 4px var(--ok-glow); }
+  50% { box-shadow: inset 0 0 0 3px var(--ok), 0 0 22px 4px var(--ok-glow); }
+}
+@keyframes hintPulseDark {
+  0%, 100% { box-shadow: inset 0 0 0 3px var(--ok), 0 0 4px var(--ok-glow); }
+  50% { box-shadow: inset 0 0 0 3px var(--ok), 0 0 22px 6px var(--ok-glow); }
+}
+.c4dot {
+  position: absolute;
+  left: 50%;
+  bottom: 30px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--brass-line);
+  box-shadow: 0 0 0 2px rgba(200, 145, 47, .22);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* ---------------- portrait ---------------- */
+html.port .topbar { height: auto; flex-wrap: wrap; padding: 8px 10px 2px; row-gap: 6px; }
+html.port .brand-name { display: inline; }
+html.port .spacer { display: none; }
+html.port .score { margin-left: auto; }
+html.port .stage { display: flex; flex-direction: column; gap: 6px; padding: 4px 10px 6px; }
+html.port .feed { flex: none; padding: 8px 12px; }
+html.port .staffbox { flex: 1 1 auto; min-height: 0; }
+html.port .feed-text { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 8px; }
+html.port .feed-actions { justify-content: center; margin-top: 3px; }
+html.port .feed-main { font-size: 18px; }
+html.port .feed-main.small { font-size: 15px; }
+html.port .feed-sub { font-size: 11.5px; }
+html.port .kbdwrap { flex: 0 0 clamp(148px, 23%, 220px); }
+html.port .sc-acc { display: inline; }
+html.port.wle380 .seg button b { font-size: 10.5px; }
+html.port.wle380 .seg button small { font-size: 8px; }
+
+/* ---------------- desktop ---------------- */
+html.land.wge900.hge600 .topbar { height: 56px; gap: 8px; padding: 0 16px; }
+html.land.wge900.hge600 .seg { height: 40px; }
+html.land.wge900.hge600 .seg button { padding: 0 12px; }
+html.land.wge900.hge600 .seg button b { font-size: 13px; }
+html.land.wge900.hge600 .seg button small { font-size: 9.5px; }
+html.land.wge900.hge600 .key-chip { height: 40px; padding: 0 10px 0 13px; }
+html.land.wge900.hge600 .kc-text b { font-size: 15px; }
+html.land.wge900.hge600 .kc-text small { font-size: 10.5px; }
+html.land.wge900.hge600 .score { height: 38px; font-size: 13px; padding: 0 13px; gap: 9px; }
+html.land.wge900.hge600 .score b { font-size: 16.5px; }
+html.land.wge900.hge600 .iconbtn { width: 40px; height: 40px; }
+html.land.wge900.hge600 .stage { grid-template-columns: 200px minmax(0, 1fr); gap: 12px; padding: 4px 16px 10px; }
+html.land.wge900.hge600 .feed { padding: 12px 16px 16px; border-radius: 18px; }
+html.land.wge900.hge600 .feed-kicker { font-size: 12px; }
+html.land.wge900.hge600 .feed-sub { font-size: 12px; }
+html.land.wge900.hge600 .feed-btn { height: 34px; font-size: 12.5px; padding: 0 13px; }
+html.land.wge900.hge600 .staffbox { border-radius: 20px; }
+html.land.wge900.hge600 .kbdwrap { flex: 0 0 38%; }
+html.land.wge900.hge600 .felt { height: 6px; }
+html.land.wge900.hge600 .key .kl { bottom: 16px; }
+
+/* ---------------- sheet ---------------- */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  padding-top: max(10px, env(safe-area-inset-top));
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+  padding-left: max(10px, env(safe-area-inset-left));
+  padding-right: max(10px, env(safe-area-inset-right));
+  background: var(--backdrop);
+}
+.sheet {
+  width: min(880px, 100%);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--ground);
+  color: var(--ink);
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  box-shadow: var(--sheet-shadow);
+  overflow: hidden;
+}
+.sheet-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 10px 8px 16px;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--sheet);
+}
+.sheet-head h2 { margin: 0; font-family: Hahmlet, Pretendard, serif; font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+.sheet-body {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 10px 14px 16px;
+  display: grid;
+  grid-template-columns: 1.12fr .88fr;
+  gap: 6px 18px;
+  align-items: start;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+.sheet-body .col { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.sec h3 { margin: 0 0 6px; font-size: 12px; font-weight: 800; letter-spacing: .04em; color: var(--quiet); }
+.sec h3 .count { font-weight: 700; color: var(--brass); margin-left: 4px; }
+
+.key-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 6px; }
+.keycard {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  padding: 7px 10px 8px;
+  border-radius: 12px;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  text-align: left;
+  min-height: 50px;
+}
+.keycard:active { background: var(--fill); }
+.keycard[aria-pressed="true"] { background: var(--brass-soft); border-color: var(--brass-line); box-shadow: inset 0 0 0 1px var(--brass-line); }
+.kcard-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.kcard-name { font-family: Hahmlet, Pretendard, serif; font-weight: 700; font-size: 15.5px; color: var(--ink); white-space: nowrap; }
+.kcard-acc { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--fill); color: var(--quiet); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.kcard-acc.good { background: var(--ok-bg); color: var(--ok); }
+.kcard-acc.mid { background: var(--brass-soft); color: var(--brass-ink); }
+.kcard-acc.low { background: var(--bad-bg); color: var(--bad); }
+.kcard-sig { font-size: 11px; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.keycard.random { grid-column: 1 / -1; }
+.keycard.random .kcard-name { font-size: 14.5px; }
+
+.opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 2px; border-bottom: 1px solid var(--line-soft); }
+.opt:last-child { border-bottom: 0; }
+.opt-name { font-size: 13px; font-weight: 700; color: var(--ink); }
+.opt-hint { font-size: 11px; color: var(--quiet); margin-top: 1px; line-height: 1.3; }
+.switch {
+  flex: none;
+  width: 46px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--line);
+  position: relative;
+  transition: background .15s;
+}
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: #FFFDF8;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+  transition: transform .15s;
+}
+.switch[aria-checked="true"] { background: var(--sage); }
+.switch[aria-checked="true"]::after { transform: translateX(18px); }
+
+.mini-seg { flex: none; display: inline-flex; gap: 2px; padding: 2px; border-radius: 10px; background: var(--fill); border: 1px solid var(--line-soft); }
+.mini-seg button { height: 28px; padding: 0 10px; border-radius: 7px; font-size: 12px; font-weight: 700; color: var(--quiet); }
+.mini-seg button[aria-pressed="true"] { background: var(--sheet); color: var(--brass); box-shadow: 0 1px 2px rgba(40, 25, 8, .2), 0 0 0 1px var(--line); }
+
+.missed-head { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 7px; }
+.btn { height: 34px; padding: 0 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700; background: var(--sheet); border: 1px solid var(--line); color: var(--ink); white-space: nowrap; }
+.btn:active { background: var(--fill); }
+.btn.primary { background: var(--ink); color: var(--sheet); border-color: var(--ink); }
+.btn.danger { background: var(--bad); color: #fff; border-color: var(--bad); }
+.btn.ghost { background: transparent; }
+.btn[disabled] { opacity: .45; }
+.missed-list { display: flex; flex-wrap: wrap; gap: 5px; max-height: 112px; overflow-y: auto; touch-action: pan-y; }
+.mchip { display: inline-flex; align-items: baseline; gap: 5px; padding: 5px 9px; border-radius: 9px; background: var(--sheet); border: 1px solid var(--line-soft); font-size: 11px; color: var(--quiet); }
+.mchip:active { background: var(--fill); }
+.mchip b { font-family: Hahmlet, Pretendard, serif; font-size: 13.5px; color: var(--ink); }
+.mchip i { font-style: normal; font-size: 10.5px; color: var(--faint); }
+.empty { margin: 0; font-size: 12px; color: var(--quiet); line-height: 1.5; }
+.confirm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 7px; padding: 8px 10px; border-radius: 11px; background: var(--bad-bg); border: 1px solid var(--bad-line); }
+.confirm-row p { margin: 0; flex: 1 1 150px; font-size: 12px; font-weight: 700; color: var(--bad); line-height: 1.4; }
+.confirm-row .btn { height: 30px; font-size: 12px; padding: 0 10px; }
+.stat-line { margin: 0 0 8px; font-size: 12.5px; color: var(--quiet); line-height: 1.55; }
+.stat-line b { color: var(--ink); font-weight: 800; }
+
+html.port .sheet-body, html.wle700 .sheet-body { grid-template-columns: 1fr; }
+
+/* ---------------- toast ---------------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 12px);
+  z-index: 90;
+  max-width: 86vw;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--sheet);
+  font-size: 12.5px;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s, transform .2s;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .3);
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------------- 90° landscape mode (phone locked to portrait) ---------------- */
+.iconbtn.rotbtn { width: auto; min-width: 34px; padding: 0 8px; gap: 5px; }
+html.land.wle700 .iconbtn.rotbtn,
+html.land.wge900.hge600 .iconbtn.rotbtn { width: auto; }
+.rt-label { display: none; font-size: 11.5px; font-weight: 700; white-space: nowrap; color: var(--ink-2); }
+html.land .rt-label { display: inline; }
+html.nat-land .rotbtn { display: none; }
+html.port.wle620 .rotbtn { display: none; }
+
+html.srq-rot, html.srq-rot body { width: 100%; height: 100%; overflow: hidden; }
+html.srq-rot .app {
+  position: fixed;
+  top: 0; left: 0; right: auto; bottom: auto;
+  margin: 0;
+  max-width: none;
+  width: 100vh;
+  height: 100vw;
+  width: 100dvh;
+  height: 100dvw;
+  transform-origin: top left;
+  transform: rotate(90deg) translateY(-100%);
+  /* rotate(90deg) maps: local left = phone top (Dynamic Island), local right = phone bottom
+     (home indicator), local top = phone right edge, local bottom = phone left edge */
+  padding-top: env(safe-area-inset-right, 0px);
+  padding-right: env(safe-area-inset-bottom, 0px);
+  padding-bottom: env(safe-area-inset-left, 0px);
+  padding-left: env(safe-area-inset-top, 0px);
+}
+html.srq-rot .backdrop {
+  padding-top: max(10px, env(safe-area-inset-right, 0px));
+  padding-right: max(10px, env(safe-area-inset-bottom, 0px));
+  padding-bottom: max(10px, env(safe-area-inset-left, 0px));
+  padding-left: max(10px, env(safe-area-inset-top, 0px));
+}
+html.srq-rot .toast { bottom: 16px; max-width: 70%; }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand" aria-hidden="true">
+      <svg class="brand-mark" viewBox="0 0 24 24" fill="none">
+        <path d="M3 6.5h18M3 10h18M3 13.5h18M3 17h18" stroke="currentColor" stroke-width="1.1" opacity=".45"/>
+        <ellipse cx="11.2" cy="17" rx="3.2" ry="2.3" transform="rotate(-20 11.2 17)" fill="currentColor"/>
+        <path d="M13.8 17V5.6c1.6.4 3 1.4 3.6 2.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-name">악보 읽기 퀴즈</span>
+    </div>
+
+    <button type="button" class="key-chip" id="keyBtn" aria-haspopup="dialog" aria-label="장조 선택과 설정 열기">
+      <span class="kc-text"><b id="keyChipMain">C 장조</b><small id="keyChipSub">조표 없음</small></span>
+      <svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+
+    <div class="seg clef-seg" id="clefSeg" role="group" aria-label="자리표">
+      <button type="button" data-clef="treble" aria-pressed="true"><b>높은음</b><small>오른손</small></button>
+      <button type="button" data-clef="bass" aria-pressed="false"><b>낮은음</b><small>왼손</small></button>
+      <button type="button" data-clef="mixed" aria-pressed="false"><b>섞기</b><small>자동</small></button>
+    </div>
+
+    <div class="seg range-seg" id="rangeSeg" role="group" aria-label="음역">
+      <button type="button" data-range="low" aria-pressed="false"><b>낮은음–기본음</b><small>C2–C4</small></button>
+      <button type="button" data-range="high" aria-pressed="true"><b>기본음–높은음</b><small>C4–C6</small></button>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="score" aria-label="점수">
+      <span class="sc sc-streak">연속 <b id="streakNum">0</b></span>
+      <span class="sc sc-count" id="scoreCount">0/0</span>
+      <span class="sc sc-acc" id="scoreAcc">–</span>
+    </div>
+
+    <div class="top-actions">
+      <button type="button" class="iconbtn rotbtn" id="rotBtn" aria-label="가로 보기" aria-pressed="false">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="8.2" y="9.6" width="7.6" height="11" rx="1.7"/>
+          <path d="M5.1 12.9A7.5 7.5 0 0 1 10.4 5.3"/>
+          <path d="M7.8 4.2 10.6 5.3 9.3 7.9"/>
+          <path d="M18.9 11.1A7.5 7.5 0 0 1 13.6 18.7"/>
+          <path d="M16.2 19.8 13.4 18.7 14.7 16.1"/>
+        </svg>
+        <span class="rt-label" id="rotBtnLabel">가로 보기</span>
+      </button>
+      <button type="button" class="iconbtn" id="soundBtn" aria-pressed="true" aria-label="소리 끄기">
+        <svg class="ic ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 9.6h3.2L11.4 6v12l-4.2-3.6H4z"/>
+          <path d="M14.6 9a4.2 4.2 0 0 1 0 6"/>
+          <path d="M17.4 6.4a8 8 0 0 1 0 11.2"/>
+        </svg>
+        <svg class="ic ic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 9.6h3.2L11.4 6v12l-4.2-3.6H4z"/>
+          <path d="M15 9.5l4.6 5M19.6 9.5L15 14.5"/>
+        </svg>
+      </button>
+      <button type="button" class="iconbtn" id="settingsBtn" aria-label="장조·설정 열기">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h7M15.5 7H20M4 12h3M11 12h9M4 17h9M17.5 17H20"/>
+          <circle cx="13.2" cy="7" r="2.1"/><circle cx="8.8" cy="12" r="2.1"/><circle cx="15.2" cy="17" r="2.1"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="rotate-tip" id="rotateTip" role="note">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="7.5" y="2.5" width="9" height="19" rx="2.2"/>
+      <path d="M3.5 8.5A9.6 9.6 0 0 0 3 12M20.5 15.5A9.6 9.6 0 0 0 21 12"/>
+      <path d="M1.8 9.8 3.5 8.2l1.7 1.6M22.2 14.2 20.5 15.8l-1.7-1.6"/>
+    </svg>
+    <span>가로로 돌리면 건반이 훨씬 넓어져요</span>
+    <button type="button" class="tip-btn" id="tipRotateBtn" aria-label="가로 보기 — 화면을 90도 돌려 가로로 보기">가로로 눕히기</button>
+  </div>
+
+  <main class="stage">
+    <section class="feed" id="feed" data-state="idle" aria-live="polite">
+      <div class="feed-text">
+        <div class="feed-kicker" id="feedKicker">높은음자리표</div>
+        <div class="feed-main small" id="feedMain">건반을 눌러요</div>
+        <div class="feed-sub" id="feedSub">C 장조 · C4–C6</div>
+      </div>
+      <div class="feed-actions">
+        <button type="button" class="feed-btn" id="nextBtn" hidden>다음 문제 →</button>
+        <button type="button" class="feed-btn ghost" id="reviewBtn" hidden>오답 복습</button>
+        <button type="button" class="feed-btn ghost" id="exitReviewBtn" hidden>복습 그만하기</button>
+      </div>
+      <i class="feed-progress" id="feedProgress" hidden></i>
+    </section>
+    <section class="staffbox" id="staffbox" aria-label="오선지">
+      <svg id="staffSvg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="img" aria-label="악보 음표"></svg>
+    </section>
+  </main>
+
+  <div class="kbdwrap">
+    <div class="felt"></div>
+    <div class="keys" id="keys" role="group" aria-label="피아노 건반"></div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="backdrop" id="backdrop" hidden>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <header class="sheet-head">
+      <h2 id="sheetTitle">장조 · 설정</h2>
+      <button type="button" class="iconbtn" id="sheetClose" aria-label="닫기">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <div class="sheet-body">
+      <div class="col">
+        <section class="sec">
+          <h3>장조 선택 <span class="count" id="keyCountNote"></span></h3>
+          <div class="key-grid" id="keyGrid"></div>
+        </section>
+      </div>
+      <div class="col">
+        <section class="sec">
+          <h3>오답 복습 <span class="count" id="missedCount"></span></h3>
+          <div class="missed-head">
+            <button type="button" class="btn primary" id="reviewStartBtn">오답 복습 시작</button>
+            <button type="button" class="btn ghost" id="missedClearBtn">목록 비우기</button>
+          </div>
+          <div class="confirm-row" id="missedConfirm" hidden>
+            <p>오답 목록을 비울까요?</p>
+            <button type="button" class="btn" id="missedConfirmNo">취소</button>
+            <button type="button" class="btn danger" id="missedConfirmYes">비우기</button>
+          </div>
+          <div class="missed-list" id="missedList"></div>
+        </section>
+        <section class="sec">
+          <h3>설정</h3>
+          <div class="opt">
+            <div><div class="opt-name">가운데 도(C4) 표시</div><div class="opt-hint">오선지와 건반에 기준점을 보여 줘요</div></div>
+            <button type="button" class="switch" id="optC4" role="switch" aria-checked="true" aria-label="가운데 도 표시"></button>
+          </div>
+          <div class="opt">
+            <div><div class="opt-name">건반 계이름</div><div class="opt-hint">건반에 계이름을 적어 둘지 골라요</div></div>
+            <div class="mini-seg" id="labelsSeg" role="group" aria-label="건반 계이름">
+              <button type="button" data-labels="off" aria-pressed="true">끄기</button>
+              <button type="button" data-labels="do" aria-pressed="false">도만</button>
+              <button type="button" data-labels="all" aria-pressed="false">전부</button>
+            </div>
+          </div>
+          <div class="opt">
+            <div><div class="opt-name">소리</div><div class="opt-hint">건반을 누를 때 피아노 소리를 내요</div></div>
+            <button type="button" class="switch" id="optSound" role="switch" aria-checked="true" aria-label="소리"></button>
+          </div>
+          <div class="opt">
+            <div><div class="opt-name">옥타브 엄격 구분</div><div class="opt-hint">끄면 같은 음이면 다른 옥타브도 정답이에요</div></div>
+            <button type="button" class="switch" id="optStrict" role="switch" aria-checked="true" aria-label="옥타브 엄격 구분"></button>
+          </div>
+        </section>
+        <section class="sec">
+          <h3>기록</h3>
+          <p class="stat-line" id="statLine">아직 푼 문제가 없어요.</p>
+          <button type="button" class="btn ghost" id="resetBtn">기록 초기화</button>
+          <div class="confirm-row" id="resetConfirm" hidden>
+            <p>장조별 정답률·최고 연속·오답 목록을 모두 지울까요?</p>
+            <button type="button" class="btn" id="resetConfirmNo">취소</button>
+            <button type="button" class="btn danger" id="resetConfirmYes">지우기</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+</div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================================================================== *
+   *  Music theory data
+   * ================================================================== */
+  var DEG_KO = ['도', '레', '미', '파', '솔', '라', '시'];
+  var LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+  var SEMI = [0, 2, 4, 5, 7, 9, 11];
+  /* order in which sharps / flats are written on a key signature (letter indices C=0..B=6) */
+  var SHARP_ORDER = [3, 0, 4, 1, 5, 2, 6]; /* F C G D A E B */
+  var FLAT_ORDER = [6, 2, 5, 1, 4, 0, 3];  /* B E A D G C F */
+  /* exact staff positions (letter, octave) in standard engraving */
+  var SHARP_POS = {
+    treble: [[3, 5], [0, 5], [4, 5], [1, 5], [5, 4], [2, 5], [6, 4]],
+    bass: [[3, 3], [0, 3], [4, 3], [1, 3], [5, 2], [2, 3], [6, 2]]
+  };
+  var FLAT_POS = {
+    treble: [[6, 4], [2, 5], [5, 4], [1, 5], [4, 4], [0, 5], [3, 4]],
+    bass: [[6, 2], [2, 3], [5, 2], [1, 3], [4, 2], [0, 3], [3, 2]]
+  };
+  /* 13 major key signatures (the 12 distinct pitch-class keys, with both F#/Gb and C#-side names) */
+  var KEYS = [
+    { id: 'C', name: 'C', alter: [0, 0, 0, 0, 0, 0, 0] },
+    { id: 'G', name: 'G', alter: [0, 0, 0, 1, 0, 0, 0] },
+    { id: 'D', name: 'D', alter: [1, 0, 0, 1, 0, 0, 0] },
+    { id: 'A', name: 'A', alter: [1, 0, 0, 1, 1, 0, 0] },
+    { id: 'E', name: 'E', alter: [1, 1, 0, 1, 1, 0, 0] },
+    { id: 'B', name: 'B', alter: [1, 1, 0, 1, 1, 1, 0] },
+    { id: 'F#', name: 'F♯', alter: [1, 1, 1, 1, 1, 1, 0] },
+    { id: 'F', name: 'F', alter: [0, 0, 0, 0, 0, 0, -1] },
+    { id: 'Bb', name: 'B♭', alter: [0, 0, -1, 0, 0, 0, -1] },
+    { id: 'Eb', name: 'E♭', alter: [0, 0, -1, 0, 0, -1, -1] },
+    { id: 'Ab', name: 'A♭', alter: [0, -1, -1, 0, 0, -1, -1] },
+    { id: 'Db', name: 'D♭', alter: [0, -1, -1, 0, -1, -1, -1] },
+    { id: 'Gb', name: 'G♭', alter: [-1, -1, -1, 0, -1, -1, -1] }
+  ];
+  var KEY_MAP = {};
+  KEYS.forEach(function (k) { KEY_MAP[k.id] = k; });
+
+  /* the two 2-octave ranges; keyboards show exactly these 15 white keys (C..C) */
+  var RANGES = {
+    low: { id: 'low', lo: 36, hi: 60, name: '낮은음–기본음', sub: 'C2–C4' },
+    high: { id: 'high', lo: 60, hi: 84, name: '기본음–높은음', sub: 'C4–C6' }
+  };
+  var WHITE_OFF = [0, 2, 4, 5, 7, 9, 11];
+  var BLACK_DEF = [
+    { off: 1, after: 0, sharp: '도♯', flat: '레♭' },
+    { off: 3, after: 1, sharp: '레♯', flat: '미♭' },
+    { off: 6, after: 3, sharp: '파♯', flat: '솔♭' },
+    { off: 8, after: 4, sharp: '솔♯', flat: '라♭' },
+    { off: 10, after: 5, sharp: '라♯', flat: '시♭' }
+  ];
+
+  /* clef glyph paths: Wikimedia Commons public-domain files (GClef.svg, Bass clef.svg) */
+  var TREBLE_D = 'm12.049 3.5296c0.305 3.1263-2.019 5.6563-4.0772 7.7014-0.9349 0.897-0.155 0.148-0.6437 0.594-0.1022-0.479-0.2986-1.731-0.2802-2.11 0.1304-2.6939 2.3198-6.5875 4.2381-8.0236 0.309 0.5767 0.563 0.6231 0.763 1.8382zm0.651 16.142c-1.232-0.906-2.85-1.144-4.3336-0.885-0.1913-1.255-0.3827-2.51-0.574-3.764 2.3506-2.329 4.9066-5.0322 5.0406-8.5394 0.059-2.232-0.276-4.6714-1.678-6.4836-1.7004 0.12823-2.8995 2.156-3.8019 3.4165-1.4889 2.6705-1.1414 5.9169-0.57 8.7965-0.8094 0.952-1.9296 1.743-2.7274 2.734-2.3561 2.308-4.4085 5.43-4.0046 8.878 0.18332 3.334 2.5894 6.434 5.8702 7.227 1.2457 0.315 2.5639 0.346 3.8241 0.099 0.2199 2.25 1.0266 4.629 0.0925 6.813-0.7007 1.598-2.7875 3.004-4.3325 2.192-0.5994-0.316-0.1137-0.051-0.478-0.252 1.0698-0.257 1.9996-1.036 2.26-1.565 0.8378-1.464-0.3998-3.639-2.1554-3.358-2.262 0.046-3.1904 3.14-1.7356 4.685 1.3468 1.52 3.833 1.312 5.4301 0.318 1.8125-1.18 2.0395-3.544 1.8325-5.562-0.07-0.678-0.403-2.67-0.444-3.387 0.697-0.249 0.209-0.059 1.193-0.449 2.66-1.053 4.357-4.259 3.594-7.122-0.318-1.469-1.044-2.914-2.302-3.792zm0.561 5.757c0.214 1.991-1.053 4.321-3.079 4.96-0.136-0.795-0.172-1.011-0.2626-1.475-0.4822-2.46-0.744-4.987-1.116-7.481 1.6246-0.168 3.4576 0.543 4.0226 2.184 0.244 0.577 0.343 1.197 0.435 1.812zm-5.1486 5.196c-2.5441 0.141-4.9995-1.595-5.6343-4.081-0.749-2.153-0.5283-4.63 0.8207-6.504 1.1151-1.702 2.6065-3.105 4.0286-4.543 0.183 1.127 0.366 2.254 0.549 3.382-2.9906 0.782-5.0046 4.725-3.215 7.451 0.5324 0.764 1.9765 2.223 2.7655 1.634-1.102-0.683-2.0033-1.859-1.8095-3.227-0.0821-1.282 1.3699-2.911 2.6513-3.198 0.4384 2.869 0.9413 6.073 1.3797 8.943-0.5054 0.1-1.0211 0.143-1.536 0.143z';
+  var BASS_D = 'M 1239,8245 C 1397,8138 1515,8057 1591,8001 C 1667,7946 1747,7877 1829,7795 C 1911,7713 1980,7620 2036,7517 C 2080,7441 2118,7353 2149,7253 C 2180,7154 2196,7058 2199,6967 C 2199,6882 2188,6801 2165,6725 C 2143,6648 2105,6585 2051,6534 C 1997,6484 1927,6459 1840,6459 C 1756,6459 1677,6476 1603,6509 C 1530,6543 1478,6597 1449,6673 C 1449,6680 1445,6689 1439,6702 C 1441,6718 1449,6730 1464,6739 C 1479,6748 1492,6752 1504,6752 C 1510,6752 1527,6749 1553,6743 C 1580,6737 1602,6733 1620,6733 C 1673,6733 1720,6752 1763,6789 C 1805,6826 1826,6871 1826,6924 C 1826,6962 1815,6998 1794,7031 C 1773,7064 1744,7091 1707,7110 C 1670,7130 1629,7139 1585,7139 C 1505,7139 1437,7115 1381,7066 C 1326,7016 1298,6953 1298,6874 C 1298,6773 1329,6686 1390,6612 C 1452,6538 1530,6483 1626,6446 C 1721,6408 1817,6390 1915,6390 C 2022,6390 2124,6417 2219,6472 C 2315,6526 2390,6601 2446,6694 C 2502,6788 2531,6888 2531,6996 C 2531,7188 2467,7366 2339,7531 C 2211,7696 2053,7839 1864,7961 C 1738,8044 1534,8156 1253,8297 L 1239,8245 z M 2628,6698 C 2628,6662 2641,6632 2667,6608 C 2692,6583 2723,6571 2760,6571 C 2792,6571 2822,6585 2849,6612 C 2876,6638 2889,6669 2889,6703 C 2889,6739 2875,6770 2849,6795 C 2821,6819 2790,6831 2755,6831 C 2718,6831 2688,6819 2664,6792 C 2640,6766 2628,6735 2628,6698 z M 2628,7222 C 2628,7186 2641,7155 2665,7131 C 2690,7106 2721,7094 2760,7094 C 2792,7094 2821,7107 2849,7134 C 2875,7161 2889,7190 2889,7222 C 2889,7261 2876,7292 2851,7317 C 2825,7342 2795,7355 2760,7355 C 2721,7355 2690,7342 2665,7318 C 2641,7294 2628,7262 2628,7222 z';
+  /* glyph calibration: (refX, refY) of each glyph lands on (clefX, keyLineY), scaled by k per staff space */
+  var TREBLE_K = 1 / 5.82;       /* G clef is 7 spaces tall (40.75 units) */
+  var BASS_K = 1 / 590.4;        /* bass clef staff line spacing in source units */
+
+  /* ================================================================== *
+   *  tiny helpers
+   * ================================================================== */
+  function $(id) { return document.getElementById(id); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  var LS_PREF = 'srq.prefs';
+  var LS_MISSED = 'srq.missed';
+  var LS_BEST = 'srq.best';
+  var LS_STAT = 'srq.stat.';
+
+  /* ================================================================== *
+   *  state
+   * ================================================================== */
+  var DEFAULT_PREFS = { key: 'C', clef: 'treble', range: 'high', c4: true, labels: 'off', sound: true, strict: true, forceLandscape: false };
+  var state = {
+    prefs: { key: 'C', clef: 'treble', range: 'high', c4: true, labels: 'off', sound: true, strict: true, forceLandscape: false },
+    layout: { rot: false, ew: 0, eh: 0, nativeLand: false },
+    q: null,
+    phase: 'ask',           /* ask | ok | bad */
+    answeredMidi: null,
+    wrongMidi: null,
+    streak: 0,
+    best: 0,
+    session: { c: 0, t: 0 },
+    stats: {},              /* keyId -> { c, t } */
+    missed: [],             /* [{keyId, clef, letter, octave, range}] */
+    review: null,           /* { items: [...], idx } */
+    kbdRange: 'high',
+    lastSig: '',
+    timer: null
+  };
+
+  /* ================================================================== *
+   *  theory functions
+   * ================================================================== */
+  function staffY(clef, letter, octave) {
+    var d = octave * 7 + letter;
+    return clef === 'treble' ? (38 - d) / 2 : (26 - d) / 2; /* top line = 0, one space = 1 */
+  }
+  function diat(letter, octave) { return octave * 7 + letter; }
+  function midiOf(letter, octave, alter) { return (octave + 1) * 12 + SEMI[letter] + (alter || 0); }
+  function koName(letter, alter) { return DEG_KO[letter] + (alter > 0 ? '♯' : alter < 0 ? '♭' : ''); }
+  function latinName(letter, octave, alter) { return LETTERS[letter] + (alter > 0 ? '♯' : alter < 0 ? '♭' : '') + octave; }
+  function sigOf(key) {
+    var n = 0, kind = null, i;
+    if (key.alter[SHARP_ORDER[0]] > 0) { kind = 'sharp'; for (i = 0; i < 7; i++) if (key.alter[SHARP_ORDER[i]] > 0) n++; }
+    else if (key.alter[FLAT_ORDER[0]] < 0) { kind = 'flat'; for (i = 0; i < 7; i++) if (key.alter[FLAT_ORDER[i]] < 0) n++; }
+    return { kind: kind, n: n };
+  }
+  function sigItems(key, clef) {
+    var s = sigOf(key), out = [], i, p;
+    if (s.kind === 'sharp') {
+      for (i = 0; i < s.n; i++) { p = SHARP_POS[clef][i]; out.push({ kind: 'sharp', letter: p[0], octave: p[1], y: staffY(clef, p[0], p[1]) }); }
+    } else if (s.kind === 'flat') {
+      for (i = 0; i < s.n; i++) { p = FLAT_POS[clef][i]; out.push({ kind: 'flat', letter: p[0], octave: p[1], y: staffY(clef, p[0], p[1]) }); }
+    }
+    return out;
+  }
+  function alteredText(key) {
+    var s = sigOf(key); if (!s.n) return '조표 없음';
+    var order = s.kind === 'sharp' ? SHARP_ORDER : FLAT_ORDER, arr = [];
+    for (var i = 0; i < s.n; i++) { var l = order[i]; arr.push(DEG_KO[l] + (key.alter[l] > 0 ? '♯' : '♭')); }
+    return (s.kind === 'sharp' ? '♯' : '♭') + ' ' + s.n + '개 · ' + arr.join(' ');
+  }
+  function keyLabel(key) { return key.name + ' 장조'; }
+  function keyShort(key) { return key.name + '장조'; }
+  function clefLabel(clef) {
+    return clef === 'treble' ? '높은음자리표' : clef === 'bass' ? '낮은음자리표' : '섞기';
+  }
+
+  /* every diatonic staff position of a 2-octave range, with this key's alteration & keyboard midi */
+  function poolFor(clef, rangeId, key) {
+    var R = RANGES[rangeId], out = [];
+    var baseOct = R.lo / 12 - 1; /* 2 for C2-C4, 4 for C4-C6 */
+    for (var d = diat(0, baseOct); d <= diat(0, baseOct + 2); d++) {
+      var letter = d % 7, octave = Math.floor(d / 7);
+      var alter = key.alter[letter], midi = midiOf(letter, octave, alter);
+      if (midi < R.lo || midi > R.hi) continue; /* keep every answer inside the 2-octave keyboard */
+      out.push({ d: d, letter: letter, octave: octave, alter: alter, midi: midi, clef: clef, keyId: key.id, range: rangeId });
+    }
+    return out;
+  }
+  /* in mixed clef mode the extremes of the range stay on their home clef and notes around
+     middle C appear on both clefs (low range: treble gets G3..C4; high range: bass gets C4..E4) */
+  function mixedAllows(rangeId, clef, d) {
+    if (rangeId === 'low') return clef === 'bass' ? true : d >= 25;
+    return clef === 'treble' ? true : d <= 30;
+  }
+
+  function makeQuestion(c) {
+    return {
+      keyId: c.keyId, clef: c.clef, letter: c.letter, octave: c.octave, alter: c.alter,
+      midi: c.midi, range: c.range, review: !!c.review,
+      nameKo: koName(c.letter, c.alter), nameLatin: latinName(c.letter, c.octave, c.alter)
+    };
+  }
+  function qSig(q) { return q.keyId + '|' + q.clef + '|' + q.letter + '|' + q.octave; }
+
+  function pickQuestion() {
+    var keyId = state.prefs.key === 'random' ? KEYS[Math.floor(Math.random() * KEYS.length)].id : state.prefs.key;
+    var key = KEY_MAP[keyId];
+    var rangeId = state.prefs.range;
+    var clefMode = state.prefs.clef;
+    for (var tries = 0; tries < 40; tries++) {
+      var clef, pool;
+      if (clefMode === 'mixed') {
+        var pTreble = rangeId === 'high' ? 0.62 : 0.38;
+        clef = Math.random() < pTreble ? 'treble' : 'bass';
+        pool = poolFor(clef, rangeId, key).filter(function (n) { return mixedAllows(rangeId, clef, n.d); });
+      } else {
+        clef = clefMode;
+        pool = poolFor(clef, rangeId, key);
+      }
+      if (!pool.length) continue;
+      var cand = pool[Math.floor(Math.random() * pool.length)];
+      var sig = cand.keyId + '|' + clef + '|' + cand.letter + '|' + cand.octave;
+      if (sig === state.lastSig && pool.length > 1) continue;
+      state.lastSig = sig;
+      return makeQuestion(cand);
+    }
+    /* fallback: first note of the natural pool */
+    var c2 = poolFor(clefMode === 'mixed' ? 'treble' : clefMode, rangeId, key)[0];
+    return makeQuestion(c2);
+  }
+
+  /* ================================================================== *
+   *  storage
+   * ================================================================== */
+  function loadPrefs() {
+    var raw = lsGet(LS_PREF), p = null;
+    try { p = JSON.parse(raw || 'null'); } catch (e) { p = null; }
+    var out = {};
+    out.key = p && (p.key === 'random' || KEY_MAP[p.key]) ? p.key : DEFAULT_PREFS.key;
+    out.clef = p && (p.clef === 'treble' || p.clef === 'bass' || p.clef === 'mixed') ? p.clef : DEFAULT_PREFS.clef;
+    out.range = p && (p.range === 'low' || p.range === 'high') ? p.range : DEFAULT_PREFS.range;
+    out.c4 = p && typeof p.c4 === 'boolean' ? p.c4 : DEFAULT_PREFS.c4;
+    out.labels = p && (p.labels === 'off' || p.labels === 'do' || p.labels === 'all') ? p.labels : DEFAULT_PREFS.labels;
+    out.sound = p && typeof p.sound === 'boolean' ? p.sound : DEFAULT_PREFS.sound;
+    out.strict = p && typeof p.strict === 'boolean' ? p.strict : DEFAULT_PREFS.strict;
+    out.forceLandscape = p && typeof p.forceLandscape === 'boolean' ? p.forceLandscape : DEFAULT_PREFS.forceLandscape;
+    state.prefs = out;
+  }
+  function savePrefs() { lsSet(LS_PREF, JSON.stringify(state.prefs)); }
+  function loadStats() {
+    state.stats = {};
+    KEYS.forEach(function (k) {
+      var raw = lsGet(LS_STAT + k.id);
+      if (!raw) return;
+      try {
+        var o = JSON.parse(raw);
+        if (o && typeof o.c === 'number' && typeof o.t === 'number' && o.t > 0 && o.c >= 0) {
+          state.stats[k.id] = { c: Math.min(o.c, o.t), t: o.t };
+        }
+      } catch (e) {}
+    });
+  }
+  function statsOf(id) {
+    if (!state.stats[id]) state.stats[id] = { c: 0, t: 0 };
+    return state.stats[id];
+  }
+  function saveStat(id) { lsSet(LS_STAT + id, JSON.stringify(statsOf(id))); }
+  function loadMissed() {
+    state.missed = [];
+    var raw = lsGet(LS_MISSED);
+    if (!raw) return;
+    try {
+      var a = JSON.parse(raw);
+      if (!Array.isArray(a)) return;
+      state.missed = a.filter(function (m) {
+        return m && KEY_MAP[m.keyId] && (m.clef === 'treble' || m.clef === 'bass') &&
+          typeof m.letter === 'number' && m.letter >= 0 && m.letter <= 6 &&
+          typeof m.octave === 'number' && m.octave >= 0 && m.octave <= 8 &&
+          (m.range === 'low' || m.range === 'high');
+      }).slice(0, 30);
+    } catch (e) { state.missed = []; }
+  }
+  function saveMissed() { lsSet(LS_MISSED, JSON.stringify(state.missed)); }
+  function loadBest() {
+    var b = parseInt(lsGet(LS_BEST) || '0', 10);
+    state.best = isFinite(b) && b > 0 ? b : 0;
+  }
+  function saveBest() { lsSet(LS_BEST, String(state.best)); }
+
+  /* ================================================================== *
+   *  audio (Web Audio; guarded because older iOS app builds lack AudioContext)
+   * ================================================================== */
+  var actx = null, lastPlayedMidi = null;
+  function ensureAudio() {
+    if (!state.prefs.sound) return null;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      if (!actx) actx = new AC();
+      if (actx.state === 'suspended') actx.resume();
+      return actx;
+    } catch (e) { return null; }
+  }
+  function playMidi(midi) {
+    lastPlayedMidi = midi;
+    state.lastPlayedMidi = midi;
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      var f = 440 * Math.pow(2, (midi - 69) / 12);
+      var t = ctx.currentTime + 0.002;
+      var master = ctx.createGain();
+      master.gain.setValueAtTime(0.0001, t);
+      master.gain.exponentialRampToValueAtTime(0.24, t + 0.012);
+      master.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
+      master.connect(ctx.destination);
+      var partials = [[1, 'triangle', 1], [2, 'sine', 0.34], [3, 'sine', 0.13], [4, 'sine', 0.05]];
+      partials.forEach(function (p) {
+        var o = ctx.createOscillator();
+        o.type = p[1];
+        o.frequency.value = f * p[0];
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(p[2], t);
+        g.gain.exponentialRampToValueAtTime(0.0004, t + 0.55 / p[0] + 0.22);
+        o.connect(g);
+        g.connect(master);
+        o.start(t);
+        o.stop(t + 1.55);
+      });
+    } catch (e) {}
+  }
+
+  /* ================================================================== *
+   *  staff rendering
+   * ================================================================== */
+  var svgEl, staffboxEl;
+  function accSvg(kind, x, y, idx) {
+    var t = '<g class="acc" data-kind="' + kind + '" data-y="' + y + '" data-i="' + idx + '" data-x="' + x.toFixed(2) + '" transform="translate(' + x.toFixed(3) + ' ' + y.toFixed(3) + ')">';
+    if (kind === 'sharp') {
+      return t + '<path class="acc-thin" d="M-0.21 -1.12V1.12M0.21 -1.12V1.12"/><path class="acc-thick" d="M-0.5 -0.34L0.5 -0.54M-0.5 0.54L0.5 0.34"/></g>';
+    }
+    return t + '<path class="acc-flat" d="M-0.3 -1.34V1.22C-0.05 1.06 0.55 0.7 0.55 0.1C0.55 -0.46 0.06 -0.68 -0.3 -0.3Z"/></g>';
+  }
+
+  var staffFrame = 0;
+  function scheduleStaff() {
+    if (staffFrame) return;
+    staffFrame = requestAnimationFrame(function () { staffFrame = 0; renderStaff(); });
+  }
+
+  function renderStaff() {
+    var q = state.q;
+    if (!q || !svgEl || !staffboxEl) return;
+    var BW = Math.max(180, staffboxEl.offsetWidth), BH = Math.max(64, staffboxEl.offsetHeight);
+    var clef = q.clef;
+    var key = KEY_MAP[q.keyId];
+    var sig = sigItems(key, clef);
+    var ny = staffY(clef, q.letter, q.octave);
+    var midY = 2; /* middle line (B4 on treble, D3 on bass): notes below it take an up-stem */
+    var stemUp = ny > midY + 0.001;
+    var stemLen = 3.3;
+    var stemEnd = stemUp ? ny - stemLen : ny + stemLen;
+    var guideOn = !!state.prefs.c4;
+    var c4y = clef === 'treble' ? 5 : -1;
+
+    var yMin = 0, yMax = 4;
+    if (clef === 'treble') { yMin = Math.min(yMin, -1.5); yMax = Math.max(yMax, 5.56); }
+    else { yMax = Math.max(yMax, 3.27); }
+    sig.forEach(function (s) { yMin = Math.min(yMin, s.y - 1.32); yMax = Math.max(yMax, s.y + 1.3); });
+    yMin = Math.min(yMin, ny - 0.62, stemUp ? stemEnd : ny + 0.62);
+    yMax = Math.max(yMax, ny + 0.62, stemUp ? ny + 0.62 : stemEnd);
+    if (guideOn) { yMin = Math.min(yMin, c4y - 0.5); yMax = Math.max(yMax, c4y + 0.5); }
+    yMin -= 0.28; yMax += 0.28;
+
+    var needH = yMax - yMin;
+    var aspect = BW / BH;
+
+    var leftX = 1.5;
+    var clefW = clef === 'treble' ? 2.75 : 2.95;
+    var ksX0 = leftX + clefW + 0.86;
+    var ksStep = 0.98;
+    var ksEnd = sig.length ? ksX0 + (sig.length - 1) * ksStep + 0.62 : ksX0 - 0.86 + 0.2;
+    var noteAreaMin = ksEnd + 2.1;
+    var rightBarX = 2.4;               /* distance of the end bar from the right edge */
+    var needW = noteAreaMin + 5.0 + rightBarX;
+    var vbW = Math.max(needW, aspect * needH);
+    var vbH = vbW / aspect;
+    var vbY = (yMin + yMax) / 2 - vbH / 2;
+    var noteX = noteAreaMin + (vbW - rightBarX - 2.0 - noteAreaMin) * 0.44;
+
+    var p = [];
+    /* staff lines */
+    for (var i = 0; i < 5; i++) {
+      p.push('<line class="sl" x1="0.7" y1="' + i + '" x2="' + (vbW - 0.7).toFixed(2) + '" y2="' + i + '"/>');
+    }
+    /* clef */
+    if (clef === 'treble') {
+      p.push('<path class="clef" d="' + TREBLE_D + '" transform="translate(' + (leftX - 0.2 * TREBLE_K).toFixed(3) + ' ' + (3 - 26.0 * TREBLE_K).toFixed(3) + ') scale(' + TREBLE_K.toFixed(6) + ')"/>');
+    } else {
+      p.push('<path class="clef" d="' + BASS_D + '" transform="translate(' + (leftX - 1239 * BASS_K).toFixed(3) + ' ' + (1 - 6968 * BASS_K).toFixed(3) + ') scale(' + BASS_K.toFixed(6) + ')"/>');
+    }
+    /* key signature */
+    sig.forEach(function (s, idx) { p.push(accSvg(s.kind, ksX0 + idx * ksStep, s.y, idx)); });
+    /* middle C guide */
+    if (guideOn) {
+      var gx1 = ksEnd + 0.45, gx2 = vbW - 6.6;
+      if (gx2 > gx1 + 0.8) p.push('<line class="c4line" x1="' + gx1.toFixed(2) + '" y1="' + c4y + '" x2="' + gx2.toFixed(2) + '" y2="' + c4y + '"/>');
+      p.push('<text class="c4label" x="' + (vbW - 2.75).toFixed(2) + '" y="' + (c4y + 0.26).toFixed(2) + '" text-anchor="end">가운데 도</text>');
+    }
+    /* ledger lines + note */
+    var led = [];
+    for (var ly = -1; ly >= ny - 0.001; ly -= 1) led.push(ly);
+    for (var ld = 5; ld <= ny + 0.001; ld += 1) led.push(ld);
+    var g = '<g class="note-grp' + (state.phase === 'ok' ? ' ok' : '') + '" data-x="' + noteX.toFixed(2) + '" data-y="' + ny + '" data-stem="' + (stemUp ? 'up' : 'down') + '">';
+    led.forEach(function (yy) {
+      g += '<line class="ledger" x1="' + (noteX - 1.02).toFixed(2) + '" y1="' + yy + '" x2="' + (noteX + 1.02).toFixed(2) + '" y2="' + yy + '"/>';
+    });
+    g += '<ellipse class="notehead" cx="' + noteX.toFixed(2) + '" cy="' + ny + '" rx="0.66" ry="0.45" transform="rotate(-21 ' + noteX.toFixed(2) + ' ' + ny + ')"/>';
+    g += '<line class="stem" x1="' + (noteX + (stemUp ? 0.6 : -0.6)).toFixed(2) + '" y1="' + (ny + (stemUp ? 0.27 : -0.27)).toFixed(2) + '" x2="' + (noteX + (stemUp ? 0.6 : -0.6)).toFixed(2) + '" y2="' + stemEnd.toFixed(2) + '"/>';
+    g += '</g>';
+    p.push(g);
+    /* end bar */
+    p.push('<line class="bar thin" x1="' + (vbW - rightBarX).toFixed(2) + '" y1="0" x2="' + (vbW - rightBarX).toFixed(2) + '" y2="4"/>');
+    p.push('<line class="bar thick" x1="' + (vbW - rightBarX + 0.18).toFixed(2) + '" y1="0" x2="' + (vbW - rightBarX + 0.18).toFixed(2) + '" y2="4"/>');
+
+    svgEl.setAttribute('viewBox', '0 ' + vbY.toFixed(3) + ' ' + vbW.toFixed(3) + ' ' + vbH.toFixed(3));
+    svgEl.setAttribute('data-fb', state.phase === 'ok' ? 'ok' : state.phase === 'bad' ? 'bad' : 'ask');
+    svgEl.setAttribute('data-clef', clef);
+    svgEl.setAttribute('data-key', q.keyId);
+    svgEl.setAttribute('data-letter', LETTERS[q.letter]);
+    svgEl.setAttribute('data-octave', String(q.octave));
+    svgEl.setAttribute('data-alter', String(q.alter));
+    svgEl.setAttribute('data-midi', String(q.midi));
+    svgEl.setAttribute('data-y', String(ny));
+    svgEl.setAttribute('data-vbw', vbW.toFixed(2));
+    svgEl.setAttribute('aria-label', clefLabel(clef) + ' 오선지. ' + (sig.length ? '조표 ' + sig.length + '개. ' : '') + '음표 하나');
+    svgEl.innerHTML = p.join('');
+  }
+
+  /* ================================================================== *
+   *  keyboard rendering
+   * ================================================================== */
+  var keysEl;
+  function renderKeys() {
+    if (!keysEl) return;
+    var rangeId = state.kbdRange;
+    var base = RANGES[rangeId].lo;
+    var labels = state.prefs.labels;
+    var html = [];
+    var i, o;
+    /* white keys: C..C over two octaves = 15 */
+    for (o = 0; o < 2; o++) {
+      for (i = 0; i < 7; i++) {
+        var midi = base + o * 12 + WHITE_OFF[i];
+        var isC = i === 0;
+        var show = labels === 'all' || (labels === 'do' && isC);
+        var cls = 'key white' + (midi === 60 ? ' c4' : '');
+        html.push('<button type="button" class="' + cls + '" data-midi="' + midi + '" aria-label="' + (DEG_KO[i] + ' ' + LETTERS[i] + (o + (rangeId === 'low' ? 2 : 4))) + '">' +
+          (midi === 60 && state.prefs.c4 ? '<i class="c4dot" aria-hidden="true"></i>' : '') +
+          '<span class="kl">' + (show ? DEG_KO[i] : '') + '</span></button>');
+      }
+    }
+    var topMidi = base + 24;
+    html.push('<button type="button" class="key white' + (topMidi === 60 ? ' c4' : '') + '" data-midi="' + topMidi + '" aria-label="도 C' + (rangeId === 'low' ? '4' : '6') + '">' +
+      (topMidi === 60 && state.prefs.c4 ? '<i class="c4dot" aria-hidden="true"></i>' : '') +
+      '<span class="kl">' + (labels === 'all' || labels === 'do' ? '도' : '') + '</span></button>');
+    /* black keys */
+    var ww = 100 / 15;
+    var bw = ww * 0.62;
+    for (o = 0; o < 2; o++) {
+      for (i = 0; i < BLACK_DEF.length; i++) {
+        var b = BLACK_DEF[i];
+        var bm = base + o * 12 + b.off;
+        var whiteIdx = o * 7 + b.after;
+        var left = (whiteIdx + 1) * ww - bw / 2;
+        html.push('<button type="button" class="key black" data-midi="' + bm + '" data-ko-sharp="' + b.sharp + '" data-ko-flat="' + b.flat + '" style="left:' + left.toFixed(3) + '%;width:' + bw.toFixed(3) + '%" aria-label="' + (b.sharp + ' / ' + b.flat) + '">' +
+          '<span class="kl"></span></button>');
+      }
+    }
+    keysEl.innerHTML = html.join('');
+    paintKeyStates();
+  }
+
+  /* black-key labels follow the current key signature: flats in flat keys, sharps otherwise */
+  function usesFlatNames() {
+    var kid = state.q ? state.q.keyId : (state.prefs.key === 'random' ? null : state.prefs.key);
+    var k = kid ? KEY_MAP[kid] : null;
+    return !!(k && sigOf(k).kind === 'flat');
+  }
+  function paintKeyStates() {
+    if (!keysEl) return;
+    var q = state.q;
+    var flatNames = usesFlatNames();
+    var showAll = state.prefs.labels === 'all';
+    var kids = keysEl.children;
+    for (var i = 0; i < kids.length; i++) {
+      var b = kids[i];
+      var midi = +b.getAttribute('data-midi');
+      b.classList.remove('correct', 'hint', 'wrong');
+      if (b.classList.contains('black')) {
+        var kl = b.querySelector('.kl');
+        var nm = flatNames ? b.getAttribute('data-ko-flat') : b.getAttribute('data-ko-sharp');
+        if (kl) kl.textContent = showAll ? nm : '';
+        b.setAttribute('aria-label', nm + ' 검은 건반');
+      }
+      if (!q) continue;
+      if (state.phase === 'ok') {
+        if (midi === state.answeredMidi) b.classList.add('correct');
+      } else if (state.phase === 'bad') {
+        if (midi === q.midi) b.classList.add('hint');
+        if (midi === state.wrongMidi && midi !== q.midi) b.classList.add('wrong');
+      }
+    }
+  }
+
+  /* ================================================================== *
+   *  answering
+   * ================================================================== */
+  function isCorrectKey(midi) {
+    var q = state.q;
+    if (!q) return false;
+    if (state.prefs.strict) return midi === q.midi;
+    return ((midi % 12) + 12) % 12 === ((q.midi % 12) + 12) % 12;
+  }
+
+  function missId(it) { return it.keyId + '|' + it.clef + '|' + it.letter + '|' + it.octave; }
+
+  function addMissed(q) {
+    var item = { keyId: q.keyId, clef: q.clef, letter: q.letter, octave: q.octave, range: q.range };
+    var k = missId(item);
+    state.missed = state.missed.filter(function (m) { return missId(m) !== k; });
+    state.missed.unshift(item);
+    if (state.missed.length > 30) state.missed.length = 30;
+    saveMissed();
+  }
+  function removeMissed(q) {
+    var k = q.keyId + '|' + q.clef + '|' + q.letter + '|' + q.octave;
+    var before = state.missed.length;
+    state.missed = state.missed.filter(function (m) { return missId(m) !== k; });
+    if (state.missed.length !== before) saveMissed();
+  }
+
+  function clearTimer() {
+    if (state.timer) { clearTimeout(state.timer); state.timer = null; }
+  }
+
+  function recordAnswer(ok, midi) {
+    var q = state.q;
+    if (!q) return;
+    clearTimer();
+    state.session.t++;
+    var st = statsOf(q.keyId);
+    st.t++;
+    if (ok) {
+      state.session.c++;
+      state.streak++;
+      if (state.streak > state.best) { state.best = state.streak; saveBest(); }
+      st.c++;
+      state.phase = 'ok';
+      state.answeredMidi = midi;
+      if (state.review) removeMissed(q);
+      saveStat(q.keyId);
+      refreshAfterAnswer();
+      state.timer = setTimeout(function () { state.timer = null; goNext(); }, 880);
+    } else {
+      state.streak = 0;
+      state.phase = 'bad';
+      state.wrongMidi = midi;
+      addMissed(q);
+      saveStat(q.keyId);
+      refreshAfterAnswer();
+    }
+  }
+
+  function refreshAfterAnswer() {
+    renderStaff();
+    paintKeyStates();
+    renderFeed();
+    renderTop();
+    if (isSheetOpen()) renderSheet();
+  }
+
+  function handleKey(midi) {
+    if (!state.q) return;
+    if (state.phase === 'ask') {
+      if (isCorrectKey(midi)) recordAnswer(true, midi);
+      else recordAnswer(false, midi);
+    } else if (state.phase === 'bad' && isCorrectKey(midi)) {
+      goNext();
+    }
+  }
+
+  function newQuestion() {
+    clearTimer();
+    if (state.kbdRange !== state.prefs.range) {
+      state.kbdRange = state.prefs.range;
+      renderKeys();
+    }
+    state.q = pickQuestion();
+    state.phase = 'ask';
+    state.answeredMidi = null;
+    state.wrongMidi = null;
+    afterQuestion();
+  }
+
+  function showReviewQuestion() {
+    clearTimer();
+    var rv = state.review;
+    var it = rv.items[rv.idx];
+    var key = KEY_MAP[it.keyId];
+    state.prefs.clef = it.clef;
+    state.prefs.range = it.range;
+    savePrefs();
+    if (state.kbdRange !== it.range) { state.kbdRange = it.range; renderKeys(); }
+    var alter = key.alter[it.letter];
+    state.q = makeQuestion({
+      keyId: it.keyId, clef: it.clef, letter: it.letter, octave: it.octave, alter: alter,
+      midi: midiOf(it.letter, it.octave, alter), range: it.range, review: true
+    });
+    state.phase = 'ask';
+    state.answeredMidi = null;
+    state.wrongMidi = null;
+    afterQuestion();
+  }
+
+  function afterQuestion() {
+    renderStaff();
+    paintKeyStates();
+    renderFeed();
+    renderTop();
+  }
+
+  function goNext() {
+    clearTimer();
+    if (state.review) {
+      state.review.idx++;
+      if (state.review.idx >= state.review.items.length) { finishReview(); return; }
+      showReviewQuestion();
+    } else {
+      newQuestion();
+    }
+  }
+
+  function startReview(startIdx) {
+    if (!state.missed.length) { toast('복습할 오답이 없어요'); return; }
+    closeSheet();
+    var items = state.missed.slice();
+    var idx = typeof startIdx === 'number' ? Math.max(0, Math.min(startIdx, items.length - 1)) : 0;
+    state.review = { items: items, idx: idx };
+    showReviewQuestion();
+    toast('오답 복습을 시작해요');
+  }
+  function exitReview() {
+    if (!state.review) return;
+    state.review = null;
+    newQuestion();
+  }
+  function finishReview() {
+    state.review = null;
+    newQuestion();
+    toast('오답을 모두 맞혔어요!');
+  }
+
+  /* ================================================================== *
+   *  settings changes
+   * ================================================================== */
+  function setKey(keyId) {
+    if (keyId !== 'random' && !KEY_MAP[keyId]) return;
+    state.prefs.key = keyId;
+    state.review = null;
+    savePrefs();
+    newQuestion();
+    if (isSheetOpen()) renderSheet();
+  }
+  function setClef(clef) {
+    if (clef !== 'treble' && clef !== 'bass' && clef !== 'mixed') return;
+    if (state.prefs.clef === clef && !state.review) return;
+    state.prefs.clef = clef;
+    /* smart default: the home clef of each hand brings its own two octaves */
+    if (clef === 'bass') state.prefs.range = 'low';
+    else if (clef === 'treble') state.prefs.range = 'high';
+    state.review = null;
+    savePrefs();
+    state.kbdRange = state.prefs.range;
+    renderKeys();
+    newQuestion();
+  }
+  function setRange(rangeId) {
+    if (!RANGES[rangeId]) return;
+    if (state.prefs.range === rangeId && state.kbdRange === rangeId && !state.review) return;
+    state.prefs.range = rangeId;
+    state.review = null;
+    savePrefs();
+    state.kbdRange = rangeId;
+    renderKeys();
+    newQuestion();
+  }
+  function setPref(name, value) {
+    state.prefs[name] = value;
+    savePrefs();
+    if (name === 'c4' || name === 'labels') renderKeys();
+    if (name === 'c4') renderStaff();
+    if (name === 'sound') renderTop();
+    if (isSheetOpen()) renderSheet();
+  }
+  function toggleSound() { setPref('sound', !state.prefs.sound); }
+
+  /* ================================================================== *
+   *  layout mode: 90° landscape drawn inside a portrait viewport
+   *  html classes carry the EFFECTIVE layout (land / port / wle* / wge900 / hge600),
+   *  so the CSS never depends on the real viewport orientation alone.
+   * ================================================================== */
+  function computeLayout() {
+    var w = window.innerWidth || document.documentElement.clientWidth;
+    var h = window.innerHeight || document.documentElement.clientHeight;
+    var nativeLand = w > h;
+    /* a genuinely landscape viewport is never rotated — only portrait gets the 90° view */
+    var rot = !nativeLand && !!state.prefs.forceLandscape;
+    return {
+      w: w, h: h, nativeLand: nativeLand, rot: rot,
+      ew: rot ? h : w, eh: rot ? w : h,
+      eLand: rot || nativeLand
+    };
+  }
+  function applyLayout() {
+    var L = computeLayout();
+    state.layout = L;
+    var cl = document.documentElement.classList;
+    cl.toggle('srq-rot', L.rot);
+    cl.toggle('nat-land', L.nativeLand);
+    cl.toggle('land', L.eLand);
+    cl.toggle('port', !L.eLand);
+    cl.toggle('wle760', L.ew <= 760);
+    cl.toggle('wle700', L.ew <= 700);
+    cl.toggle('wle690', L.ew <= 690);
+    cl.toggle('wle620', L.ew <= 620);
+    cl.toggle('wle380', L.ew <= 380);
+    cl.toggle('wge900', L.ew >= 900);
+    cl.toggle('hge600', L.eh >= 600);
+    updateRotUI();
+    return L;
+  }
+  function updateRotUI() {
+    var L = state.layout || computeLayout();
+    var label = L.rot ? '세로 보기' : '가로 보기';
+    var rb = $('rotBtn');
+    if (rb) {
+      rb.setAttribute('aria-label', label);
+      rb.setAttribute('aria-pressed', L.rot ? 'true' : 'false');
+      var lb = $('rotBtnLabel');
+      if (lb) lb.textContent = label;
+    }
+  }
+  function toggleLandscape(force) {
+    var want = typeof force === 'boolean' ? force : !state.prefs.forceLandscape;
+    if (state.prefs.forceLandscape !== want) {
+      state.prefs.forceLandscape = want;
+      savePrefs();
+    }
+    applyLayout();
+    scheduleStaff();
+    setTimeout(scheduleStaff, 120);
+    if (isSheetOpen()) renderSheet();
+  }
+
+  /* ================================================================== *
+   *  UI rendering
+   * ================================================================== */
+  function updateScore() {
+    $('streakNum').textContent = state.streak;
+    $('scoreCount').textContent = state.session.c + '/' + state.session.t;
+    var acc = state.session.t ? Math.round(state.session.c / state.session.t * 100) : null;
+    $('scoreAcc').textContent = acc === null ? '–' : acc + '%';
+  }
+
+  function renderTop() {
+    var mainEl = $('keyChipMain'), subEl = $('keyChipSub');
+    if (state.review && state.q) {
+      mainEl.textContent = '복습 ' + (state.review.idx + 1) + '/' + state.review.items.length;
+      subEl.textContent = keyLabel(KEY_MAP[state.q.keyId]);
+    } else if (state.prefs.key === 'random') {
+      mainEl.textContent = '랜덤 장조';
+      subEl.textContent = '매 문제 랜덤';
+    } else {
+      var k = KEY_MAP[state.prefs.key];
+      mainEl.textContent = keyLabel(k);
+      var sg = sigOf(k);
+      subEl.textContent = sg.n ? (sg.kind === 'sharp' ? '♯' : '♭') + ' ' + sg.n + '개' : '조표 없음';
+    }
+    $$('#clefSeg button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-clef') === state.prefs.clef ? 'true' : 'false'); });
+    $$('#rangeSeg button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-range') === state.kbdRange ? 'true' : 'false'); });
+    var sb = $('soundBtn');
+    sb.setAttribute('aria-pressed', state.prefs.sound ? 'true' : 'false');
+    sb.setAttribute('aria-label', state.prefs.sound ? '소리 끄기' : '소리 켜기');
+    sb.classList.toggle('off', !state.prefs.sound);
+    updateScore();
+  }
+
+  function renderFeed() {
+    var f = $('feed'), q = state.q;
+    var k = $('feedKicker'), m = $('feedMain'), s = $('feedSub');
+    var nextBtn = $('nextBtn'), revBtn = $('reviewBtn'), exitBtn = $('exitReviewBtn'), prog = $('feedProgress');
+    nextBtn.hidden = true; revBtn.hidden = true; exitBtn.hidden = true; prog.hidden = true;
+    m.classList.remove('small');
+    if (state.phase === 'ok' && q) {
+      f.setAttribute('data-state', 'ok');
+      k.textContent = state.review ? '정답! · 복습 ' + (state.review.idx + 1) + '/' + state.review.items.length : '정답!';
+      m.innerHTML = escapeHtml(q.nameKo) + '<span class="lat">' + escapeHtml(q.nameLatin) + '</span>';
+      s.textContent = keyLabel(KEY_MAP[q.keyId]) + (state.streak > 1 ? ' · ' + state.streak + '연속' : '');
+      prog.hidden = false;
+      prog.style.animation = 'none';
+      void prog.offsetWidth;
+      prog.style.animation = '';
+    } else if (state.phase === 'bad' && q) {
+      f.setAttribute('data-state', 'bad');
+      k.textContent = '아쉬워요';
+      m.innerHTML = escapeHtml(q.nameKo) + '<span class="lat">' + escapeHtml(q.nameLatin) + '</span>';
+      s.textContent = '초록 건반이 정답이에요';
+      nextBtn.textContent = state.review ? '다음 →' : '다음 문제 →';
+      nextBtn.hidden = false;
+      if (state.review) exitBtn.hidden = false;
+    } else {
+      f.setAttribute('data-state', 'idle');
+      k.textContent = state.review ? '오답 복습 ' + (state.review.idx + 1) + '/' + state.review.items.length : clefLabel(state.prefs.clef);
+      m.classList.add('small');
+      m.textContent = '건반을 눌러요';
+      var keyText = state.review && q ? keyLabel(KEY_MAP[q.keyId]) : (state.prefs.key === 'random' ? '랜덤 장조' : keyLabel(KEY_MAP[state.prefs.key]));
+      s.textContent = keyText + ' · ' + RANGES[state.kbdRange].sub;
+      if (state.review) exitBtn.hidden = false;
+      else if (state.missed.length) { revBtn.hidden = false; revBtn.textContent = '오답 복습 ' + state.missed.length; }
+    }
+  }
+
+  /* -------------------- sheet -------------------- */
+  function accClass(t, c) {
+    if (!t) return '';
+    var p = c / t;
+    return p >= 0.9 ? 'good' : p >= 0.7 ? 'mid' : 'low';
+  }
+  function accText(st) { return st && st.t ? Math.round(st.c / st.t * 100) + '%' : '–'; }
+
+  function renderSheet() {
+    /* key grid */
+    var grid = $('keyGrid'), html = [];
+    KEYS.forEach(function (k) {
+      var st = state.stats[k.id];
+      var sig = sigOf(k);
+      var sel = state.prefs.key === k.id;
+      html.push('<button type="button" class="keycard" data-key="' + k.id + '" aria-pressed="' + (sel ? 'true' : 'false') + '">' +
+        '<span class="kcard-top"><span class="kcard-name">' + escapeHtml(keyLabel(k)) + '</span>' +
+        '<span class="kcard-acc ' + accClass(st && st.t, st && st.c) + '">' + accText(st) + '</span></span>' +
+        '<span class="kcard-sig">' + escapeHtml(sig.n ? alteredText(k) : '조표 없음') + '</span></button>');
+    });
+    var tot = totalStats();
+    var rsel = state.prefs.key === 'random';
+    html.push('<button type="button" class="keycard random" data-key="random" aria-pressed="' + (rsel ? 'true' : 'false') + '">' +
+      '<span class="kcard-top"><span class="kcard-name">랜덤 장조</span><span class="kcard-acc ' + accClass(tot.t, tot.c) + '">' + (tot.t ? Math.round(tot.c / tot.t * 100) + '%' : '–') + '</span></span>' +
+      '<span class="kcard-sig">문제마다 13개 장조의 조표가 무작위로 나와요</span></button>');
+    grid.innerHTML = html.join('');
+    $('keyCountNote').textContent = '13개 · 랜덤';
+
+    /* missed list */
+    var ml = $('missedList');
+    $('missedCount').textContent = state.missed.length ? state.missed.length + '개' : '';
+    if (!state.missed.length) {
+      ml.innerHTML = '<p class="empty">틀린 음이 아직 없어요. 틀린 음은 여기에 모여서 다시 복습할 수 있어요.</p>';
+    } else {
+      ml.innerHTML = state.missed.map(function (m, i) {
+        var key = KEY_MAP[m.keyId];
+        var alter = key.alter[m.letter];
+        return '<button type="button" class="mchip" data-idx="' + i + '" aria-label="' + escapeHtml(koName(m.letter, alter) + ' ' + latinName(m.letter, m.octave, alter) + ' 복습') + '">' +
+          '<i>' + (m.clef === 'treble' ? '높은음' : '낮은음') + '</i><b>' + escapeHtml(koName(m.letter, alter)) + '</b>' +
+          '<i>' + escapeHtml(latinName(m.letter, m.octave, alter)) + ' · ' + escapeHtml(keyShort(key)) + '</i></button>';
+      }).join('');
+    }
+    $('reviewStartBtn').disabled = !state.missed.length;
+    $('missedClearBtn').disabled = !state.missed.length;
+    $('missedConfirm').hidden = true;
+
+    /* settings */
+    $('optC4').setAttribute('aria-checked', state.prefs.c4 ? 'true' : 'false');
+    $('optSound').setAttribute('aria-checked', state.prefs.sound ? 'true' : 'false');
+    $('optStrict').setAttribute('aria-checked', state.prefs.strict ? 'true' : 'false');
+    $$('#labelsSeg button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-labels') === state.prefs.labels ? 'true' : 'false'); });
+
+    /* stats line */
+    var sl = $('statLine');
+    if (!tot.t) sl.innerHTML = '아직 푼 문제가 없어요.';
+    else sl.innerHTML = '푼 문제 <b>' + tot.t + '개</b> · 정답률 <b>' + Math.round(tot.c / tot.t * 100) + '%</b> · 최고 연속 <b>' + state.best + '번</b>';
+    $('resetConfirm').hidden = true;
+  }
+
+  function totalStats() {
+    var c = 0, t = 0;
+    KEYS.forEach(function (k) { var st = state.stats[k.id]; if (st) { c += st.c; t += st.t; } });
+    return { c: c, t: t };
+  }
+
+  function isSheetOpen() { return !$('backdrop').hidden; }
+  function openSheet() {
+    renderSheet();
+    $('backdrop').hidden = false;
+    $('sheetClose').focus({ preventScroll: true });
+  }
+  function closeSheet() {
+    $('backdrop').hidden = true;
+  }
+
+  function resetStats() {
+    KEYS.forEach(function (k) { delete state.stats[k.id]; lsDel(LS_STAT + k.id); });
+    state.missed = [];
+    lsDel(LS_MISSED);
+    state.best = 0;
+    lsDel(LS_BEST);
+    state.streak = 0;
+    state.session = { c: 0, t: 0 };
+    if (state.review) state.review = null;
+    savePrefs();
+    renderSheet();
+    newQuestion();
+    toast('기록을 지웠어요');
+  }
+
+  /* ================================================================== *
+   *  toast
+   * ================================================================== */
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 1900);
+  }
+
+  /* ================================================================== *
+   *  events
+   * ================================================================== */
+  function bindEvents() {
+    /* top bar */
+    $('keyBtn').addEventListener('click', openSheet);
+    $('settingsBtn').addEventListener('click', openSheet);
+    $('soundBtn').addEventListener('click', toggleSound);
+    $('clefSeg').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-clef]');
+      if (b) setClef(b.getAttribute('data-clef'));
+    });
+    $('rangeSeg').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-range]');
+      if (b) setRange(b.getAttribute('data-range'));
+    });
+
+    /* feed */
+    $('nextBtn').addEventListener('click', goNext);
+    $('reviewBtn').addEventListener('click', function () { startReview(0); });
+    $('exitReviewBtn').addEventListener('click', exitReview);
+
+    /* keyboard: pointerdown answers instantly, click(detail 0) covers keyboard activation */
+    keysEl.addEventListener('pointerdown', function (e) {
+      var b = e.target.closest('.key');
+      if (!b) return;
+      e.preventDefault();
+      var midi = +b.getAttribute('data-midi');
+      b.classList.add('pressed');
+      setTimeout(function () { b.classList.remove('pressed'); }, 150);
+      playMidi(midi);
+      handleKey(midi);
+    });
+    keysEl.addEventListener('click', function (e) {
+      if (e.detail !== 0) return;
+      var b = e.target.closest('.key');
+      if (!b) return;
+      var midi = +b.getAttribute('data-midi');
+      playMidi(midi);
+      handleKey(midi);
+    });
+    /* no long-press context menu, no pinch/scroll gestures on keys */
+    keysEl.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    keysEl.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+
+    /* sheet */
+    $('backdrop').addEventListener('click', function (e) { if (e.target === $('backdrop')) closeSheet(); });
+    $('sheetClose').addEventListener('click', closeSheet);
+    $('keyGrid').addEventListener('click', function (e) {
+      var b = e.target.closest('.keycard');
+      if (!b) return;
+      setKey(b.getAttribute('data-key'));
+      closeSheet();
+    });
+    $('missedList').addEventListener('click', function (e) {
+      var b = e.target.closest('.mchip');
+      if (!b) return;
+      startReview(+b.getAttribute('data-idx'));
+    });
+    $('reviewStartBtn').addEventListener('click', function () { startReview(0); });
+    $('missedClearBtn').addEventListener('click', function () { $('missedConfirm').hidden = false; });
+    $('missedConfirmNo').addEventListener('click', function () { $('missedConfirm').hidden = true; });
+    $('missedConfirmYes').addEventListener('click', function () {
+      state.missed = [];
+      saveMissed();
+      renderSheet();
+      renderFeed();
+      toast('오답 목록을 비웠어요');
+    });
+    $('optC4').addEventListener('click', function () { setPref('c4', !state.prefs.c4); });
+    $('optSound').addEventListener('click', function () { setPref('sound', !state.prefs.sound); });
+    $('optStrict').addEventListener('click', function () { setPref('strict', !state.prefs.strict); });
+    $('labelsSeg').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-labels]');
+      if (b) setPref('labels', b.getAttribute('data-labels'));
+    });
+    $('resetBtn').addEventListener('click', function () { $('resetConfirm').hidden = false; });
+    $('resetConfirmNo').addEventListener('click', function () { $('resetConfirm').hidden = true; });
+    $('resetConfirmYes').addEventListener('click', resetStats);
+
+    /* global keys */
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && isSheetOpen()) { closeSheet(); return; }
+      if (isSheetOpen()) return;
+      if ((e.key === 'Enter' || e.key === ' ') && state.phase === 'bad') {
+        e.preventDefault();
+        goNext();
+      }
+    });
+
+    /* viewport changes */
+    window.addEventListener('resize', function () { applyLayout(); scheduleStaff(); });
+    window.addEventListener('orientationchange', function () {
+      applyLayout();
+      setTimeout(scheduleStaff, 80); setTimeout(scheduleStaff, 320);
+    });
+    if (window.ResizeObserver) {
+      try { new ResizeObserver(scheduleStaff).observe(staffboxEl); } catch (e) {}
+    }
+    if (window.visualViewport) {
+      try { window.visualViewport.addEventListener('resize', function () { applyLayout(); scheduleStaff(); }); } catch (e) {}
+    }
+    /* 90° landscape toggle */
+    $('rotBtn').addEventListener('click', function () { toggleLandscape(); });
+    $('tipRotateBtn').addEventListener('click', function () { toggleLandscape(true); });
+  }
+
+  /* ================================================================== *
+   *  test / debug hooks (read-only helpers for automated checks)
+   * ================================================================== */
+  function forceQuestion(spec) {
+    clearTimer();
+    var key = KEY_MAP[spec.keyId];
+    if (!key) return null;
+    var rangeId = spec.range || state.prefs.range;
+    var clef = spec.clef || (state.prefs.clef === 'mixed' ? 'treble' : state.prefs.clef);
+    if (clef !== 'treble' && clef !== 'bass') clef = 'treble';
+    state.review = null;
+    var alter = key.alter[spec.letter];
+    if (state.kbdRange !== rangeId) { state.kbdRange = rangeId; renderKeys(); }
+    state.q = makeQuestion({
+      keyId: key.id, clef: clef, letter: spec.letter, octave: spec.octave, alter: alter,
+      midi: midiOf(spec.letter, spec.octave, alter), range: rangeId
+    });
+    state.lastSig = qSig(state.q);
+    state.phase = 'ask';
+    state.answeredMidi = null;
+    state.wrongMidi = null;
+    afterQuestion();
+    return state.q;
+  }
+
+  window.__srq = {
+    version: 1,
+    KEYS: KEYS, RANGES: RANGES, KEY_MAP: KEY_MAP,
+    getState: function () { return state; },
+    getPrefs: function () { return state.prefs; },
+    getQuestion: function () { return state.q ? Object.keys(state.q).reduce(function (o, k) { o[k] = state.q[k]; return o; }, {}) : null; },
+    getStats: function () { return JSON.parse(JSON.stringify(state.stats)); },
+    getMissed: function () { return state.missed.map(function (m) { return Object.assign({}, m); }); },
+    getPhase: function () { return state.phase; },
+    getLastPlayed: function () { return lastPlayedMidi; },
+    getAudioState: function () { try { return actx ? actx.state : 'none'; } catch (e) { return 'error'; } },
+    poolFor: poolFor, sigItems: sigItems, sigOf: sigOf, staffY: staffY, midiOf: midiOf,
+    mixedAllows: mixedAllows, isCorrectKey: isCorrectKey,
+    forceQuestion: forceQuestion,
+    next: goNext,
+    setKey: setKey, setClef: setClef, setRange: setRange, setPref: setPref,
+    toggleLandscape: toggleLandscape,
+    getLayout: function () {
+      var L = state.layout;
+      return { rot: !!L.rot, nativeLand: !!L.nativeLand, ew: L.ew, eh: L.eh, forceLandscape: !!state.prefs.forceLandscape };
+    },
+    startReview: startReview, exitReview: exitReview, resetStats: resetStats,
+    openSheet: openSheet, closeSheet: closeSheet,
+    totalStats: totalStats
+  };
+
+  /* ================================================================== *
+   *  init
+   * ================================================================== */
+  function init() {
+    svgEl = $('staffSvg');
+    staffboxEl = $('staffbox');
+    keysEl = $('keys');
+    loadPrefs();
+    loadStats();
+    loadMissed();
+    loadBest();
+    state.kbdRange = state.prefs.range;
+    applyLayout();
+    renderKeys();
+    bindEvents();
+    newQuestion();
+    if (document.fonts && document.fonts.ready) {
+      try { document.fonts.ready.then(scheduleStaff); } catch (e) {}
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
