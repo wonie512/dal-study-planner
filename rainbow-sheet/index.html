@@ -1,0 +1,3314 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide data-theme="light" data-acc="star">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="무지개 악보" />
+<meta name="theme-color" content="#FFF7EA" />
+<meta name="theme-color" content="#1C1722" media="(prefers-color-scheme: dark)" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="favicon.png" />
+<link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png" />
+<title>무지개 계이름 악보</title>
+<style>
+/* ==========================================================================
+   무지개 계이름 악보 — look notes
+   Three things this page could be:
+   1. a wooden rainbow xylophone on a sunlit nursery floor (warm wood, bright bars)
+   2. a box of rainbow crayons beside a picture-book page
+   3. a roll of round colour stickers (흰 건반=동그라미, 검은 건반=별) on a piano key lid
+   What fits this request and no other: a warm, sunlit picture-book page (cream
+   paper ground #FFF7EA, warm brown ink) where the score is a white sheet of
+   paper, and every note is a sticker from the sticker roll: white keys are
+   round rainbow pills, black keys are the star stickers (★) stuck on the
+   piano key right above their left white key. The seven colours are the bright
+   Numberblocks 1–7 characters (One red #F15A5A, Two orange #FF9F43, Three
+   yellow #FFDA47, Four green #6FD05A, Five sky #3AC5EE, Six indigo #7B66CC,
+   Seven violet #C17CE0): kept vivid, so the light ones carry dark ink
+   (#2B0E0E … #1F1A17) instead of being deepened. Dark mode is the same page at
+   bedtime: plum-ink ground #1C1722, the sheet becomes deep violet paper.
+   Everything sits in round, chunky, touch-friendly shapes a 5-year-old's
+   finger can hit.
+   ========================================================================== */
+:root {
+  color-scheme: light;
+  /* Numberblocks 1–7 brights: base colours for stars, noteheads, dots and gradients
+     (One red, Two orange, Three yellow, Four green, Five sky blue, Six indigo, Seven violet) */
+  --n0: #EE4646; --n1: #FF9430; --n2: #FFD32A; --n3: #5EC549; --n4: #29B8E6; --n5: #6C55C4; --n6: #B568D8;
+  /* bright Numberblocks fills — kept vivid, with dark ink on the light ones (all >= 4.5:1) */
+  --b0: #F15A5A; --b1: #FF9F43; --b2: #FFDA47; --b3: #6FD05A; --b4: #3AC5EE; --b5: #7B66CC; --b6: #C17CE0;
+  --bt0: #2B0E0E; --bt1: #301800; --bt2: #332500; --bt3: #112E0B; --bt4: #082838; --bt5: #FFFFFF; --bt6: #230E2F;
+  /* ink colours (textOnLight) for coloured text on the light sheet (>= 4.5:1 on white) */
+  --i0: #C62828; --i1: #B45309; --i2: #7F6200; --i3: #257A2B; --i4: #0B6E8A; --i5: #4A3EA8; --i6: #7B2E9E;
+  --acc-stem: #3A3030;
+  --acc-edge: #1E1814;
+  /* 옥타브 위치선: 밝은 색 블록 위 = 짙은 먹색 / 종이(오선지·별) 위 = 짙은 먹색 (어두운 테마에선 흰색) */
+  --octbar: #1E1915;
+  --octbar-sheet: #1E1915;
+
+  --ground: #FFF7EA;
+  --ground-2: #FFEFD5;
+  --card: #FFFFFF;
+  --card-soft: #FFFBF3;
+  --fill: #F6E9D6;
+  --fill-2: #EFDFC6;
+  --line: #EBD9BF;
+  --text: #33281F;
+  --quiet: #6B5A4A;
+  --faint: #7E6C59;
+  --accent: #B93C2A;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #FBE6E0;
+  --accent-soft-text: #8E2C1E;
+  --sheet-bg: #FFFFFF;
+  --staff-ink: #3A3030;
+  --staff-line: #7C6F66;
+  --barline: #33291F;
+  --tie: #4A3F38;
+  --hl: rgba(255, 196, 0, .40);
+  --rest-fill: #F3EEE6;
+  --rest-line: #B8AC9D;
+  --rest-text: #5E5248;
+  --rest-glyph: #8A7F76;
+  --play: #B93C2A;
+  --shadow: 0 10px 26px rgba(120, 80, 30, .13);
+  --shadow-soft: 0 2px 8px rgba(120, 80, 30, .08);
+  --scrim: rgba(48, 30, 12, .52);
+  --r-card: 22px;
+  --r-mid: 14px;
+  --r-small: 10px;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --i0: #FF9B9B; --i1: #FFC078; --i2: #FFE27A; --i3: #8FE07C; --i4: #6FD6F5; --i5: #B3A4F0; --i6: #E0A6F5;
+  --acc-stem: #F1E6D8;
+  --acc-edge: #F1E6D8;
+  --octbar: #1E1915;
+  --octbar-sheet: #FFFFFF;
+  --ground: #1C1722;
+  --ground-2: #241D2D;
+  --card: #272130;
+  --card-soft: #2E2738;
+  --fill: #352D41;
+  --fill-2: #3E3549;
+  --line: #443A52;
+  --text: #F4EBDD;
+  --quiet: #CDBFB0;
+  --faint: #B4A69A;
+  --accent: #FF9D8A;
+  --accent-ink: #2A1512;
+  --accent-soft: #4A2A2A;
+  --accent-soft-text: #FFC4B8;
+  --sheet-bg: #272130;
+  --staff-ink: #F1E6D8;
+  --staff-line: #A99CB5;
+  --barline: #E7DACB;
+  --tie: #E7DACB;
+  --hl: rgba(255, 224, 130, .30);
+  --rest-fill: #332C3D;
+  --rest-line: #665A78;
+  --rest-text: #D9CEE0;
+  --rest-glyph: #B0A6BD;
+  --play: #FF9D8A;
+  --shadow: 0 12px 30px rgba(0, 0, 0, .55);
+  --shadow-soft: 0 2px 8px rgba(0, 0, 0, .35);
+  --scrim: rgba(0, 0, 0, .68);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, textarea { font-family: inherit; }
+button { cursor: pointer; }
+h1, h2, p { margin: 0; }
+:focus-visible { outline: 3px solid var(--play); outline-offset: 2px; }
+
+#app {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 12px calc(36px + env(safe-area-inset-bottom));
+}
+
+/* ---------- hero ---------- */
+.hero { padding: calc(14px + env(safe-area-inset-top)) 2px 12px; }
+.hero-brand { display: flex; align-items: center; gap: 10px; }
+.hero-arc { width: 78px; height: 48px; flex: none; }
+.hero h1 {
+  font-family: Jua, Pretendard, sans-serif;
+  font-weight: 400;
+  font-size: 25px;
+  line-height: 1.15;
+  letter-spacing: -.01em;
+  color: var(--text);
+}
+.hero .sub { font-size: 13px; color: var(--quiet); margin-top: 3px; font-weight: 600; }
+
+/* ---------- panels ---------- */
+main { display: flex; flex-direction: column; gap: 12px; }
+.panel {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-card);
+  padding: 12px;
+  box-shadow: var(--shadow-soft);
+  min-width: 0;
+}
+.panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.panel-head h2 { font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: 18px; line-height: 1.2; }
+.hint { font-size: 12.5px; color: var(--quiet); font-weight: 600; }
+
+/* ---------- buttons / segmented controls ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding: 0 14px;
+  border-radius: var(--r-mid);
+  border: 1.5px solid var(--line);
+  background: var(--card-soft);
+  color: var(--text);
+  font-size: 14.5px; font-weight: 800;
+  transition: transform .08s ease, background .12s ease;
+}
+.btn:active { transform: scale(.97); }
+.btn svg { width: 18px; height: 18px; flex: none; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.accent { background: var(--accent-soft); border-color: transparent; color: var(--accent-soft-text); }
+.btn.small { min-height: 44px; padding: 0 11px; font-size: 13.5px; border-radius: 12px; }
+.btn.danger { background: #B3261E; color: #fff; border-color: #B3261E; }
+.btn:disabled { opacity: .45; }
+.btn.is-playing { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+.seg { display: inline-flex; background: var(--fill); border-radius: 14px; padding: 3px; gap: 3px; min-width: 0; }
+.seg-btn {
+  min-height: 44px; padding: 0 11px; border: 0; border-radius: 11px;
+  background: transparent; color: var(--quiet);
+  font-size: 14px; font-weight: 800; white-space: nowrap;
+  flex: 1 1 auto;
+  transition: background .12s ease, color .12s ease;
+}
+.seg-btn[aria-pressed="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(60, 30, 0, .16); }
+
+/* ---------- sheet panel ---------- */
+.toolbar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.tool-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tool-row .seg { flex: 1 1 170px; }
+.check-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 0 12px;
+  border-radius: 14px; border: 1.5px solid var(--line); background: var(--card-soft);
+  font-size: 13.5px; font-weight: 800; color: var(--text); cursor: pointer; white-space: nowrap;
+}
+.check-chip input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
+.acc-row { display: flex; flex-direction: column; gap: 4px; }
+.acc-cap { font-size: 12px; font-weight: 700; color: var(--quiet); padding-left: 4px; }
+.seg-acc { display: flex; width: 100%; }
+.seg-acc .seg-btn { padding: 0 6px; font-size: 13px; }
+
+.sheet {
+  background: var(--sheet-bg);
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  padding: 12px 12px 12px;
+  box-shadow: var(--shadow-soft);
+  min-width: 0;
+  overflow: hidden;
+}
+.print-head { display: none; }
+.sheet-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.title-input {
+  flex: 1 1 auto; min-width: 0;
+  min-height: 44px;
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 21px; line-height: 1.25;
+  color: var(--text);
+  background: transparent; border: 0; border-bottom: 2px dashed var(--line);
+  padding: 4px 2px 3px; border-radius: 4px;
+}
+.title-input::placeholder { color: var(--faint); }
+.time-badge {
+  flex: none; font-family: Jua, Pretendard, sans-serif; font-size: 17px;
+  padding: 3px 9px 2px; border-radius: 10px;
+  background: var(--fill); color: var(--text);
+}
+.score-host { min-width: 0; }
+.empty-score {
+  padding: 26px 10px; text-align: center; color: var(--quiet);
+  font-size: 14px; font-weight: 700; border-radius: 14px;
+  border: 2px dashed var(--line);
+}
+
+/* ---------- colour block view ---------- */
+.score-color { display: flex; flex-direction: column; }
+.color-sys { position: relative; display: flex; align-items: stretch; margin-bottom: 16px; }
+.color-sys:last-child { margin-bottom: 2px; }
+.cbar { position: relative; flex: 0 0 auto; border-left: 1.6px solid var(--barline); min-width: 0; }
+.cbar.last { border-right: 3px solid var(--barline); }
+.barnum { display: block; font-size: 11px; line-height: 15px; padding: 2px 0 2px 5px; color: var(--quiet); font-weight: 700; }
+.ctrack { position: relative; height: 58px; margin: 0 0 0 0; }
+.slot { position: absolute; top: 4px; height: 46px; padding: 0 1.5px; }
+.blk {
+  position: relative; width: 100%; height: 100%;
+  border-radius: 14px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1px;
+  font-weight: 800; line-height: 1; text-align: center;
+  white-space: nowrap; overflow: hidden;
+  transition: box-shadow .15s ease, transform .15s ease;
+}
+.k-nm { display: inline-block; }
+.k-acc { font-size: .8em; margin-left: 1px; font-weight: 900; }
+/* 옥타브 위치선 — 딱 하나의 굵은 막대: 낮은 음=아래 줄 · 가운데=없음 · 높은 음=위 줄 · 두 옥타브=위에 두 줄 */
+.blk > .k-bar {
+  position: absolute; left: 8%; right: 8%; height: var(--barh, 5.5px);
+  border-radius: 999px; background: var(--octbar-fill, var(--octbar));
+  pointer-events: none; z-index: 2;
+}
+.blk > .k-bar-top { top: 2px; }
+.blk > .k-bar-2 { top: calc(var(--barh, 5.5px) + 4px); }
+.blk > .k-bar-bot { bottom: 2px; }
+.blk.oct-dbl { padding-top: calc(var(--barh, 5.5px) * 2 + 6px); }
+.blk.deg0 { background: var(--b0); color: var(--bt0); }
+.blk.deg1 { background: var(--b1); color: var(--bt1); }
+.blk.deg2 { background: var(--b2); color: var(--bt2); }
+.blk.deg3 { background: var(--b3); color: var(--bt3); }
+.blk.deg4 { background: var(--b4); color: var(--bt4); }
+.blk.deg5 { background: var(--b5); color: var(--bt5); --octbar-fill: #FFFFFF; }
+.blk.deg6 { background: var(--b6); color: var(--bt6); }
+.blk.rest { background: var(--rest-fill); border: 2px dashed var(--rest-line); color: var(--rest-text); }
+.blk[data-dur="0.25"] .k-nm { font-size: calc(9px * var(--ks, 1)); }
+.blk[data-dur="0.5"] .k-nm { font-size: calc(11px * var(--ks, 1)); }
+.blk[data-dur="0.75"] .k-nm { font-size: calc(11.5px * var(--ks, 1)); }
+.blk[data-dur="1"] .k-nm { font-size: calc(14px * var(--ks, 1)); }
+.blk[data-dur="1.5"] .k-nm { font-size: calc(15px * var(--ks, 1)); }
+.blk[data-dur="2"] .k-nm { font-size: calc(17px * var(--ks, 1)); }
+.blk[data-dur="3"] .k-nm { font-size: calc(19px * var(--ks, 1)); }
+.blk[data-dur="4"] .k-nm { font-size: calc(21px * var(--ks, 1)); }
+.blk.playing {
+  box-shadow: 0 0 0 3px var(--sheet-bg), 0 0 0 6px var(--play), 0 8px 16px rgba(0, 0, 0, .2);
+  transform: translateY(-2px) scale(1.04);
+  z-index: 3;
+}
+@keyframes popIn { 0% { transform: scale(.72); } 60% { transform: scale(1.1); } 100% { transform: scale(1); } }
+.blk.pop { animation: popIn .32s ease; }
+.tie-layer { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 2; }
+.tie-path { fill: none; stroke: var(--tie); stroke-width: 2.6; stroke-linecap: round; }
+
+/* black-key expression: shared colour classes */
+.own0 { --own: var(--n0); }
+.own1 { --own: var(--n1); }
+.own2 { --own: var(--n2); }
+.own3 { --own: var(--n3); }
+.own4 { --own: var(--n4); }
+.own5 { --own: var(--n5); }
+.own6 { --own: var(--n6); }
+.starc0 { --sc: var(--n0); --sc-ink: var(--i0); }
+.starc1 { --sc: var(--n1); --sc-ink: var(--i1); }
+.starc3 { --sc: var(--n3); --sc-ink: var(--i3); }
+.starc4 { --sc: var(--n4); --sc-ink: var(--i4); }
+.starc5 { --sc: var(--n5); --sc-ink: var(--i5); }
+.pair0 { --pa: var(--n0); --pb: var(--n1); --ptxt: #1F1A17; }
+.pair1 { --pa: var(--n1); --pb: var(--n2); --ptxt: #1F1A17; }
+.pair2 { --pa: var(--n2); --pb: var(--n3); --ptxt: #1F1A17; }
+.pair3 { --pa: var(--n3); --pb: var(--n4); --ptxt: #1F1A17; }
+.pair4 { --pa: var(--n4); --pb: var(--n5); --ptxt: #1F1A17; }
+.pair5 { --pa: var(--n5); --pb: var(--n6); --ptxt: #FFFFFF; }
+.pair6 { --pa: var(--n6); --pb: var(--n0); --ptxt: #1F1A17; }
+
+/* 별 모양 (기본, 4–5세 스티커형) */
+.blk.acc-star { background: transparent; border: none; color: var(--sc); gap: 0; overflow: visible; }
+.blk.acc-star .star-svg { width: 100%; max-width: 30px; height: auto; aspect-ratio: 1 / 1; max-height: calc(28px * var(--ks, 1)); flex: 0 1 auto; min-height: 0; display: block; }
+.blk.acc-star .k-nm { color: var(--sc-ink); font-size: calc(13px * var(--ks, 1)); line-height: 1.05; }
+.blk.acc-star[data-dur="0.5"] .k-nm, .blk.acc-star[data-dur="0.75"] .k-nm { font-size: calc(10px * var(--ks, 1)); }
+.blk.acc-star[data-dur="2"] .k-nm { font-size: calc(15px * var(--ks, 1)); }
+.blk.acc-star[data-dur="3"] .k-nm { font-size: calc(16px * var(--ks, 1)); }
+.blk.acc-star[data-dur="4"] .k-nm { font-size: calc(17px * var(--ks, 1)); }
+.blk.acc-star.has-oct .star-svg { max-height: calc(20px * var(--ks, 1)); max-width: 20px; }
+.blk.acc-star { --octbar-fill: var(--octbar-sheet); }
+.blk.acc-star.oct-top { padding-top: calc(var(--barh, 5.5px) + 4px); }
+.blk.acc-star.oct-bot { padding-bottom: calc(var(--barh, 5.5px) + 4px); }
+.blk.acc-star.oct-dbl { padding-top: calc(var(--barh, 5.5px) * 2 + 6px); }
+/* 검은 건반형 */
+.blk.acc-black { background: #212121; border: 4px solid var(--own); color: #FFFFFF; --octbar-fill: #FFFFFF; }
+/* 두 색 반반형 */
+.blk.acc-split {
+  background: linear-gradient(135deg, var(--pa) 50%, var(--pb) 50%);
+  border: 3px solid var(--acc-edge);
+  color: var(--ptxt);
+  --octbar-fill: var(--ptxt);
+}
+:root[data-theme="dark"] .blk.acc-split { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .45); }
+
+/* ---------- staff view ---------- */
+.score-staff { display: flex; flex-direction: column; gap: 2px; }
+.staff-svg { display: block; max-width: 100%; }
+.st-line { stroke: var(--staff-line); stroke-width: 1.3; }
+.st-ledger { stroke: var(--staff-line); stroke-width: 1.6; }
+.st-bar { stroke: var(--staff-ink); stroke-width: 1.5; }
+.st-bar-final { stroke: var(--staff-ink); stroke-width: 3.4; }
+.st-clef { fill: none; stroke: var(--staff-ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.st-barnum { fill: var(--quiet); font-size: 11px; font-weight: 700; font-family: Pretendard, 'Apple SD Gothic Neo', sans-serif; paint-order: stroke fill; stroke: var(--sheet-bg); stroke-width: 3px; stroke-linejoin: round; }
+.st-ts { fill: var(--staff-ink); font-family: Jua, Pretendard, sans-serif; font-size: 20px; font-weight: 400; text-anchor: middle; }
+.st-stem { stroke-width: 1.8; stroke-linecap: round; }
+.st-flag { fill: none; stroke-width: 2.6; stroke-linecap: round; }
+.st-acc { font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', 'DejaVu Sans', Pretendard, sans-serif; font-size: 15px; font-weight: 800; text-anchor: middle; }
+.st-note-label { font-family: Pretendard, 'Apple SD Gothic Neo', sans-serif; font-size: 13.5px; font-weight: 800; text-anchor: middle; }
+.st-oct-bar { fill: var(--octbar-sheet); }
+.st-hl { fill: var(--hl); opacity: 0; }
+.sn.playing .st-hl { opacity: 1; }
+.st-rest-fill { fill: var(--rest-glyph); }
+.st-rest-stroke { fill: none; stroke: var(--rest-glyph); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- legend ---------- */
+.legend { margin-top: 4px; padding-top: 10px; border-top: 1.5px dashed var(--line); display: flex; flex-direction: column; gap: 7px; }
+.legend-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; }
+.lg-item { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; line-height: 1; }
+.lg-item b { font-weight: 800; }
+.lg-dot { width: 15px; height: 15px; border-radius: 50%; flex: none; border: 1.5px solid rgba(0, 0, 0, .12); }
+.lg-star { width: 19px; height: 19px; flex: none; }
+.lg-rest { width: 24px; height: 15px; border-radius: 5px; border: 1.5px dashed var(--rest-line); background: var(--rest-fill); flex: none; }
+.lg-rest-t { color: var(--rest-text); }
+.lg-pill { width: 26px; height: 17px; border-radius: 6px; flex: none; display: inline-block; }
+.lg-pill.acc-black { background: #212121; border: 3px solid var(--own); }
+.lg-pill.acc-split { background: linear-gradient(135deg, var(--pa) 50%, var(--pb) 50%); border: 2px solid var(--acc-edge); }
+/* 옥타브 위치선 안내 — 낮은 음(아래 줄) · 가운데 음(줄 없음) · 높은 음(위 줄) */
+.legend-oct { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 12px; }
+.lg-oct { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11.5px; line-height: 1.15; text-align: center; color: var(--text); }
+.lg-oct b { font-weight: 800; white-space: nowrap; }
+.lg-oct b span { font-weight: 700; color: var(--quiet); }
+.lg-oct-sw { position: relative; display: block; width: 34px; height: 18px; border-radius: 6px; background: var(--b2); flex: none; }
+.lg-oct-bar { position: absolute; left: 3px; right: 3px; height: 5px; border-radius: 999px; background: var(--octbar); }
+.lg-oct-sw.sw-low .lg-oct-bar { bottom: 2px; }
+.lg-oct-sw.sw-high .lg-oct-bar { top: 2px; }
+.legend-acc { display: flex; flex-direction: column; gap: 6px; }
+.legend-note { font-size: 12.5px; color: var(--text); font-weight: 700; margin: 0; }
+
+/* ---------- playbar / actionbar ---------- */
+.playbar { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.bpm-wrap { flex: 1 1 170px; display: flex; flex-direction: column; gap: 0; min-width: 0; padding: 0 2px; }
+.bpm-label { font-size: 12.5px; color: var(--quiet); font-weight: 700; }
+.bpm-label b { color: var(--text); font-size: 13.5px; }
+.bpm-wrap input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--accent); background: transparent; }
+.actionbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.actionbar .btn { padding: 0 6px; font-size: 14px; }
+.toast {
+  margin-top: 8px; min-height: 22px; text-align: center; font-size: 13px; font-weight: 800;
+  color: var(--accent-soft-text); opacity: 0; transition: opacity .2s ease;
+}
+.toast.show { opacity: 1; }
+
+/* ---------- song settings ---------- */
+.seg.wide { display: flex; width: 100%; }
+.example-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ex-chip {
+  min-height: 44px; padding: 0 13px; border-radius: 14px;
+  border: 1.5px solid var(--line); background: var(--card-soft); color: var(--text);
+  font-size: 13.5px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;
+}
+.ex-chip[aria-pressed="true"] { background: var(--accent-soft); border-color: transparent; color: var(--accent-soft-text); }
+.ex-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.confirm-bar {
+  margin-top: 10px; padding: 10px; border-radius: 14px;
+  background: var(--accent-soft); color: var(--accent-soft-text);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 13.5px; font-weight: 700;
+}
+.confirm-bar[hidden] { display: none; }
+.confirm-actions { display: flex; gap: 6px; }
+.confirm-bar .btn { background: var(--card); color: var(--text); }
+
+/* ---------- text input ---------- */
+#noteText {
+  display: block; width: 100%; min-height: 76px;
+  padding: 10px 12px; resize: vertical;
+  border-radius: 14px; border: 1.5px solid var(--line);
+  background: var(--card); color: var(--text);
+  font-size: 16px; line-height: 1.6; font-weight: 600;
+}
+#noteText::placeholder { color: var(--faint); }
+.input-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.parse-status { font-size: 12.5px; color: var(--quiet); font-weight: 700; flex: 1 1 150px; min-width: 0; }
+.parse-status.bad { color: var(--accent-soft-text); }
+.help { margin-top: 8px; }
+.help summary {
+  min-height: 44px; display: flex; align-items: center; gap: 6px;
+  cursor: pointer; font-size: 13.5px; font-weight: 800; color: var(--quiet);
+  list-style: none; padding: 0 4px;
+}
+.help summary::-webkit-details-marker { display: none; }
+.help summary::before { content: "＋"; font-weight: 800; }
+.help[open] summary::before { content: "−"; }
+.help-body { background: var(--card-soft); border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 12px; font-size: 13px; line-height: 1.6; color: var(--text); }
+.help-body p + p { margin-top: 4px; }
+.help-body b { font-weight: 800; }
+.help-body code { font-family: inherit; background: var(--fill); padding: 1px 5px; border-radius: 6px; font-weight: 700; }
+
+/* ---------- keyboard ---------- */
+.dur-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+.dur-chip {
+  min-height: 50px; padding: 4px 2px; border-radius: 14px;
+  border: 1.5px solid var(--line); background: var(--card-soft); color: var(--text);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  line-height: 1.1;
+}
+.dc-name { font-size: 13.5px; font-weight: 800; }
+.dc-beat { font-size: 11.5px; font-weight: 700; color: var(--quiet); }
+.dur-chip[aria-pressed="true"] { background: var(--accent-soft); border-color: transparent; color: var(--accent-soft-text); }
+.dur-chip[aria-pressed="true"] .dc-beat { color: var(--accent-soft-text); }
+.rest-chip { border-style: dashed; }
+.piano-scroll { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; padding: 4px 2px 10px; margin: 0 -2px; }
+.piano { position: relative; display: flex; gap: 0; height: 96px; width: max-content; padding: 0; }
+.pkey {
+  position: relative; flex: 0 0 auto; width: 52px; height: 92px; margin: 0 2px 0 0;
+  border: 0; border-radius: 10px 10px 15px 15px; padding: 0 0 8px;
+  overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1px;
+  font-weight: 800; font-size: 15px; line-height: 1.05; color: var(--bt0);
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .16);
+  transition: transform .06s ease;
+}
+.pkey:last-of-type { margin-right: 0; }
+.pkey:active, .kkey:active { transform: translateY(1.5px); }
+.pkey.deg0 { background: var(--b0); color: var(--bt0); }
+.pkey.deg1 { background: var(--b1); color: var(--bt1); }
+.pkey.deg2 { background: var(--b2); color: var(--bt2); }
+.pkey.deg3 { background: var(--b3); color: var(--bt3); }
+.pkey.deg4 { background: var(--b4); color: var(--bt4); }
+.pkey.deg5 { background: var(--b5); color: var(--bt5); }
+.pkey.deg6 { background: var(--b6); color: var(--bt6); }
+.pk-nm { display: inline-block; }
+/* 건반 옥타브 위치선: 계이름 바로 위(높은 음) / 아래(낮은 음)에 굵은 막대 */
+.pk-bars, .kk-bars { display: flex; flex-direction: column; align-items: center; gap: 2.5px; width: 100%; flex: none; }
+.pk-bar, .kk-bar { display: block; height: 5.5px; border-radius: 999px; background: var(--octbar-fill, var(--octbar)); flex: none; }
+.pk-bar { width: calc(100% - 8px); }
+.kk-bar { width: calc(100% - 6px); }
+.pkey.oct-bot { padding-bottom: 2px; }
+.pkey.deg5 { --octbar-fill: #FFFFFF; }
+.kkey {
+  position: absolute; top: 0; width: 44px; height: 58px; z-index: 3;
+  border-radius: 6px 6px 15px 15px; padding: 3px 0 0; margin: 0;
+  display: flex; align-items: flex-start; justify-content: center;
+  font-weight: 800; line-height: 1.05;
+  --octbar-fill: #FFFFFF;
+}
+.kkey-inner { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 0; width: 100%; pointer-events: none; }
+.kkey-nm { font-size: 11.5px; }
+.kkey-star .kkey-nm { font-size: 11px; }
+.kkey .kk-bars { margin: 1.5px 0; }
+.kkey .star-svg { width: 22px; height: 22px; flex: none; display: block; }
+.kkey.acc-star { background: #212121; color: #FFFFFF; border: 2.5px solid var(--sc); }
+.kkey.acc-star .star-svg { color: var(--sc); }
+.kkey.acc-black { background: #212121; border: 3.5px solid var(--own); color: #FFFFFF; }
+.kkey.acc-split { background: linear-gradient(135deg, var(--pa) 50%, var(--pb) 50%); border: 2.5px solid var(--acc-edge); color: var(--ptxt); --octbar-fill: var(--ptxt); }
+:root[data-theme="dark"] .kkey.acc-split { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .45); }
+.kb-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+.kb-note { margin-top: 8px; font-size: 12.5px; color: var(--quiet); font-weight: 700; min-height: 18px; }
+
+/* ---------- saved list ---------- */
+.saved-list { display: flex; flex-direction: column; gap: 6px; }
+.saved-row { display: flex; align-items: stretch; gap: 6px; }
+.saved-row.current .saved-open { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-soft-text); }
+.saved-open {
+  flex: 1 1 auto; min-width: 0; min-height: 48px; padding: 6px 12px;
+  border-radius: 14px; border: 1.5px solid var(--line); background: var(--card-soft); color: var(--text);
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; text-align: left;
+}
+.saved-title { font-size: 14.5px; font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.saved-date { font-size: 11.5px; font-weight: 700; color: var(--quiet); }
+.saved-row.current .saved-date { color: var(--accent-soft-text); }
+.saved-del { flex: none; }
+.saved-empty { font-size: 13px; color: var(--quiet); font-weight: 600; }
+.saved-empty[hidden] { display: none; }
+.foot { margin-top: 14px; text-align: center; font-size: 12px; color: var(--quiet); font-weight: 600; }
+
+/* ---------- desktop wide layout ---------- */
+@media (min-width: 720px) {
+  #app { padding: 0 18px calc(40px + env(safe-area-inset-bottom)); }
+  .panel { padding: 16px; }
+  .hero { padding-top: 22px; }
+  .hero h1 { font-size: 30px; }
+  .hero-arc { width: 92px; height: 58px; }
+  .toolbar { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .tool-row { flex: 1 1 auto; }
+  .tool-row .seg { flex: 0 1 auto; }
+  .acc-row { flex-direction: row; align-items: center; gap: 8px; flex: 1 1 360px; }
+  .acc-cap { padding-left: 0; white-space: nowrap; }
+  .seg-acc { flex: 1 1 auto; }
+  .sheet { padding: 22px 24px 20px; }
+  .title-input { font-size: 26px; }
+  .actionbar { max-width: 520px; }
+  .playbar { gap: 12px; }
+  .playbar .btn { min-width: 118px; }
+  .dur-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+}
+
+/* ---------- print / image preview modal ---------- */
+html.preview-open, body.preview-open { overflow: hidden; }
+.preview-modal {
+  position: fixed; inset: 0; z-index: 1000;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: calc(14px + env(safe-area-inset-top)) 10px calc(14px + env(safe-area-inset-bottom));
+  background: var(--scrim);
+  overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+}
+.preview-modal[hidden] { display: none; }
+.preview-card {
+  width: 100%; max-width: 560px; margin: auto;
+  background: var(--card); color: var(--text);
+  border: 1.5px solid var(--line); border-radius: var(--r-card);
+  box-shadow: var(--shadow); padding: 14px;
+  display: flex; flex-direction: column; gap: 10px; min-width: 0;
+}
+.preview-card:focus { outline: none; }
+.preview-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.preview-head h2 { font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: 20px; line-height: 1.2; }
+.preview-x { flex: none; width: 44px; padding: 0; font-size: 17px; line-height: 1; }
+.preview-guide { font-size: 14px; font-weight: 700; line-height: 1.5; color: var(--text); }
+.preview-img {
+  display: block; width: 100%; height: auto;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: #FFFFFF;
+  -webkit-touch-callout: default;
+  -webkit-user-select: auto; user-select: auto;
+}
+.preview-status { min-height: 18px; font-size: 12.5px; font-weight: 800; color: var(--accent-soft-text); line-height: 1.4; }
+.preview-status:empty { min-height: 0; }
+.preview-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.preview-actions .btn { padding: 0 8px; font-size: 14px; }
+.preview-actions .btn.wide { grid-column: 1 / -1; }
+.preview-actions .btn[hidden] { display: none; }
+.preview-note {
+  grid-column: 1 / -1; margin: 0; padding: 9px 11px;
+  border-radius: 12px; border: 1.5px solid var(--line); background: var(--fill);
+  font-size: 13.5px; font-weight: 800; line-height: 1.45; color: var(--text);
+}
+.preview-note[hidden] { display: none; }
+
+/* ---------- print ---------- */
+@media print {
+  @page { size: A4 portrait; margin: 10mm; }
+  html.preview-open, body.preview-open { overflow: visible !important; }
+  .preview-modal { display: none !important; }
+  :root, :root[data-theme="dark"] {
+    color-scheme: light;
+    --i0: #C62828; --i1: #B45309; --i2: #7F6200; --i3: #257A2B; --i4: #0B6E8A; --i5: #4A3EA8; --i6: #7B2E9E;
+    --acc-stem: #3A3030;
+    --acc-edge: #1E1814;
+    --octbar: #1E1915;
+    --octbar-sheet: #1E1915;
+    --ground: #FFFFFF; --card: #FFFFFF; --card-soft: #FFFFFF; --fill: #F3EFE8; --line: #D8CCBA;
+    --text: #2B211A; --quiet: #5E5045; --faint: #6E6052;
+    --sheet-bg: #FFFFFF; --staff-ink: #2B2320; --staff-line: #7C6F66; --barline: #2B211A;
+    --tie: #2B211A; --hl: transparent; --rest-fill: #F3EEE6; --rest-line: #B8AC9D; --rest-text: #4E4339; --rest-glyph: #7E736A;
+  }
+  html, body {
+    background: #FFFFFF !important;
+    color: #2B211A;
+    -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+  }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  .no-print { display: none !important; }
+  #app { max-width: none; padding: 0; margin: 0; }
+  main { display: block; }
+  .panel, .sheet-panel {
+    border: 0; box-shadow: none; padding: 0; margin: 0; border-radius: 0; background: #FFFFFF;
+  }
+  .sheet { border: 0; box-shadow: none; border-radius: 0; padding: 0; overflow: visible; background: #FFFFFF; }
+  .print-head { display: block; margin-bottom: 8px; }
+  .print-title { font-family: Jua, Pretendard, sans-serif; font-size: 28px; line-height: 1.2; color: #2B211A; }
+  .print-meta { font-size: 13px; color: #5E5045; font-weight: 700; margin-top: 2px; }
+  .color-sys, .staff-svg { break-inside: avoid; page-break-inside: avoid; }
+  .legend { break-inside: avoid; page-break-inside: avoid; margin-top: 8px; }
+  .blk.playing { box-shadow: none !important; transform: none !important; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="hero no-print">
+    <div class="hero-brand">
+      <svg class="hero-arc" viewBox="0 0 96 56" aria-hidden="true">
+        <path d="M6 52 A42 42 0 0 1 90 52" fill="none" stroke="var(--n0)" stroke-width="6" stroke-linecap="round"/>
+        <path d="M12.5 52 A35.5 35.5 0 0 1 83.5 52" fill="none" stroke="var(--n1)" stroke-width="6" stroke-linecap="round"/>
+        <path d="M19 52 A29 29 0 0 1 77 52" fill="none" stroke="var(--n2)" stroke-width="6" stroke-linecap="round"/>
+        <path d="M25.5 52 A22.5 22.5 0 0 1 70.5 52" fill="none" stroke="var(--n3)" stroke-width="6" stroke-linecap="round"/>
+        <path d="M32 52 A16 16 0 0 1 64 52" fill="none" stroke="var(--n4)" stroke-width="6" stroke-linecap="round"/>
+        <path d="M38.5 52 A9.5 9.5 0 0 1 57.5 52" fill="none" stroke="var(--n5)" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h1>무지개 계이름 악보</h1>
+        <p class="sub">계이름을 넣으면 색깔 악보가 돼요</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. sheet -->
+    <section class="panel sheet-panel" aria-label="악보">
+      <div class="toolbar no-print">
+        <div class="tool-row">
+          <div class="seg" id="viewSeg" role="group" aria-label="악보 보기">
+            <button type="button" class="seg-btn" data-view="color" aria-pressed="true">컬러 블록</button>
+            <button type="button" class="seg-btn" data-view="staff" aria-pressed="false">오선지</button>
+          </div>
+          <label class="check-chip" for="labelToggle">
+            <input type="checkbox" id="labelToggle" checked>
+            <span>계이름 글자</span>
+          </label>
+        </div>
+        <div class="acc-row">
+          <span class="acc-cap">한 줄 마디</span>
+          <div class="seg seg-acc" id="barsSeg" role="group" aria-label="한 줄 마디 수">
+            <button type="button" class="seg-btn" data-bars="2" aria-pressed="false">2마디</button>
+            <button type="button" class="seg-btn" data-bars="4" aria-pressed="true">4마디</button>
+          </div>
+        </div>
+        <div class="acc-row">
+          <span class="acc-cap">검은 건반 표시</span>
+          <div class="seg seg-acc" id="accSeg" role="group" aria-label="검은 건반 색깔 표현">
+            <button type="button" class="seg-btn" data-acc="star" aria-pressed="true">★ 별 모양</button>
+            <button type="button" class="seg-btn" data-acc="black" aria-pressed="false">검은 건반형</button>
+            <button type="button" class="seg-btn" data-acc="split" aria-pressed="false">두 색 반반형</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sheet" id="sheet">
+        <div class="print-head">
+          <div class="print-title" id="printTitle"></div>
+          <div class="print-meta" id="printMeta"></div>
+        </div>
+        <div class="sheet-head no-print">
+          <input class="title-input" id="songTitle" type="text" maxlength="40" placeholder="곡 제목" autocomplete="off" aria-label="곡 제목">
+          <span class="time-badge" id="timeBadge">4/4</span>
+        </div>
+        <div class="score-host" id="scoreHost"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+
+      <div class="playbar no-print">
+        <button type="button" class="btn primary" id="playBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+          듣기
+        </button>
+        <button type="button" class="btn" id="stopBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/></svg>
+          정지
+        </button>
+        <label class="bpm-wrap" for="bpmRange">
+          <span class="bpm-label">빠르기 ♩ = <b id="bpmOut">100</b></span>
+          <input type="range" id="bpmRange" min="60" max="140" step="5" value="100" aria-label="빠르기">
+        </label>
+      </div>
+      <div class="actionbar no-print">
+        <button type="button" class="btn" id="printBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v6H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          인쇄
+        </button>
+        <button type="button" class="btn" id="pngBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="9" r="1.6" fill="currentColor"/></svg>
+          이미지 저장
+        </button>
+        <button type="button" class="btn accent" id="saveBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM8 4v6h8V4M8 20v-6h8v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          저장
+        </button>
+      </div>
+      <div class="toast no-print" id="toast" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- 2. song settings -->
+    <section class="panel no-print" aria-label="곡 설정">
+      <div class="panel-head"><h2>박자표</h2><span class="hint">박자에 맞춰 마디를 나눠요</span></div>
+      <div class="seg wide" id="tsSeg" role="group" aria-label="박자표">
+        <button type="button" class="seg-btn" data-ts="4/4" aria-pressed="true">4/4</button>
+        <button type="button" class="seg-btn" data-ts="3/4" aria-pressed="false">3/4</button>
+        <button type="button" class="seg-btn" data-ts="2/4" aria-pressed="false">2/4</button>
+        <button type="button" class="seg-btn" data-ts="6/8" aria-pressed="false">6/8</button>
+      </div>
+      <div class="panel-head" style="margin-top:12px"><h2>예시 동요</h2><span class="hint">톡 눌러 불러와요</span></div>
+      <div class="example-chips" id="exampleChips"></div>
+      <div class="confirm-bar" id="confirmBar" hidden>
+        <span id="confirmText">지금 만든 악보는 저장되지 않아요. 바꿀까요?</span>
+        <div class="confirm-actions">
+          <button type="button" class="btn small" id="confirmNo">취소</button>
+          <button type="button" class="btn small accent" id="confirmYes">바꾸기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. text input -->
+    <section class="panel no-print" aria-label="계이름 입력">
+      <div class="panel-head"><h2>계이름 입력</h2><span class="hint">공백이나 쉼표로 구분해요</span></div>
+      <textarea id="noteText" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="도 레 미 파 솔2 쉼 2" aria-label="계이름"></textarea>
+      <div class="input-foot">
+        <div class="parse-status" id="parseStatus" aria-live="polite"></div>
+        <button type="button" class="btn accent small" id="applyTextBtn">악보에 넣기</button>
+      </div>
+      <details class="help">
+        <summary>쓰는 방법 보기</summary>
+        <div class="help-body">
+          <p><b>계이름</b> · <code>도 레 미 파 솔 라 시</code> 또는 <code>C D E F G A B</code></p>
+          <p><b>높고 낮은 음</b> · 높은 음 <code>높은도</code> <code>도'</code> <code>^도</code> (<code>높은도'</code> = 두 옥타브 위) / 낮은 음 <code>낮은도</code> <code>낮은파</code> <code>솔,</code> <code>_솔</code> — 낮은 도(C3)부터 높은 도(C6)까지</p>
+          <p><b>검은 건반</b> · <code>도♯</code> <code>도#</code> <code>레♭</code> <code>레b</code> <code>파♯</code> <code>시♭</code> <code>C#</code> <code>Bb</code> — 쓴 표기 그대로 남아요</p>
+          <p><b>박자</b> · 숫자가 없으면 1박 · <code>2</code>(2박) <code>3</code>(3박) <code>4</code>(4박) <code>1.5</code>(점4분) <code>0.5</code> 또는 <code>/2</code>(8분) <code>0.25</code>(16분) · 뒤에 <code>.</code>을 붙이면 1.5배(점음표) 예: <code>솔.</code>=1.5박, <code>솔2.</code>=3박</p>
+          <p><b>쉼표</b> · <code>쉼</code> <code>쉼2</code> <code>쉼0.5</code> <code>R</code></p>
+          <p><b>띄어 쓴 숫자</b> · 앞 음의 박자를 바꿔요. 예: <code>솔 2</code> → 솔2, <code>쉼 2</code> → 쉼2</p>
+          <p><b>보기 예</b> · <code>도 도 솔 솔 라 라 솔2</code> · <code>낮은라 낮은파 낮은솔2</code> · <code>도 도♯ 레 레♭ 파♯ 솔♯ 라♯ 시♭</code></p>
+        </div>
+      </details>
+    </section>
+
+    <!-- 4. keyboard -->
+    <section class="panel no-print" aria-label="무지개 건반">
+      <div class="panel-head"><h2>무지개 건반</h2><span class="hint">박자를 고르고 건반을 눌러요 · 좌우로 밀어요</span></div>
+      <div class="dur-grid" id="durGrid" role="group" aria-label="음표 박자">
+        <button type="button" class="dur-chip" data-dur="4" aria-pressed="false"><span class="dc-name">온음표</span><span class="dc-beat">4박</span></button>
+        <button type="button" class="dur-chip" data-dur="3" aria-pressed="false"><span class="dc-name">점2분</span><span class="dc-beat">3박</span></button>
+        <button type="button" class="dur-chip" data-dur="2" aria-pressed="false"><span class="dc-name">2분</span><span class="dc-beat">2박</span></button>
+        <button type="button" class="dur-chip" data-dur="1.5" aria-pressed="false"><span class="dc-name">점4분</span><span class="dc-beat">1.5박</span></button>
+        <button type="button" class="dur-chip" data-dur="1" aria-pressed="true"><span class="dc-name">4분</span><span class="dc-beat">1박</span></button>
+        <button type="button" class="dur-chip" data-dur="0.5" aria-pressed="false"><span class="dc-name">8분</span><span class="dc-beat">0.5박</span></button>
+        <button type="button" class="dur-chip rest-chip" id="restAddBtn"><span class="dc-name">쉼표 추가</span><span class="dc-beat" id="restChipBeat">1박</span></button>
+      </div>
+      <div class="piano-scroll" id="pianoScroll">
+        <div class="piano" id="piano"></div>
+      </div>
+      <div class="kb-actions">
+        <button type="button" class="btn" id="undoBtn">되돌리기</button>
+        <button type="button" class="btn" id="clearBtn">전체 비우기</button>
+      </div>
+      <div class="kb-note" id="kbNote" aria-live="polite"></div>
+    </section>
+
+    <!-- 5. saved songs -->
+    <section class="panel no-print" aria-label="저장한 악보">
+      <div class="panel-head"><h2>저장한 악보</h2><button type="button" class="btn small" id="newBtn">새 악보</button></div>
+      <div class="saved-list" id="savedList"></div>
+      <p class="saved-empty" id="savedEmpty">저장한 악보가 없어요. 위의 <b>저장</b> 버튼을 누르면 여기에 담겨요.</p>
+    </section>
+  </main>
+  <footer class="foot no-print">만든 악보는 이 브라우저에 저장돼요.</footer>
+</div>
+
+<!-- 인쇄 · 이미지 미리보기 (앱 안에서 바로 보여 주기 위해) -->
+<div class="preview-modal no-print" id="previewModal" hidden>
+  <div class="preview-card" id="previewDialog" role="dialog" aria-modal="true" aria-labelledby="previewTitle" aria-describedby="previewGuide" tabindex="-1">
+    <div class="preview-head">
+      <h2 id="previewTitle">인쇄 · 이미지 저장</h2>
+      <button type="button" class="btn small preview-x" id="previewCloseX" aria-label="닫기">✕</button>
+    </div>
+    <p class="preview-guide" id="previewGuide">그림을 길게 눌러 사진에 저장하거나, 아래 버튼으로 인쇄하거나 PNG 파일로 저장할 수 있어요.</p>
+    <img class="preview-img" id="previewImg" alt="악보 미리보기">
+    <p class="preview-status" id="previewStatus" role="status" aria-live="polite"></p>
+    <div class="preview-actions">
+      <p class="preview-note" id="previewLimitNote" hidden>그림을 길게 눌러 사진에 저장한 뒤 프린트해 주세요.</p>
+      <button type="button" class="btn primary wide" id="previewShareBtn" hidden>공유 / 인쇄</button>
+      <button type="button" class="btn" id="previewPrintBtn">인쇄하기</button>
+      <button type="button" class="btn" id="previewSaveBtn">PNG 파일로 저장</button>
+      <button type="button" class="btn wide" id="previewCloseBtn">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------ *
+   *  constants
+   * ------------------------------------------------------------------ */
+  var DEG_NAMES = ['도', '레', '미', '파', '솔', '라', '시'];
+  var LETTER_DEG = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
+  var SEMI = [0, 2, 4, 5, 7, 9, 11];
+  var STD_DURS = [4, 3, 2, 1.5, 1, 0.75, 0.5, 0.25];
+  var BARLEN = { '4/4': 4, '3/4': 3, '2/4': 2, '6/8': 3 }; /* 6/8 = six 8th notes = 3 quarter-beats */
+  var MIN_D = -7, MAX_D = 14; /* 낮은 도(C3) ~ 높은 도(C6) */
+  var STAR_D = 'M12 2.4 L15.29 8.07 L21.7 9.45 L17.33 14.33 L18 20.85 L12 18.2 L6 20.85 L6.67 14.33 L2.3 9.45 L8.71 8.07 Z';
+  var CLEF_D = 'M15 66 C11.5 68.5 7.5 66.5 7.5 62.5 C7.5 58.5 11 55.5 14.5 52 L14.5 12 C14.5 5.5 17.5 2 20 4.5 C22.5 7 21.5 12.5 18 17 C14 22 8 27.5 5.5 33.5 C3.2 39 4.5 44.5 9 47 C13.5 49.5 19 48.5 21.5 45 C23.8 41.5 22 36.5 17.5 35 C13.5 33.8 9.5 36 9 39.5 C8.7 42 10.5 44 12.5 44';
+  /* physical black key: pitch class (midi % 12) -> degree colour index of the LEFT white key */
+  var BLACK_PC = { 1: 0, 3: 1, 6: 3, 8: 4, 10: 5 };
+  var SHARP_AFTER = [0, 1, 3, 4, 5]; /* white-key degrees that own a black key on their right */
+  var WHITE_KEYS = (function () { var a = []; for (var d = MIN_D; d <= MAX_D; d++) a.push(d); return a; })();
+  var WHITE_STEP = 54; /* 52px key + 2px gap */
+  var STAFF = { L: 10, TOP: 26, H: 136, CLEF_W: 30, TS_W: 22 };
+  var staffGeom = { L: STAFF.L, TOP: STAFF.TOP, H: STAFF.H }; /* updated per score by updateStaffGeom() */
+  var PRINT_W = 690;
+
+  var K_INDEX = 'rb_song_index_v1';
+  var K_SONG = 'rb_song_';
+  var K_CUR = 'rb_current_v1';
+  var K_PREFS = 'rb_prefs_v1';
+  var K_ACC = 'rb_acc_style_v1';
+
+  var EXAMPLES = [
+    {
+      key: 'star', title: '작은 별', timeSig: '4/4', bpm: 100, dot: 'var(--n2)',
+      text: '도 도 솔 솔 라 라 솔2 파 파 미 미 레 레 도2 솔 솔 파 파 미 미 레2 솔 솔 파 파 미 미 레2 도 도 솔 솔 라 라 솔2 파 파 미 미 레 레 도2'
+    },
+    {
+      key: 'school', title: '학교 종이 땡땡땡', timeSig: '4/4', bpm: 104, dot: 'var(--n0)',
+      text: '솔 솔 라 라 솔 솔 미2 솔 솔 미 미 레4 솔 솔 라 라 솔 솔 미2 솔 미 레 미 도4'
+    },
+    {
+      key: 'nabi', title: '나비야', timeSig: '4/4', bpm: 108, dot: 'var(--n4)',
+      text: '솔 미 미2 파 레 레2 도 레 미 파 솔 솔 솔2 솔 미 미 미 파 레 레2 도 미 솔 솔 미 미 미2 레 레 레 레 레 미 파2 미 미 미 미 미 파 솔2 솔 미 미2 파 레 레2 도 미 솔 솔 도 도 도2'
+    },
+    {
+      key: 'chromatic', title: '반음 계단', timeSig: '4/4', bpm: 96, dot: 'var(--n6)',
+      text: '도 도♯ 레 레♭ 미 파 파♯ 솔 솔♯ 라 라♯ 시♭ 시 높은도3'
+    }
+  ];
+
+  /* ------------------------------------------------------------------ *
+   *  state
+   * ------------------------------------------------------------------ */
+  var state = {
+    songId: null,
+    title: '',
+    timeSig: '4/4',
+    bpm: 100,
+    text: '',
+    notes: [],
+    bad: [],
+    view: 'color',      /* color | staff */
+    labels: true,
+    barsPerLine: 4,     /* 2 | 4 — 한 줄에 그리는 마디 수 */
+    accStyle: 'star',   /* star | black | split */
+    selectedDur: 1,
+    edited: false,
+    printing: false,
+    activeExample: -1
+  };
+
+  /* ------------------------------------------------------------------ *
+   *  DOM refs
+   * ------------------------------------------------------------------ */
+  var $ = function (id) { return document.getElementById(id); };
+  var scoreHost = $('scoreHost');
+  var legendEl = $('legend');
+  var sheet = $('sheet');
+  var songTitle = $('songTitle');
+  var timeBadge = $('timeBadge');
+  var printTitle = $('printTitle');
+  var printMeta = $('printMeta');
+  var noteText = $('noteText');
+  var parseStatus = $('parseStatus');
+  var bpmRange = $('bpmRange');
+  var bpmOut = $('bpmOut');
+  var playBtn = $('playBtn');
+  var stopBtn = $('stopBtn');
+  var printBtn = $('printBtn');
+  var pngBtn = $('pngBtn');
+  var saveBtn = $('saveBtn');
+  var applyTextBtn = $('applyTextBtn');
+  var labelToggle = $('labelToggle');
+  var viewSeg = $('viewSeg');
+  var barsSeg = $('barsSeg');
+  var accSeg = $('accSeg');
+  var tsSeg = $('tsSeg');
+  var durGrid = $('durGrid');
+  var restAddBtn = $('restAddBtn');
+  var restChipBeat = $('restChipBeat');
+  var piano = $('piano');
+  var pianoScroll = $('pianoScroll');
+  var undoBtn = $('undoBtn');
+  var clearBtn = $('clearBtn');
+  var kbNote = $('kbNote');
+  var exampleChips = $('exampleChips');
+  var confirmBar = $('confirmBar');
+  var confirmText = $('confirmText');
+  var confirmYes = $('confirmYes');
+  var confirmNo = $('confirmNo');
+  var savedList = $('savedList');
+  var savedEmpty = $('savedEmpty');
+  var newBtn = $('newBtn');
+  var toastEl = $('toast');
+  var appEl = $('app');
+  var previewModal = $('previewModal');
+  var previewDialog = $('previewDialog');
+  var previewImg = $('previewImg');
+  var previewStatus = $('previewStatus');
+  var previewShareBtn = $('previewShareBtn');
+  var previewPrintBtn = $('previewPrintBtn');
+  var previewSaveBtn = $('previewSaveBtn');
+  var previewLimitNote = $('previewLimitNote');
+  var previewCloseBtn = $('previewCloseBtn');
+  var previewCloseX = $('previewCloseX');
+
+  /* ------------------------------------------------------------------ *
+   *  small helpers
+   * ------------------------------------------------------------------ */
+  function degOf(d) { return ((d % 7) + 7) % 7; }
+  function round4(x) { return Math.round(x * 4) / 4; }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function midiOf(n) {
+    var octv = Math.floor(n.d / 7);
+    var deg = degOf(n.d);
+    return 60 + SEMI[deg] + 12 * octv + (n.acc || 0);
+  }
+  function noteLabel(n) {
+    if (n.rest) return '쉼';
+    var s = DEG_NAMES[degOf(n.d)];
+    if (n.acc > 0) s += '♯';
+    else if (n.acc < 0) s += '♭';
+    return s;
+  }
+  function octavePrefix(octv) {
+    if (octv >= 2) return '두 옥타브 높은 ';
+    if (octv === 1) return '높은 ';
+    if (octv === -1) return '낮은 ';
+    if (octv <= -2) return '두 옥타브 낮은 ';
+    return '';
+  }
+  function fullNoteLabel(n) {
+    if (n.rest) return '쉼';
+    return octavePrefix(Math.floor(n.d / 7)) + noteLabel(n);
+  }
+  function fmtDurNum(dur) {
+    var r = round4(dur);
+    if (Math.abs(r - Math.round(r)) < 1e-9) return String(Math.round(r));
+    return String(r);
+  }
+  function durBeatText(dur) { return fmtDurNum(dur) + '박'; }
+  function safeFileName(s) {
+    return String(s || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').trim().slice(0, 40) || '무지개악보';
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  parsing: text  ->  notes
+   * ------------------------------------------------------------------ */
+  function tokenize(text) {
+    var out = [];
+    var hasSepComma = /,\s/.test(text) || /,\n/.test(text) || /,/.test(text.replace(/[,#♯♭b]/g, '')) && /,\s/.test(text);
+    if (hasSepComma) {
+      text.replace(/,/g, ' ').split(/\s+/).forEach(function (t) { if (t) out.push({ raw: t, lowMark: false }); });
+      return out;
+    }
+    text.split(/\s+/).forEach(function (tok) {
+      if (!tok) return;
+      if (tok.indexOf(',') === -1) { out.push({ raw: tok, lowMark: false }); return; }
+      var parts = tok.split(',');
+      var trailing = 0;
+      while (parts.length > 1 && parts[parts.length - 1] === '') { parts.pop(); trailing++; }
+      parts.forEach(function (p, i) {
+        if (!p) return;
+        out.push({ raw: p, lowMark: (i === parts.length - 1 && trailing > 0) });
+      });
+    });
+    return out;
+  }
+
+  function parseDurText(dtext) {
+    var s = String(dtext || '').trim();
+    if (s === '') return 1;
+    if (s === '.') return 1.5;
+    var m;
+    if ((m = s.match(/^\/\s*(\d+(?:\.\d+)?)$/))) return 1 / parseFloat(m[1]);
+    if ((m = s.match(/^(\d+(?:\.\d+)?)(\.?)$/))) return parseFloat(m[1]) * (m[2] === '.' ? 1.5 : 1);
+    return null;
+  }
+  function validDur(dur) {
+    return typeof dur === 'number' && isFinite(dur) && dur >= 0.25 && dur <= 8 && Math.abs(dur * 4 - Math.round(dur * 4)) < 1e-6;
+  }
+
+  function parseToken(tk) {
+    var s = String(tk.raw).trim();
+    if (!s) return null;
+    var oct = 0, acc = 0;
+    /* prefixes: 높은 / 낮은 / ^ / _ */
+    var changed = true;
+    while (changed) {
+      changed = false;
+      if (s.indexOf('높은') === 0) { oct += 1; s = s.slice(2); changed = true; }
+      else if (s.indexOf('낮은') === 0) { oct -= 1; s = s.slice(2); changed = true; }
+      else if (s.charAt(0) === '^') { oct += 1; s = s.slice(1); changed = true; }
+      else if (s.charAt(0) === '_') { oct -= 1; s = s.slice(1); changed = true; }
+    }
+    /* name */
+    var rest = '', deg = null, isRest = false;
+    var m = s.match(/^(쉼표|쉼|도|레|미|파|솔|라|시)/);
+    if (m) {
+      rest = s.slice(m[0].length);
+      if (m[0] === '쉼' || m[0] === '쉼표') isRest = true;
+      else deg = DEG_NAMES.indexOf(m[0]);
+    } else if (/^[A-Ga-g]/.test(s)) {
+      deg = LETTER_DEG[s.charAt(0).toUpperCase()];
+      rest = s.slice(1);
+    } else if (/^[rR]/.test(s)) {
+      isRest = true;
+      rest = s.slice(1);
+    } else {
+      return { error: tk.raw };
+    }
+    /* suffix flags: octave marks and accidentals, in any order */
+    var i = 0;
+    while (i < rest.length) {
+      var ch = rest.charAt(i);
+      if (ch === '\'' || ch === '’' || ch === '′') { oct += 1; i++; }
+      else if (ch === '#') { acc = 1; i++; }
+      else if (ch === '♯') { acc = 1; i++; }
+      else if (ch === 'b' || ch === '♭') { acc = -1; i++; }
+      else break;
+    }
+    if (tk.lowMark) oct -= 1;
+    var dtext = rest.slice(i);
+    if (isRest && acc !== 0) return { error: tk.raw };
+    var dur = parseDurText(dtext);
+    if (dur === null || !validDur(dur)) return { error: tk.raw };
+    if (isRest) return { note: { rest: true, d: null, acc: 0, dur: dur } };
+    if (deg === null) return { error: tk.raw };
+    var d = deg + 7 * oct;
+    if (d < MIN_D || d > MAX_D) return { error: tk.raw, range: true };
+    return { note: { rest: false, d: d, acc: acc, dur: dur } };
+  }
+
+  function parseSong(text) {
+    var notes = [], bad = [], rangeBad = [];
+    tokenize(String(text || '')).forEach(function (tk) {
+      var raw = tk.raw;
+      /* a lone number changes the duration of the previous note: "솔 2", "쉼 2" */
+      if (/^(\d+(?:\.\d+)?)(\.?)$/.test(raw) || raw === '.') {
+        var dur2 = parseDurText(raw);
+        if (notes.length && validDur(dur2)) notes[notes.length - 1].dur = dur2;
+        else bad.push(raw);
+        return;
+      }
+      var r = parseToken(tk);
+      if (!r) return;
+      if (r.error) { bad.push(raw); if (r.range) rangeBad.push(raw); }
+      else notes.push(r.note);
+    });
+    return { notes: notes, bad: bad, rangeBad: rangeBad };
+  }
+
+  function serializeNotes(notes) {
+    return notes.map(function (n) {
+      var s;
+      if (n.rest) {
+        s = '쉼';
+      } else {
+        var octv = Math.floor(n.d / 7);
+        var nm = DEG_NAMES[degOf(n.d)];
+        if (octv > 1) s = '높은' + nm + new Array(octv).join("'"); /* 높은도' = 두 옥타브 위 */
+        else if (octv > 0) s = '높은' + nm;
+        else if (octv < -1) { s = ''; for (var oi = 0; oi < -octv; oi++) s += '낮은'; s += nm; }
+        else if (octv < 0) s = '낮은' + nm;
+        else s = nm;
+        if (n.acc > 0) s += '♯';
+        else if (n.acc < 0) s += '♭';
+      }
+      if (Math.abs(n.dur - 1) > 1e-9) s += fmtDurNum(n.dur);
+      return s;
+    }).join(' ');
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  black key / accidental styling
+   * ------------------------------------------------------------------ */
+  function blackKeyInfo(n) {
+    if (!n || n.rest || !n.acc) return null;
+    if (n.d < MIN_D || n.d > MAX_D) return null;
+    var pc = ((midiOf(n) % 12) + 12) % 12;
+    if (!(pc in BLACK_PC)) return null; /* an enharmonic white key (미♯=파, 도♭=시 ...) */
+    var c = BLACK_PC[pc]; /* degree colour index of the LEFT white key */
+    return { c: c, pc: pc };
+  }
+
+  /**
+   * Returns how a note is coloured in the current view / current accStyle.
+   *  classes: css classes to put on .blk / .kkey (besides 'acc')
+   *  star:    true when drawn as the star sticker (별 모양)
+   *  starColorIdx: 0..6 index of the star colour (left white key)
+   */
+  function noteStyleInfo(n) {
+    var out = { own: n.rest ? -1 : degOf(n.d), acc: n.acc || 0, star: false, starColorIdx: -1, classes: [] };
+    if (n.rest || !n.acc) return out;
+    var own = out.own;
+    if (state.accStyle === 'star') {
+      var ki = blackKeyInfo(n);
+      if (ki) {
+        out.star = true;
+        out.starColorIdx = ki.c;
+        out.classes = ['acc-star', 'starc' + ki.c];
+        return out;
+      }
+      out.classes = ['acc-black', 'own' + own];
+      return out;
+    }
+    if (state.accStyle === 'black') {
+      out.classes = ['acc-black', 'own' + own];
+      return out;
+    }
+    var pair = (n.acc > 0) ? own : (own + 6) % 7;
+    out.classes = ['acc-split', 'pair' + pair];
+    return out;
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  rhythm layout: notes -> bars (auto barlines + ties)
+   * ------------------------------------------------------------------ */
+  function decomposeDur(x) {
+    var out = [], rem = Math.round(x * 4);
+    for (var i = 0; i < STD_DURS.length; i++) {
+      var q = Math.round(STD_DURS[i] * 4);
+      while (rem >= q) { out.push(STD_DURS[i]); rem -= q; }
+    }
+    return out;
+  }
+
+  function layoutBars(notes, barLen) {
+    var bars = [], cur = null, pos = 0;
+    function newBar() { cur = { segs: [], number: bars.length + 1 }; bars.push(cur); }
+    for (var i = 0; i < notes.length; i++) {
+      var n = notes[i];
+      var rem = n.dur, p = pos, chunks = [];
+      while (rem > 1e-9) {
+        var room = barLen - p;
+        var take = Math.min(rem, room);
+        var parts = decomposeDur(take);
+        for (var k = 0; k < parts.length; k++) chunks.push(parts[k]);
+        rem = round4(rem - take);
+        p = (round4(p + take) >= barLen - 1e-9) ? 0 : round4(p + take);
+      }
+      for (var c = 0; c < chunks.length; c++) {
+        if (!cur) newBar();
+        cur.segs.push({
+          noteIndex: i, note: n, dur: chunks[c], start: pos,
+          tieIn: !n.rest && c > 0,
+          tieOut: !n.rest && c < chunks.length - 1
+        });
+        pos = round4(pos + chunks[c]);
+        if (pos >= barLen - 1e-9) { pos = 0; cur = null; }
+      }
+    }
+    return bars;
+  }
+
+  /* 한 줄 마디 수: ‘한 줄 마디’ 선택(2마디 / 4마디, 기본 4마디). 마지막 줄은 남은 마디 수만큼 —
+     화면 폭·인쇄·PNG 모두 같은 값을 쓴다 */
+  function barsPerLine() { return state.barsPerLine === 2 ? 2 : 4; }
+  function layoutFor(notes, timeSig, view, W) {
+    var barLen = BARLEN[timeSig] || 4;
+    var bars = layoutBars(notes, barLen);
+    var clefW = STAFF.CLEF_W, tsW = STAFF.TS_W;
+    var nPer = barsPerLine();
+    var barW, ss = 1, csf = 1;
+    if (view === 'staff') {
+      /* 오선지: 마디가 좁아지면(390px 등) 음표·계이름 글씨·음자리표를 그 폭에 맞춰 줄인다.
+         ss = 음표/글씨 배율 (barW 130px일 때 1), csf = 음자리표·박자표 배율 */
+      var wS = Math.max(160, W);
+      var bw0 = Math.floor((wS - clefW - tsW) / nPer);
+      ss = clamp(bw0 / 130, 0.62, 1.15);
+      csf = clamp(ss, 0.72, 1);
+      clefW = Math.round(STAFF.CLEF_W * csf);
+      tsW = Math.round(STAFF.TS_W * csf);
+      barW = Math.floor((wS - clefW - tsW) / nPer);
+      ss = clamp(barW / 130, 0.62, 1.15);
+    } else {
+      barW = Math.floor(Math.max(120, W) / nPer);
+    }
+    var systems = [];
+    for (var i = 0; i < bars.length; i += nPer) systems.push({ bars: bars.slice(i, i + nPer) });
+    return { bars: bars, systems: systems, barLen: barLen, nPer: nPer, barW: barW, clefW: clefW, tsW: tsW, ss: ss, csf: csf };
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  colour block view (DOM)
+   * ------------------------------------------------------------------ */
+  function makeNameHtml(n) {
+    var s = DEG_NAMES[degOf(n.d)];
+    if (n.acc > 0) s += '<span class="k-acc">♯</span>';
+    else if (n.acc < 0) s += '<span class="k-acc">♭</span>';
+    return s;
+  }
+
+  /* 컬러 블록: 한 마디 폭이 좁아져도(한 줄 4마디) 글자가 블록 밖으로 넘치거나 겹치지 않게
+     칸 폭에 맞춰 계이름 글씨 크기·여백·모서리를 줄인다.
+     아주 좁은 16분음표 칸처럼 글씨가 5px 아래로 작아질 때만 글자를 숨기고 색 블록만 남긴다. */
+  var COLOR_FS = { 0.25: 9, 0.5: 11, 0.75: 11.5, 1: 14, 1.5: 15, 2: 17, 3: 19, 4: 21 };
+  var STAR_FS = { 0.25: 9, 0.5: 10, 0.75: 10, 1: 13, 1.5: 13, 2: 15, 3: 16, 4: 17 };   /* 별 모양 블록은 별 위에 글자가 올라가 조금 작다 (예전 그대로) */
+  function colorBlockMetrics(seg, barLen, barW, ks, isStar) {
+    var n = seg.note;
+    var slotW = (seg.dur / barLen) * barW;               /* 박자 칸의 실제 폭(px) */
+    var pad = slotW >= 16 ? 1.5 : (slotW >= 8 ? 1 : 0.5);
+    var innerW = Math.max(1, slotW - pad * 2);
+    var units = n.acc ? 1.72 : 1;                        /* 도♯ 처럼 임시표가 붙으면 약 1.7배 넓다 */
+    var base = (isStar ? (STAR_FS[seg.dur] || 13) : (COLOR_FS[seg.dur] || 13)) * ks;
+    var fs = Math.min(base, (innerW * 0.88) / units);
+    return { pad: pad, innerW: innerW, fs: fs, radius: Math.min(14, Math.max(4, innerW * 0.34)), show: fs >= 5 };
+  }
+
+  /* 옥타브 위치선 마크업 — 컬러 블록 안의 굵은 막대 하나
+     (낮은 음=아래 줄, 높은 음=위 줄, 두 옥타브 높은 음=위에 두 줄) */
+  function blockOctBarsHtml(octv) {
+    var h = '';
+    if (octv > 0) {
+      h += '<span class="k-bar k-bar-top" aria-hidden="true"></span>';
+      if (octv >= 2) h += '<span class="k-bar k-bar-2" aria-hidden="true"></span>';
+    } else if (octv < 0) {
+      h += '<span class="k-bar k-bar-bot" aria-hidden="true"></span>';
+    }
+    return h;
+  }
+
+  function renderColorView(root, layout) {
+    root.innerHTML = '';
+    var ks = clamp(layout.barW / 165, 0.86, 1.5);
+    var wrap = document.createElement('div');
+    wrap.className = 'score score-color';
+    wrap.style.setProperty('--ks', ks.toFixed(3));
+    var entries = [];
+
+    layout.systems.forEach(function (sys, si) {
+      var sysW = sys.bars.length * layout.barW;
+      var sysEl = document.createElement('div');
+      sysEl.className = 'sys color-sys';
+      sysEl.style.width = sysW + 'px';
+
+      sys.bars.forEach(function (bar, bi) {
+        var barEl = document.createElement('div');
+        barEl.className = 'cbar' + (bi === sys.bars.length - 1 ? ' last' : '');
+        barEl.style.width = layout.barW + 'px';
+
+        var num = document.createElement('span');
+        num.className = 'barnum';
+        num.textContent = bar.number;
+        barEl.appendChild(num);
+
+        var track = document.createElement('div');
+        track.className = 'ctrack';
+
+        bar.segs.forEach(function (seg) {
+          var slot = document.createElement('div');
+          slot.className = 'slot';
+          slot.style.left = (seg.start / layout.barLen * 100) + '%';
+          slot.style.width = (seg.dur / layout.barLen * 100) + '%';
+
+          var el = document.createElement('div');
+          var n = seg.note;
+          var cls = ['blk'];
+          var info = noteStyleInfo(n);
+          if (n.rest) {
+            cls.push('rest');
+            el.innerHTML = '<span class="k-nm">쉼</span>';
+          } else {
+            cls.push('deg' + info.own);
+            if (info.acc) {
+              for (var ci = 0; ci < info.classes.length; ci++) cls.push(info.classes[ci]);
+            }
+            var octv = Math.floor(n.d / 7);
+            if (octv > 0) { cls.push('oct-top'); if (octv >= 2) cls.push('oct-dbl'); }
+            else if (octv < 0) cls.push('oct-bot');
+            if (info.star && octv !== 0) cls.push('has-oct');
+            var html = '';
+            if (info.star) {
+              html += '<svg class="star-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="' + STAR_D + '" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+              html += '<span class="k-nm">' + makeNameHtml(n) + '</span>';
+            } else {
+              html += '<span class="k-nm">' + makeNameHtml(n) + '</span>';
+            }
+            if (octv !== 0) html += blockOctBarsHtml(octv);
+            el.innerHTML = html;
+          }
+          el.className = cls.join(' ');
+          el.setAttribute('data-ni', String(seg.noteIndex));
+          el.setAttribute('data-dur', String(seg.dur));
+          el.setAttribute('data-name', noteLabel(n));
+          if (!n.rest) el.setAttribute('data-oct', String(Math.floor(n.d / 7)));
+          if (info.acc) el.setAttribute('data-accstyle', state.accStyle);
+          var bm = colorBlockMetrics(seg, layout.barLen, layout.barW, ks, info.star);
+          slot.style.padding = '0 ' + bm.pad + 'px';
+          el.style.borderRadius = bm.radius.toFixed(1) + 'px';
+          var octvB = n.rest ? 0 : Math.floor(n.d / 7);
+          var barH = Math.max(3.5, Math.min(5.5, bm.innerW * 0.8));
+          el.style.setProperty('--barh', barH.toFixed(1) + 'px');
+          var nmEl = el.querySelector('.k-nm');
+          if (nmEl) {
+            var nfs = bm.fs;
+            if (octvB >= 2) nfs = Math.min(nfs, 22);               /* 위 두 줄과 글자가 겹치지 않게 */
+            else if (octvB !== 0) nfs = Math.min(nfs, 26);         /* 위/아래 위치선과 글자가 겹치지 않게 */
+            if (info.star && octvB !== 0) nfs = Math.min(nfs, 12 * ks); /* 별 + 위치선이 함께 들어가게 */
+            nmEl.style.fontSize = nfs.toFixed(2) + 'px';
+            if (!bm.show) nmEl.style.visibility = 'hidden';
+          }
+          slot.appendChild(el);
+          track.appendChild(slot);
+          entries.push({ el: el, noteIndex: seg.noteIndex, tieIn: seg.tieIn, tieOut: seg.tieOut, rest: n.rest, sysIndex: si });
+        });
+
+        barEl.appendChild(track);
+        sysEl.appendChild(barEl);
+      });
+
+      var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('class', 'tie-layer');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.setAttribute('width', String(sysW));
+      svg.setAttribute('height', '94');
+      sysEl.appendChild(svg);
+      wrap.appendChild(sysEl);
+    });
+
+    root.appendChild(wrap);
+    drawColorTies(entries);
+    return wrap;
+  }
+
+  function addTiePath(sysEl, d) {
+    var svg = sysEl.querySelector('.tie-layer');
+    if (!svg) return;
+    var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', d);
+    p.setAttribute('class', 'tie-path');
+    svg.appendChild(p);
+  }
+
+  function drawColorTies(entries) {
+    function rectOf(el) {
+      var r = el.getBoundingClientRect();
+      var sysEl = el.closest('.color-sys');
+      var s = sysEl.getBoundingClientRect();
+      return { l: r.left - s.left, r: r.right - s.left, t: r.top - s.top, b: r.bottom - s.top, w: s.width, sys: sysEl };
+    }
+    for (var i = 0; i < entries.length - 1; i++) {
+      var a = entries[i], b = entries[i + 1];
+      if (a.noteIndex !== b.noteIndex || !a.tieOut || a.rest) continue;
+      var ra = rectOf(a.el), rb = rectOf(b.el);
+      if (ra.sys === rb.sys) {
+        addTiePath(ra.sys, 'M ' + (ra.r - 2).toFixed(1) + ' ' + (ra.b + 3).toFixed(1) +
+          ' Q ' + ((ra.r + rb.l) / 2).toFixed(1) + ' ' + (Math.max(ra.b, rb.b) + 16).toFixed(1) +
+          ' ' + (rb.l + 2).toFixed(1) + ' ' + (rb.b + 3).toFixed(1));
+      } else {
+        addTiePath(ra.sys, 'M ' + (ra.r - 2).toFixed(1) + ' ' + (ra.b + 3).toFixed(1) +
+          ' Q ' + (ra.w + 10).toFixed(1) + ' ' + (ra.b + 12).toFixed(1) + ' ' + (ra.w - 1).toFixed(1) + ' ' + (ra.b - 8).toFixed(1));
+        addTiePath(rb.sys, 'M 1 ' + (rb.b - 8).toFixed(1) +
+          ' Q ' + (-11).toFixed(1) + ' ' + (rb.b + 12).toFixed(1) + ' ' + (rb.l + 2).toFixed(1) + ' ' + (rb.b + 3).toFixed(1));
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  staff view (SVG strings)
+   * ------------------------------------------------------------------ */
+  /* Grows the staff box for ledger lines above/below the five lines so that low
+     notes (낮은 도 ~ 낮은 파) and high ones (높은 레 ~ 높은 도) are never clipped:
+     the top line drops when notes climb above it, and the SVG bottom grows for
+     ledger lines, noteheads, ties and 계이름 labels. */
+  function staffMetrics(notes, labels) {
+    var L = STAFF.L, half = L / 2;
+    var minD = 2, maxD = 10;
+    for (var i = 0; i < notes.length; i++) {
+      var n = notes[i];
+      if (n.rest || typeof n.d !== 'number') continue;
+      if (n.d < minD) minD = n.d;
+      if (n.d > maxD) maxD = n.d;
+    }
+    var top = Math.max(STAFF.TOP, 22 + Math.max(0, (maxD - 10) * half));
+    var bottom = top + 4 * L;
+    for (var j = 0; j < notes.length; j++) {
+      var m = notes[j];
+      if (m.rest || typeof m.d !== 'number') continue;
+      var y = top + (10 - m.d) * half;
+      var b = y + 6; /* notehead / ledger line */
+      if (m.d < 2) b = Math.max(b, y + 16); /* tie curving below a low notehead */
+      if (labels) {
+        var ly = Math.max(top + 4 * L + 34, y + 21);
+        b = Math.max(b, ly + (m.d < 0 ? 10 : 5));
+      }
+      if (b > bottom) bottom = b;
+    }
+    if (labels) bottom = Math.max(bottom, top + 4 * L + 34 + 5);
+    return { L: L, TOP: top, H: Math.max(STAFF.H, Math.ceil(bottom + 3)) };
+  }
+  function updateStaffGeom() {
+    staffGeom = staffMetrics(state.notes, state.labels);
+    return staffGeom;
+  }
+
+  function ledgerList(d) {
+    var out = [];
+    if (d < 2) { for (var dd = 0; ; dd -= 2) { if (dd > d || dd === d) out.push(dd); else break; } }
+    for (var du = 12; du <= d; du += 2) out.push(du);
+    return out;
+  }
+
+  function staffSystemNotes(sys, layout) {
+    var L = STAFF.L, TOP = staffGeom.TOP, barW = layout.barW, barsStart = layout.clefW + layout.tsW;
+    var ss = layout.ss || 1;
+    var innerPad = Math.max(2.5, 7 * ss);
+    var out = [];
+    sys.bars.forEach(function (bar, bi) {
+      var barLeft = barsStart + bi * barW;
+      var innerW = barW - innerPad * 2;
+      bar.segs.forEach(function (seg) {
+        var segStartX = barLeft + innerPad + (seg.start / layout.barLen) * innerW;
+        var segW = (seg.dur / layout.barLen) * innerW;
+        var isWhole = seg.dur === 4;
+        var cap = (isWhole ? 11 : 8) * ss;
+        var x = segStartX + Math.min(segW * 0.5, cap);
+        var y = seg.note.rest ? (TOP + 2 * L) : (TOP + (10 - seg.note.d) * (L / 2));
+        /* 8분·16분음표가 아주 촘촘한 칸에서만: 음표 머리가 옆 음표와 겹치지 않게 그 음표만 살짝 더 줄인다 */
+        var lsc = Math.min(1, (segW * 0.97) / (13 * ss));
+        out.push({ seg: seg, note: seg.note, noteIndex: seg.noteIndex, x: x, y: y, segW: segW, ss: ss, lsc: lsc });
+      });
+    });
+    return out;
+  }
+
+  function restMarkupSvg(dur, x) {
+    var L = STAFF.L, TOP = staffGeom.TOP, yc = TOP + 2 * L;
+    var s = '';
+    var F = 'class="st-rest-fill"', S = 'class="st-rest-stroke"';
+    if (dur === 4) {
+      s += '<rect ' + F + ' x="' + (x - 7) + '" y="' + (TOP + L + 1) + '" width="14" height="4.6" rx="1.4"/>';
+    } else if (dur === 3) {
+      s += '<rect ' + F + ' x="' + (x - 7) + '" y="' + (yc - 5.6) + '" width="14" height="4.6" rx="1.4"/>';
+      s += '<circle class="st-rest-fill" cx="' + (x + 11) + '" cy="' + (yc - 5.6) + '" r="2.1"/>';
+    } else if (dur === 2) {
+      s += '<rect ' + F + ' x="' + (x - 7) + '" y="' + (yc - 5.6) + '" width="14" height="4.6" rx="1.4"/>';
+    } else if (dur === 1) {
+      s += '<path ' + S + ' d="M ' + (x + 2.5) + ' ' + (yc - 11) + ' L ' + (x - 3) + ' ' + (yc - 5) + ' L ' + (x + 3) + ' ' + yc + ' L ' + (x - 2.5) + ' ' + (yc + 5) + ' L ' + (x + 2.5) + ' ' + (yc + 11) + '"/>';
+    } else if (dur === 0.75 || dur === 0.5) {
+      s += '<circle class="st-rest-fill" cx="' + (x - 2.4) + '" cy="' + (yc - 4) + '" r="2.2"/>';
+      s += '<path ' + S + ' d="M ' + (x + 4) + ' ' + (yc - 10) + ' C ' + (x + 2) + ' ' + (yc - 5) + ', ' + (x - 1) + ' ' + (yc + 2) + ', ' + (x - 3) + ' ' + (yc + 10) + '"/>';
+      if (dur === 0.75) s += '<circle class="st-rest-fill" cx="' + (x + 8) + '" cy="' + (yc - 4) + '" r="2.1"/>';
+    } else if (dur === 0.25) {
+      s += '<circle class="st-rest-fill" cx="' + (x - 2.4) + '" cy="' + (yc - 7) + '" r="2.1"/>';
+      s += '<circle class="st-rest-fill" cx="' + (x - 2.4) + '" cy="' + (yc - 0.5) + '" r="2.1"/>';
+      s += '<path ' + S + ' d="M ' + (x + 4) + ' ' + (yc - 11) + ' C ' + (x + 2) + ' ' + (yc - 6) + ', ' + (x - 1) + ' ' + (yc + 2) + ', ' + (x - 3) + ' ' + (yc + 11) + '"/>';
+    }
+    return s;
+  }
+
+  /* 옥타브 위치선(오선지) — 계이름 글자 위(높은 음)/아래(낮은 음)에 굵은 막대,
+     두 옥타브 높은 음은 위에 두 막대. 글자를 끄면 음표 머리 위/아래에 붙인다. */
+  function octLabelBarsSvg(x, ly, fs, octv) {
+    var bh = clamp(fs * 0.34, 3.2, 4.8);
+    var bw = Math.max(10, fs * 1.18);
+    var gap = 2.2;
+    var bx = (x - bw / 2).toFixed(1), rx = (bh / 2).toFixed(2);
+    var out = '';
+    if (octv > 0) {
+      var y1 = ly - fs * 0.95 - gap - bh;
+      out += '<rect class="st-oct-bar" x="' + bx + '" y="' + y1.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(2) + '" rx="' + rx + '"/>';
+      if (octv >= 2) {
+        var y2 = y1 - bh - gap;
+        out += '<rect class="st-oct-bar" x="' + bx + '" y="' + y2.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(2) + '" rx="' + rx + '"/>';
+      }
+    } else {
+      out += '<rect class="st-oct-bar" x="' + bx + '" y="' + (ly + 3.2).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(2) + '" rx="' + rx + '"/>';
+    }
+    return out;
+  }
+  function octHeadBarsSvg(x, y, rx, ry, octv, ss) {
+    var bh = clamp(4.4 * ss, 3.2, 4.8);
+    var bw = Math.max(9, rx * 2 + 3);
+    var bx = (x - bw / 2).toFixed(1), rxr = (bh / 2).toFixed(2);
+    var out = '';
+    if (octv > 0) {
+      var y1 = y - ry - 2 - bh;
+      out += '<rect class="st-oct-bar" x="' + bx + '" y="' + y1.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(2) + '" rx="' + rxr + '"/>';
+      if (octv >= 2) {
+        out += '<rect class="st-oct-bar" x="' + bx + '" y="' + (y1 - bh - 2).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(2) + '" rx="' + rxr + '"/>';
+      }
+    } else if (octv < 0) {
+      out += '<rect class="st-oct-bar" x="' + bx + '" y="' + (y + ry + 2).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(2) + '" rx="' + rxr + '"/>';
+    }
+    return out;
+  }
+
+  function noteMarkupSvg(nd) {
+    var L = STAFF.L, TOP = staffGeom.TOP;
+    var n = nd.note, x = nd.x, y = nd.y, dur = nd.seg.dur;
+    var ss = nd.ss || 1;
+    var accFs = (15 * ss).toFixed(1);
+    var s = '';
+    if (n.rest) {
+      var yc0 = TOP + 2 * L;
+      s += '<circle class="st-hl" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (14 * ss).toFixed(1) + '"/>';
+      /* 쉼표 기호는 제 크기 그대로, 중심 (x, yc) 기준으로 ss만큼 줄여서 그린다 */
+      s += '<g transform="translate(' + x.toFixed(1) + ' ' + yc0 + ') scale(' + ss.toFixed(3) + ') translate(' + (-x).toFixed(1) + ' ' + (-yc0) + ')">' + restMarkupSvg(dur, x) + '</g>';
+      return s;
+    }
+    var own = degOf(n.d);
+    var info = noteStyleInfo(n);
+    var whole = dur === 4, hollow = dur >= 2;
+    var lsc = nd.lsc || 1;
+    var rx = (whole ? 7.2 : 5.5) * ss * lsc, ry = (whole ? 4.2 : 3.9) * ss * lsc;
+    var stemUp = n.d < 6;
+    var flags = (dur === 0.5 || dur === 0.75) ? 1 : (dur === 0.25 ? 2 : 0);
+    var hasDot = (dur === 3 || dur === 1.5 || dur === 0.75);
+    var stemLen = 26 * (0.72 + 0.28 * ss);
+    var accOffStar = rx + 15 * ss * 0.34;
+    var accOffAcc = rx + 15 * ss * 0.28;
+
+    /* ledger lines */
+    ledgerList(n.d).forEach(function (dd) {
+      var ly = TOP + (10 - dd) * (L / 2);
+      s += '<line class="st-ledger" x1="' + (x - 9.5 * ss).toFixed(1) + '" y1="' + ly.toFixed(1) + '" x2="' + (x + 9.5 * ss).toFixed(1) + '" y2="' + ly.toFixed(1) + '"/>';
+    });
+
+    s += '<circle class="st-hl" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (15 * ss).toFixed(1) + '"/>';
+
+    var stemColor, glyphColor, dotColor;
+    if (info.star) {
+      var c = info.starColorIdx;
+      stemColor = 'var(--i' + c + ')';
+      glyphColor = 'var(--i' + c + ')';
+      dotColor = 'var(--i' + c + ')';
+      /* chubby star notehead, centred at (x, y) */
+      var s2 = 0.632 * ss * lsc;
+      s += '<path class="st-star-head" d="' + STAR_D + '" transform="translate(' + (x - 12 * s2).toFixed(2) + ' ' + (y - 12.4 * s2).toFixed(2) + ') scale(' + s2.toFixed(4) + ')" style="fill:' + (hollow ? 'var(--sheet-bg)' : 'var(--n' + c + ')') + ';stroke:var(--n' + c + ')" stroke-width="' + (2.4 / (ss * lsc)).toFixed(2) + '" stroke-linejoin="round"/>';
+      if (hollow) s += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + (2.6 * ss * lsc).toFixed(1) + '" ry="' + (1.8 * ss * lsc).toFixed(1) + '" style="fill:var(--sheet-bg)"/>';
+      s += '<text class="st-acc" x="' + (x - accOffStar).toFixed(1) + '" y="' + (y + 5 * ss).toFixed(1) + '" style="fill:' + glyphColor + ';font-size:' + accFs + 'px">' + (n.acc > 0 ? '♯' : '♭') + '</text>';
+    } else if (info.acc) {
+      glyphColor = 'var(--i' + own + ')';
+      var isSplit = info.classes.indexOf('acc-split') >= 0;
+      if (isSplit) {
+        var pair = (n.acc > 0) ? own : (own + 6) % 7;
+        stemColor = 'var(--acc-stem)';
+        dotColor = 'var(--acc-stem)';
+        s += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + rx.toFixed(1) + '" ry="' + ry.toFixed(1) + '" transform="rotate(-20 ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" fill="url(#rbg' + pair + ')" stroke="var(--acc-edge)" stroke-width="1.8"/>';
+        if (hollow) s += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + Math.max(0.4, rx - 3 * ss).toFixed(1) + '" ry="' + Math.max(0.4, ry - 1.9 * ss).toFixed(1) + '" transform="rotate(-20 ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" style="fill:var(--sheet-bg)"/>';
+      } else {
+        stemColor = 'var(--acc-stem)';
+        dotColor = 'var(--acc-stem)';
+        s += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + rx.toFixed(1) + '" ry="' + ry.toFixed(1) + '" transform="rotate(-20 ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" fill="#212121" stroke="var(--n' + own + ')" stroke-width="2.4"/>';
+        if (hollow) s += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + Math.max(0.4, rx - 2.9 * ss).toFixed(1) + '" ry="' + Math.max(0.4, ry - 1.9 * ss).toFixed(1) + '" transform="rotate(-20 ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" style="fill:var(--sheet-bg)"/>';
+      }
+      s += '<text class="st-acc" x="' + (x - accOffAcc).toFixed(1) + '" y="' + (y + 5 * ss).toFixed(1) + '" style="fill:' + glyphColor + ';font-size:' + accFs + 'px">' + (n.acc > 0 ? '♯' : '♭') + '</text>';
+    } else {
+      stemColor = 'var(--n' + own + ')';
+      dotColor = 'var(--n' + own + ')';
+      if (hollow) {
+        s += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + rx.toFixed(1) + '" ry="' + ry.toFixed(1) + '" transform="rotate(-20 ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" style="fill:var(--sheet-bg);stroke:var(--n' + own + ')" stroke-width="2.2"/>';
+      } else {
+        s += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + rx.toFixed(1) + '" ry="' + ry.toFixed(1) + '" transform="rotate(-20 ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" style="fill:var(--n' + own + ')"/>';
+      }
+    }
+
+    /* stem + flags */
+    if (!whole) {
+      var sx = stemUp ? x + rx - 0.7 * ss : x - rx + 0.7 * ss;
+      var ty = stemUp ? y - stemLen : y + stemLen;
+      s += '<line class="st-stem" x1="' + sx.toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + sx.toFixed(1) + '" y2="' + ty.toFixed(1) + '" style="stroke:' + stemColor + '"/>';
+      for (var f = 0; f < flags; f++) {
+        var fy = stemUp ? ty + f * 6 * ss : ty - f * 6 * ss;
+        var sg = stemUp ? 1 : -1;
+        s += '<path class="st-flag" d="M ' + sx.toFixed(1) + ' ' + fy.toFixed(1) +
+          ' C ' + (sx + 8 * ss).toFixed(1) + ' ' + (fy + sg * 4 * ss).toFixed(1) + ', ' + (sx + 9 * ss).toFixed(1) + ' ' + (fy + sg * 11 * ss).toFixed(1) + ', ' + (sx + 4.5 * ss).toFixed(1) + ' ' + (fy + sg * 17 * ss).toFixed(1) +
+          '" style="stroke:' + stemColor + '"/>';
+      }
+    }
+    /* dot */
+    if (hasDot) {
+      var dotY = (n.d % 2 === 0) ? y - 5 : y;
+      s += '<circle class="st-dot" cx="' + (x + (whole ? 12.5 : 10.5) * ss * lsc).toFixed(1) + '" cy="' + dotY.toFixed(1) + '" r="' + (2.2 * Math.max(0.75, ss)).toFixed(2) + '" style="fill:' + dotColor + '"/>';
+    }
+    /* label — 계이름 글씨는 음표 간격에 맞춰 조금 줄이고, 5px 아래로 작아지는 16분음표 같은 칸은 숨긴다 */
+    var labelUnits = n.acc ? 1.72 : 1;
+    var labelFs = Math.min(13.5 * ss, (nd.segW * 0.88) / labelUnits);
+    var octv = Math.floor(n.d / 7);
+    if (state.labels && labelFs >= 5) {
+      var ly2 = Math.max(TOP + 4 * L + 34, y + 21);
+      var inkIdx = info.star ? info.starColorIdx : own;
+      s += '<text class="st-note-label" x="' + x.toFixed(1) + '" y="' + ly2.toFixed(1) + '" style="fill:var(--i' + inkIdx + ');font-size:' + labelFs.toFixed(1) + 'px">' + noteLabel(n) + '</text>';
+      if (octv !== 0) s += octLabelBarsSvg(x, ly2, labelFs, octv);
+    } else if (octv !== 0) {
+      s += octHeadBarsSvg(x, y, rx, ry, octv, ss);
+    }
+    return s;
+  }
+
+  function renderStaffView(root, layout) {
+    root.innerHTML = '';
+    updateStaffGeom();
+    var L = staffGeom.L, TOP = staffGeom.TOP, H = staffGeom.H;
+    var barsStart = layout.clefW + layout.tsW;
+    var barW = layout.barW;
+    var ss = layout.ss || 1, csf = layout.csf || 1;
+
+    /* gradient defs (two-colour half-half noteheads) */
+    var defs = '<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>';
+    for (var a = 0; a < 7; a++) {
+      var c1 = a, c2 = (a + 1) % 7;
+      defs += '<linearGradient id="rbg' + a + '" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0" style="stop-color:var(--n' + c1 + ')"/><stop offset="0.5" style="stop-color:var(--n' + c1 + ')"/>' +
+        '<stop offset="0.5" style="stop-color:var(--n' + c2 + ')"/><stop offset="1" style="stop-color:var(--n' + c2 + ')"/></linearGradient>';
+    }
+    defs += '</defs></svg>';
+
+    var sysData = layout.systems.map(function (sys) {
+      return { sys: sys, sysW: barsStart + sys.bars.length * barW, notes: staffSystemNotes(sys, layout) };
+    });
+
+    /* ties between consecutive segments of the same note (also across systems) */
+    var ties = sysData.map(function () { return []; });
+    var flat = [];
+    sysData.forEach(function (sd, si) { sd.notes.forEach(function (nd) { flat.push({ si: si, nd: nd }); }); });
+    for (var i = 0; i < flat.length - 1; i++) {
+      var A = flat[i], B = flat[i + 1];
+      if (A.nd.noteIndex !== B.nd.noteIndex || !A.nd.seg.tieOut || A.nd.note.rest) continue;
+      var dir = (A.nd.note.d >= 6) ? -1 : 1;
+      if (A.si === B.si) {
+        var x1 = A.nd.x + 6.5 * ss, y1 = A.nd.y + dir * 5.5 * ss, x2 = B.nd.x - 6.5 * ss, y2 = B.nd.y + dir * 5.5 * ss;
+        ties[A.si].push('M ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' Q ' + ((x1 + x2) / 2).toFixed(1) + ' ' + ((y1 + y2) / 2 + dir * 15 * ss).toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1));
+      } else {
+        var sA = sysData[A.si], sB = sysData[B.si];
+        ties[A.si].push('M ' + (A.nd.x + 6.5 * ss).toFixed(1) + ' ' + (A.nd.y + dir * 5.5 * ss).toFixed(1) +
+          ' Q ' + (sA.sysW + 4).toFixed(1) + ' ' + (A.nd.y + dir * 1).toFixed(1) + ' ' + (sA.sysW - 2).toFixed(1) + ' ' + (A.nd.y + dir * 11 * ss).toFixed(1));
+        ties[B.si].push('M 2 ' + (B.nd.y + dir * 11 * ss).toFixed(1) +
+          ' Q ' + (-6).toFixed(1) + ' ' + (B.nd.y + dir * 1).toFixed(1) + ' ' + (B.nd.x - 6.5 * ss).toFixed(1) + ' ' + (B.nd.y + dir * 5.5 * ss).toFixed(1));
+      }
+    }
+
+    var html = defs + '<div class="score score-staff">';
+    sysData.forEach(function (sd, si) {
+      var sys = sd.sys, sysW = sd.sysW;
+      var p = [];
+      p.push('<svg class="staff-svg" xmlns="http://www.w3.org/2000/svg" width="' + sysW + '" height="' + H + '" viewBox="0 0 ' + sysW + ' ' + H + '" role="img" aria-label="오선지 악보 ' + (si + 1) + '줄">');
+      for (var li = 0; li < 5; li++) {
+        var ly = TOP + li * L;
+        p.push('<line class="st-line" x1="0" y1="' + ly + '" x2="' + sysW + '" y2="' + ly + '"/>');
+      }
+      /* 음자리표·박자표는 좁은 화면에서 csf만큼 줄이고, 음자리표는 원래 중심자리에 둔다 */
+      var cTx = 16.5 * (1 - ss) + 3 * ss;
+      var cTy = (TOP + 20.2) * (1 - ss) + ss * (TOP - 14);
+      p.push('<path class="st-clef" d="' + CLEF_D + '" transform="translate(' + cTx.toFixed(2) + ' ' + cTy.toFixed(2) + ') scale(' + ss.toFixed(3) + ')"/>');
+      if (si === 0) {
+        var tsx = layout.clefW + layout.tsW / 2 + 1;
+        var tsFs = (20 * csf).toFixed(1) + 'px';
+        p.push('<text class="st-ts" x="' + tsx + '" y="' + (TOP + 2 * L - 2.5 * csf).toFixed(1) + '" style="font-size:' + tsFs + '">' + state.timeSig.charAt(0) + '</text>');
+        p.push('<text class="st-ts" x="' + tsx + '" y="' + (TOP + 4 * L - 2.5 * csf).toFixed(1) + '" style="font-size:' + tsFs + '">' + state.timeSig.charAt(2) + '</text>');
+      }
+      var numMarkup = [];
+      var numFs = (11 * clamp(ss, 0.85, 1.1)).toFixed(1) + 'px';
+      var numY = (TOP - 12 * Math.max(0.85, csf)).toFixed(1);
+      sys.bars.forEach(function (bar, bi) {
+        var barLeft = barsStart + bi * barW;
+        numMarkup.push('<text class="st-barnum" x="' + (barLeft + 4 * csf).toFixed(1) + '" y="' + numY + '" style="font-size:' + numFs + '">' + bar.number + '</text>');
+        p.push('<line class="st-bar" x1="' + barLeft + '" y1="' + TOP + '" x2="' + barLeft + '" y2="' + (TOP + 4 * L) + '"/>');
+      });
+      var lastBar = sys.bars[sys.bars.length - 1];
+      var endX = barsStart + sys.bars.length * barW;
+      p.push('<line class="st-bar" x1="' + endX + '" y1="' + TOP + '" x2="' + endX + '" y2="' + (TOP + 4 * L) + '"/>');
+      if (si === sysData.length - 1) p.push('<line class="st-bar-final" x1="' + (endX - 3.4) + '" y1="' + TOP + '" x2="' + (endX - 3.4) + '" y2="' + (TOP + 4 * L) + '"/>');
+
+      /* group segments by noteIndex so a tied note highlights as one */
+      var groups = [], gmap = {};
+      sd.notes.forEach(function (nd) {
+        var k = nd.noteIndex;
+        if (!(k in gmap)) { gmap[k] = groups.length; groups.push({ ni: k, list: [] }); }
+        groups[gmap[k]].list.push(nd);
+      });
+      groups.forEach(function (g) {
+        var out = '<g class="sn" data-ni="' + g.ni + '">';
+        g.list.forEach(function (nd) { out += noteMarkupSvg(nd); });
+        out += '</g>';
+        p.push(out);
+      });
+      ties[si].forEach(function (d) { p.push('<path class="st-tie" d="' + d + '" style="fill:none;stroke:var(--tie);stroke-width:2;stroke-linecap:round"/>'); });
+      /* bar numbers on top of high ledger lines (white halo) */
+      for (var ni2 = 0; ni2 < numMarkup.length; ni2++) p.push(numMarkup[ni2]);
+      p.push('</svg>');
+      html += p.join('');
+    });
+    html += '</div>';
+    root.innerHTML = html;
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  legend
+   * ------------------------------------------------------------------ */
+  function renderLegend() {
+    var hasAcc = state.notes.some(function (n) { return !n.rest && n.acc; });
+    var html = '<div class="legend-row">';
+    for (var i = 0; i < 7; i++) {
+      html += '<span class="lg-item"><i class="lg-dot" style="background:var(--n' + i + ')"></i><b style="color:var(--i' + i + ')">' + DEG_NAMES[i] + '</b></span>';
+    }
+    html += '<span class="lg-item"><i class="lg-rest"></i><b class="lg-rest-t">쉼</b></span></div>';
+    html += '<div class="legend-row legend-oct" aria-label="옥타브 위치선 안내">' +
+      '<span class="lg-oct"><i class="lg-oct-sw sw-low" aria-hidden="true"><i class="lg-oct-bar"></i></i><b>낮은 음 <span>(아래 줄)</span></b></span>' +
+      '<span class="lg-oct"><i class="lg-oct-sw sw-mid" aria-hidden="true"></i><b>가운데 음 <span>(줄 없음)</span></b></span>' +
+      '<span class="lg-oct"><i class="lg-oct-sw sw-high" aria-hidden="true"><i class="lg-oct-bar"></i></i><b>높은 음 <span>(위 줄)</span></b></span>' +
+      '</div>';
+    if (hasAcc) {
+      html += '<div class="legend-acc">';
+      var cols = [0, 1, 3, 4, 5];
+      if (state.accStyle === 'star') {
+        var labs = ['도♯·레♭', '레♯·미♭', '파♯·솔♭', '솔♯·라♭', '라♯·시♭'];
+        html += '<div class="legend-row">';
+        for (var k = 0; k < 5; k++) {
+          html += '<span class="lg-item"><svg class="lg-star" viewBox="0 0 24 24" aria-hidden="true"><path d="' + STAR_D + '" fill="var(--n' + cols[k] + ')" stroke="var(--n' + cols[k] + ')" stroke-width="2" stroke-linejoin="round"/></svg><b style="color:var(--i' + cols[k] + ')">' + labs[k] + '</b></span>';
+        }
+        html += '</div><p class="legend-note">★ 별 = 바로 왼쪽 흰 건반 위 검은 건반</p>';
+      } else if (state.accStyle === 'black') {
+        var labs2 = ['도♯', '레♯', '파♯', '솔♯', '라♯'];
+        html += '<div class="legend-row">';
+        for (var k2 = 0; k2 < 5; k2++) {
+          html += '<span class="lg-item"><i class="lg-pill acc-black own' + cols[k2] + '"></i><b style="color:var(--i' + cols[k2] + ')">' + labs2[k2] + '</b></span>';
+        }
+        html += '</div><p class="legend-note">♯·♭ = 검은 건반 · 테두리 색 = 그 음의 무지개 색</p>';
+      } else {
+        var labs3 = ['도♯·레♭', '레♯·미♭', '파♯·솔♭', '솔♯·라♭', '라♯·시♭'];
+        html += '<div class="legend-row">';
+        for (var k3 = 0; k3 < 5; k3++) {
+          html += '<span class="lg-item"><i class="lg-pill acc-split pair' + k3 + '"></i><b style="color:var(--i' + cols[k3] + ')">' + labs3[k3] + '</b></span>';
+        }
+        html += '</div><p class="legend-note">♯·♭ = 양옆 두 흰 건반 색을 반씩</p>';
+      }
+      html += '</div>';
+    }
+    legendEl.innerHTML = html;
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  toolbar / UI sync
+   * ------------------------------------------------------------------ */
+  function updateUI() {
+    var bs = viewSeg.querySelectorAll('.seg-btn');
+    for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', bs[i].getAttribute('data-view') === state.view ? 'true' : 'false');
+    bs = barsSeg.querySelectorAll('.seg-btn');
+    for (i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', parseInt(bs[i].getAttribute('data-bars'), 10) === barsPerLine() ? 'true' : 'false');
+    bs = accSeg.querySelectorAll('.seg-btn');
+    for (i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', bs[i].getAttribute('data-acc') === state.accStyle ? 'true' : 'false');
+    bs = tsSeg.querySelectorAll('.seg-btn');
+    for (i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', bs[i].getAttribute('data-ts') === state.timeSig ? 'true' : 'false');
+    bs = durGrid.querySelectorAll('.dur-chip[data-dur]');
+    for (i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', parseFloat(bs[i].getAttribute('data-dur')) === state.selectedDur ? 'true' : 'false');
+    restChipBeat.textContent = durBeatText(state.selectedDur);
+    labelToggle.checked = !!state.labels;
+    if (document.activeElement !== songTitle) songTitle.value = state.title;
+    if (document.activeElement !== noteText) noteText.value = state.text;
+    timeBadge.textContent = state.timeSig;
+    printTitle.textContent = state.title || '제목 없는 악보';
+    printMeta.textContent = '박자 ' + state.timeSig + ' · ♩ = ' + state.bpm;
+    bpmRange.value = String(state.bpm);
+    bpmOut.textContent = String(state.bpm);
+    document.documentElement.setAttribute('data-acc', state.accStyle);
+    playBtn.classList.toggle('is-playing', !!playing);
+    var chips = exampleChips.querySelectorAll('.ex-chip');
+    for (i = 0; i < chips.length; i++) chips[i].setAttribute('aria-pressed', String(parseInt(chips[i].getAttribute('data-ex'), 10) === state.activeExample));
+    renderParseStatus();
+  }
+
+  function renderParseStatus() {
+    var msg = '', badCls = false;
+    if (!state.text.trim()) {
+      msg = '계이름을 적으면 바로 악보에 그려져요';
+    } else if (state.bad.length) {
+      msg = '이 부분은 이해하지 못했어요: ' + state.bad.slice(0, 4).join(', ') + (state.bad.length > 4 ? ' …' : '');
+      if (state.rangeBad.length) msg += ' (낮은 도 ~ 높은 도까지)';
+      badCls = true;
+    } else {
+      var total = 0;
+      for (var i = 0; i < state.notes.length; i++) total += state.notes[i].dur;
+      var barLen = BARLEN[state.timeSig] || 4;
+      var bars = total > 0 ? Math.ceil(round4(total) / barLen - 1e-9) : 0;
+      msg = '음표 ' + state.notes.length + '개 · ' + bars + '마디';
+    }
+    parseStatus.textContent = msg;
+    parseStatus.classList.toggle('bad', badCls);
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  main score render
+   * ------------------------------------------------------------------ */
+  function hostWidth() {
+    return Math.max(240, Math.floor(scoreHost.clientWidth || 318));
+  }
+
+  function refreshScore() {
+    if (playing) stopPlay();
+    var W = state.printing ? PRINT_W : hostWidth();
+    if (!state.notes.length) {
+      scoreHost.innerHTML = '<div class="empty-score">계이름을 넣으면 여기에 색깔 악보가 그려져요</div>';
+      renderLegend();
+      return;
+    }
+    var layout = layoutFor(state.notes, state.timeSig, state.view, W);
+    if (state.view === 'staff') renderStaffView(scoreHost, layout);
+    else renderColorView(scoreHost, layout);
+    renderLegend();
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  parsing from the textarea
+   * ------------------------------------------------------------------ */
+  var textTimer = null;
+  function reparse(autoSave) {
+    var res = parseSong(state.text);
+    state.notes = res.notes;
+    state.bad = res.bad;
+    state.rangeBad = res.rangeBad || [];
+    refreshScore();
+    renderParseStatus();
+    if (autoSave) scheduleAutoSave();
+  }
+  function flushText() {
+    if (noteText.value !== state.text || textTimer !== null) {
+      state.text = noteText.value;
+      clearTimeout(textTimer);
+      textTimer = null;
+      reparse(false);
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  sound + playback
+   * ------------------------------------------------------------------ */
+  var audioCtx = null, playTimers = [], playOsc = [], playing = false, playingIndex = -1;
+
+  function getAudio() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) {
+      try { audioCtx = new AC(); } catch (e) { return null; }
+    }
+    if (audioCtx.state === 'suspended' && audioCtx.resume) { try { audioCtx.resume(); } catch (e2) {} }
+    return audioCtx;
+  }
+
+  function playTone(midi, durSec) {
+    var ctx = getAudio();
+    if (!ctx) return;
+    try {
+      var t0 = ctx.currentTime + 0.012;
+      var f = 440 * Math.pow(2, (midi - 69) / 12);
+      var hold = Math.max(0.24, Math.min(1.15, durSec * 0.95));
+      var endT = t0 + hold + 0.18;
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.24, t0 + 0.014);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + hold + 0.14);
+      var o1 = ctx.createOscillator(); o1.type = 'triangle'; o1.frequency.value = f;
+      var o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = f * 2;
+      var g2 = ctx.createGain(); g2.gain.value = 0.2;
+      o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(ctx.destination);
+      o1.start(t0); o2.start(t0);
+      o1.stop(endT); o2.stop(endT);
+      playOsc.push(o1, o2);
+      o1.onended = function () { try { g.disconnect(); g2.disconnect(); } catch (e3) {} };
+    } catch (e4) {}
+  }
+
+  function setPlayingNote(i) {
+    playingIndex = i;
+    var els = scoreHost.querySelectorAll('[data-ni]');
+    for (var k = 0; k < els.length; k++) {
+      var ni = parseInt(els[k].getAttribute('data-ni'), 10);
+      els[k].classList.toggle('playing', ni === i);
+    }
+  }
+
+  function stopPlay() {
+    for (var i = 0; i < playTimers.length; i++) clearTimeout(playTimers[i]);
+    playTimers = [];
+    for (var j = 0; j < playOsc.length; j++) { try { playOsc[j].stop(); } catch (e) {} }
+    playOsc = [];
+    playing = false;
+    playingIndex = -1;
+    var els = scoreHost.querySelectorAll('.playing');
+    for (var k = 0; k < els.length; k++) els[k].classList.remove('playing');
+    playBtn.classList.remove('is-playing');
+  }
+
+  function startPlay() {
+    stopPlay();
+    flushText();
+    if (!state.notes.length) { toast('먼저 계이름을 넣어 주세요'); return; }
+    playing = true;
+    playBtn.classList.add('is-playing');
+    if (!(window.AudioContext || window.webkitAudioContext)) toast('이 기기에서는 소리를 낼 수 없어요. 악보만 보여 드릴게요');
+    var beatMs = 60000 / state.bpm;
+    var t = 0;
+    state.notes.forEach(function (n, idx) {
+      var durMs = n.dur * beatMs;
+      (function (nn, ii, at, dm) {
+        playTimers.push(setTimeout(function () {
+          setPlayingNote(ii);
+          if (!nn.rest) playTone(midiOf(nn), dm / 1000);
+        }, at));
+      })(n, idx, t, durMs);
+      t += durMs;
+    });
+    playTimers.push(setTimeout(function () { stopPlay(); }, t + 80));
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  text <-> keyboard edits
+   * ------------------------------------------------------------------ */
+  var saveTimer = null;
+  function scheduleAutoSave() {
+    if (!state.songId) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () { persistCurrent(false); }, 420);
+  }
+
+  function afterNotesChanged(newIndex) {
+    state.text = serializeNotes(state.notes);
+    noteText.value = state.text;
+    refreshScore();
+    renderParseStatus();
+    scheduleAutoSave();
+    if (typeof newIndex === 'number' && newIndex >= 0) {
+      var els = scoreHost.querySelectorAll('[data-ni="' + newIndex + '"]');
+      for (var k = 0; k < els.length; k++) els[k].classList.add('pop');
+      setTimeout(function () {
+        for (var m = 0; m < els.length; m++) els[m].classList.remove('pop');
+      }, 360);
+    }
+  }
+
+  function onKeyTap(d, acc) {
+    flushText();
+    if (playing) stopPlay();
+    var n = { rest: false, d: d, acc: acc || 0, dur: state.selectedDur };
+    state.notes.push(n);
+    state.edited = true;
+    state.activeExample = -1;
+    afterNotesChanged(state.notes.length - 1);
+    kbNote.textContent = '방금 넣은 음: ' + fullNoteLabel(n) + ' (' + durBeatText(n.dur) + ')';
+    playTone(midiOf(n), state.selectedDur * 60 / state.bpm);
+    updateUI();
+  }
+
+  function addRest() {
+    flushText();
+    if (playing) stopPlay();
+    var n = { rest: true, d: null, acc: 0, dur: state.selectedDur };
+    state.notes.push(n);
+    state.edited = true;
+    state.activeExample = -1;
+    afterNotesChanged(state.notes.length - 1);
+    kbNote.textContent = '방금 넣은 음: 쉼 (' + durBeatText(n.dur) + ')';
+    updateUI();
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  piano keyboard
+   * ------------------------------------------------------------------ */
+  /* 건반 옥타브 위치선 마크업: 높은 음=계이름 위에 막대 / 낮은 음=아래에 막대 (두 옥타브=위에 두 개) */
+  function keyOctBarsHtml(octv, prefix) {
+    if (!octv) return '';
+    var n = octv >= 2 ? 2 : 1;
+    var h = '<span class="' + prefix + '-bars" aria-hidden="true">';
+    for (var k = 0; k < n; k++) h += '<i class="' + prefix + '-bar"></i>';
+    return h + '</span>';
+  }
+
+  var pianoBuilt = false;
+  function renderPiano() {
+    var keepScroll = pianoBuilt ? pianoScroll.scrollLeft : -1;
+    var html = '';
+    var blacks = [];
+    for (var i = 0; i < WHITE_KEYS.length; i++) {
+      var d = WHITE_KEYS[i];
+      var deg = degOf(d), octv = Math.floor(d / 7);
+      var label = DEG_NAMES[deg];
+      var aria = octavePrefix(octv) + label;
+      var pBars = keyOctBarsHtml(octv, 'pk');
+      html += '<button type="button" class="pkey deg' + deg + (octv > 0 ? ' oct-top' : (octv < 0 ? ' oct-bot' : '')) + '" data-d="' + d + '" data-oct="' + octv + '" aria-label="' + aria + '">' +
+        (octv > 0 ? pBars : '') +
+        '<span class="pk-nm">' + label + '</span>' +
+        (octv < 0 ? pBars : '') +
+        '</button>';
+      if (SHARP_AFTER.indexOf(deg) >= 0 && i < WHITE_KEYS.length - 1) {
+        blacks.push({ d: d, left: (i + 1) * WHITE_STEP - 22 });
+      }
+    }
+    blacks.forEach(function (b) {
+      var fake = { rest: false, d: b.d, acc: 1 };
+      var info = noteStyleInfo(fake);
+      var bOct = Math.floor(b.d / 7);
+      var cls = 'kkey ' + info.classes.join(' ') + (info.star ? ' kkey-star' : '') + (bOct > 0 ? ' oct-top' : (bOct < 0 ? ' oct-bot' : ''));
+      var nm = DEG_NAMES[degOf(b.d)] + '<span class="k-acc">♯</span>';
+      var star = info.star ? '<svg class="star-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="' + STAR_D + '" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>' : '';
+      var kBars = keyOctBarsHtml(bOct, 'kk');
+      var bAria = octavePrefix(bOct) + DEG_NAMES[degOf(b.d)] + '♯';
+      html += '<button type="button" class="' + cls + '" data-d="' + b.d + '" data-acc="1" data-oct="' + bOct + '" style="left:' + b.left + 'px" aria-label="' + bAria + '">' +
+        '<span class="kkey-inner">' + star + (bOct > 0 ? kBars : '') + '<span class="kkey-nm">' + nm + '</span>' + (bOct < 0 ? kBars : '') + '</span></button>';
+    });
+    piano.innerHTML = html;
+    piano.style.width = (WHITE_KEYS.length * WHITE_STEP - 2) + 'px';
+    if (!pianoBuilt) {
+      /* open with 가온 도 (and the 낮은 keys just below it) in view */
+      var startIdx = WHITE_KEYS.indexOf(-5);
+      pianoScroll.scrollLeft = startIdx > 0 ? startIdx * WHITE_STEP : 0;
+    } else {
+      pianoScroll.scrollLeft = keepScroll;
+    }
+    pianoBuilt = true;
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  storage (localStorage, per-key)
+   * ------------------------------------------------------------------ */
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function lsRemove(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  function loadIndex() {
+    var raw = lsGet(K_INDEX);
+    if (!raw) return [];
+    try {
+      var a = JSON.parse(raw);
+      return Array.isArray(a) ? a.filter(function (it) { return it && it.id; }) : [];
+    } catch (e) { return []; }
+  }
+  function saveIndex(arr) { lsSet(K_INDEX, JSON.stringify(arr)); }
+
+  function songPayload() {
+    return {
+      v: 1, id: state.songId, title: state.title || '제목 없는 악보',
+      timeSig: state.timeSig, meter: state.timeSig, bpm: state.bpm, text: state.text, updatedAt: Date.now()
+    };
+  }
+
+  function persistCurrent(showToast) {
+    if (!state.songId) {
+      state.songId = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    }
+    var data = songPayload();
+    if (!lsSet(K_SONG + state.songId, JSON.stringify(data))) {
+      toast('저장 공간이 부족해 저장하지 못했어요');
+      return false;
+    }
+    var idx = loadIndex().filter(function (it) { return it.id !== state.songId; });
+    idx.unshift({ id: state.songId, title: data.title, updatedAt: data.updatedAt });
+    saveIndex(idx);
+    lsSet(K_CUR, state.songId);
+    renderSavedList();
+    if (showToast) toast('저장했어요');
+    return true;
+  }
+
+  function applySong(d, id) {
+    state.songId = id || null;
+    state.title = d.title || '';
+    state.timeSig = BARLEN[d.timeSig] ? d.timeSig : (BARLEN[d.meter] ? d.meter : '4/4');
+    state.bpm = clamp(parseInt(d.bpm, 10) || 100, 60, 140);
+    state.text = typeof d.text === 'string' ? d.text : '';
+    state.notes = [];
+    state.bad = [];
+    state.edited = false;
+    var res = parseSong(state.text);
+    state.notes = res.notes;
+    state.bad = res.bad;
+    state.rangeBad = res.rangeBad || [];
+    refreshScore();
+    updateUI();
+  }
+
+  function loadSavedSong(id) {
+    if (state.songId && state.edited) { clearTimeout(saveTimer); persistCurrent(false); }
+    var raw = lsGet(K_SONG + id);
+    if (!raw) { toast('저장된 악보를 찾지 못했어요'); renderSavedList(); return; }
+    try {
+      var d = JSON.parse(raw);
+      state.activeExample = -1;
+      applySong(d, id);
+      lsSet(K_CUR, id);
+      renderSavedList();
+    } catch (e) { toast('악보를 불러오지 못했어요'); }
+  }
+
+  var pendingDelete = null, delTimer = null;
+  function deleteSong(id) {
+    var idx = loadIndex().filter(function (it) { return it.id !== id; });
+    saveIndex(idx);
+    lsRemove(K_SONG + id);
+    if (state.songId === id) {
+      state.songId = null;
+      if (lsGet(K_CUR) === id) lsRemove(K_CUR);
+    }
+    renderSavedList();
+    toast('삭제했어요');
+  }
+
+  function fmtDate(ts) {
+    var d = new Date(ts || Date.now());
+    var hh = d.getHours(), mm = d.getMinutes();
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+  }
+
+  function renderSavedList() {
+    var idx = loadIndex();
+    pendingDelete = null;
+    savedList.innerHTML = '';
+    if (!idx.length) { savedEmpty.hidden = false; return; }
+    savedEmpty.hidden = true;
+    idx.forEach(function (it) {
+      var row = document.createElement('div');
+      row.className = 'saved-row' + (it.id === state.songId ? ' current' : '');
+      var openBtn = document.createElement('button');
+      openBtn.type = 'button';
+      openBtn.className = 'saved-open';
+      var t = document.createElement('span'); t.className = 'saved-title'; t.textContent = it.title || '제목 없는 악보';
+      var dt = document.createElement('span'); dt.className = 'saved-date'; dt.textContent = fmtDate(it.updatedAt);
+      openBtn.appendChild(t); openBtn.appendChild(dt);
+      openBtn.addEventListener('click', function () { loadSavedSong(it.id); });
+      var delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'saved-del btn small' + (pendingDelete === it.id ? ' danger' : '');
+      delBtn.textContent = pendingDelete === it.id ? '정말 삭제?' : '삭제';
+      delBtn.addEventListener('click', function () {
+        if (pendingDelete === it.id) {
+          pendingDelete = null;
+          clearTimeout(delTimer);
+          deleteSong(it.id);
+        } else {
+          pendingDelete = it.id;
+          renderSavedListMark();
+          clearTimeout(delTimer);
+          delTimer = setTimeout(function () { pendingDelete = null; renderSavedListMark(); }, 3500);
+        }
+      });
+      row.appendChild(openBtn); row.appendChild(delBtn);
+      savedList.appendChild(row);
+    });
+    renderSavedListMark();
+  }
+  function renderSavedListMark() {
+    var rows = savedList.querySelectorAll('.saved-row');
+    var idx = loadIndex();
+    for (var i = 0; i < rows.length && i < idx.length; i++) {
+      var b = rows[i].querySelector('.saved-del');
+      if (!b) continue;
+      var on = pendingDelete === idx[i].id;
+      b.classList.toggle('danger', on);
+      b.textContent = on ? '정말 삭제?' : '삭제';
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  examples / confirm
+   * ------------------------------------------------------------------ */
+  var pendingReplace = null;
+  function requestReplace(fn) {
+    if (state.songId === null && state.edited && state.notes.length) {
+      pendingReplace = fn;
+      confirmBar.hidden = false;
+      return;
+    }
+    if (state.songId !== null && state.edited) { clearTimeout(saveTimer); persistCurrent(false); }
+    hideConfirm();
+    fn();
+  }
+  function hideConfirm() { confirmBar.hidden = true; pendingReplace = null; }
+
+  function applyExample(i) {
+    var ex = EXAMPLES[i];
+    if (!ex) return;
+    state.songId = null;
+    state.title = ex.title;
+    state.timeSig = ex.timeSig;
+    state.bpm = ex.bpm;
+    state.text = ex.text;
+    state.edited = false;
+    state.activeExample = i;
+    var res = parseSong(state.text);
+    state.notes = res.notes;
+    state.bad = res.bad;
+    state.rangeBad = res.rangeBad || [];
+    refreshScore();
+    updateUI();
+    renderSavedList();
+    kbNote.textContent = '';
+  }
+
+  function applyNew() {
+    state.songId = null;
+    state.title = '새 악보';
+    state.timeSig = '4/4';
+    state.bpm = 100;
+    state.text = '';
+    state.notes = [];
+    state.bad = [];
+    state.edited = false;
+    state.activeExample = -1;
+    refreshScore();
+    updateUI();
+    renderSavedList();
+    kbNote.textContent = '';
+  }
+
+  function buildExampleChips() {
+    var html = '';
+    EXAMPLES.forEach(function (ex, i) {
+      html += '<button type="button" class="ex-chip" data-ex="' + i + '" aria-pressed="false"><span class="ex-dot" style="background:' + ex.dot + '"></span>' + ex.title + '</button>';
+    });
+    exampleChips.innerHTML = html;
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  prefs + accStyle
+   * ------------------------------------------------------------------ */
+  function savePrefs() {
+    lsSet(K_PREFS, JSON.stringify({ view: state.view, labels: state.labels, barsPerLine: barsPerLine() }));
+  }
+
+  function setAccStyle(v, persist) {
+    if (v !== 'star' && v !== 'black' && v !== 'split') v = 'star';
+    state.accStyle = v;
+    if (persist) lsSet(K_ACC, v);
+    updateUI();
+    renderPiano();
+    if (state.notes.length) refreshScore(); else renderLegend();
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  toast
+   * ------------------------------------------------------------------ */
+  var toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2000);
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  PNG export (canvas, light "print" colours)
+   * ------------------------------------------------------------------ */
+  var PAL = {
+    base: ['#EE4646', '#FF9430', '#FFD32A', '#5EC549', '#29B8E6', '#6C55C4', '#B568D8'],
+    fill: ['#F15A5A', '#FF9F43', '#FFDA47', '#6FD05A', '#3AC5EE', '#7B66CC', '#C17CE0'],
+    fillText: ['#2B0E0E', '#301800', '#332500', '#112E0B', '#082838', '#FFFFFF', '#230E2F'],
+    ink: ['#C62828', '#B45309', '#7F6200', '#257A2B', '#0B6E8A', '#4A3EA8', '#7B2E9E'],
+    splitText: ['#1F1A17', '#1F1A17', '#1F1A17', '#1F1A17', '#1F1A17', '#FFFFFF', '#1F1A17'],
+    text: '#2B211A', quiet: '#5E5045', line: '#2B2320', staffLine: '#7C6F66',
+    restFill: '#F3EEE6', restLine: '#B8AC9D', restText: '#4E4339', restGlyph: '#7E736A',
+    edge: '#1E1814',
+    octBar: '#1E1915'
+  };
+  var F_SANS = 'Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif';
+  var F_TITLE = 'Jua, Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+
+  function rrPath(ctx, x, y, w, h, r) {
+    var rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.lineTo(x + w - rr, y); ctx.arcTo(x + w, y, x + w, y + rr, rr);
+    ctx.lineTo(x + w, y + h - rr); ctx.arcTo(x + w, y + h, x + w - rr, y + h, rr);
+    ctx.lineTo(x + rr, y + h); ctx.arcTo(x, y + h, x, y + h - rr, rr);
+    ctx.lineTo(x, y + rr); ctx.arcTo(x, y, x + rr, y, rr);
+    ctx.closePath();
+  }
+
+  function drawStarCanvas(ctx, cx, cy, R, fill, stroke, lw) {
+    var s = R / 10.2;
+    ctx.save();
+    ctx.translate(cx - 12 * s, cy - 11.9 * s);
+    ctx.scale(s, s);
+    var p = new Path2D(STAR_D);
+    ctx.fillStyle = fill; ctx.fill(p);
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 2; ctx.lineJoin = 'round'; ctx.stroke(p); }
+    ctx.restore();
+  }
+
+  /* 옥타브 위치선(캔버스) — 블록/별 칸의 맨 위 또는 맨 아래에 둥근 막대 하나(두 옥타브=위에 두 개) */
+  function drawOctBarsCanvas(ctx, octv, x, y, w, h, barH, color) {
+    if (!octv) return;
+    var inset = w * 0.08;
+    var bx = x + inset, bw = Math.max(1, w - inset * 2);
+    var edgeIn = 2;
+    ctx.save();
+    ctx.fillStyle = color;
+    if (octv > 0) {
+      rrPath(ctx, bx, y + edgeIn, bw, barH, barH / 2); ctx.fill();
+      if (octv >= 2) { rrPath(ctx, bx, y + edgeIn + barH + 2.5, bw, barH, barH / 2); ctx.fill(); }
+    } else {
+      rrPath(ctx, bx, y + h - edgeIn - barH, bw, barH, barH / 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function octBarColorCanvas(info, own, acc) {
+    if (info.star) return PAL.octBar;
+    if (info.classes.indexOf('acc-black') >= 0) return '#FFFFFF';
+    if (info.classes.indexOf('acc-split') >= 0) { var pr = (acc > 0) ? own : (own + 6) % 7; return PAL.splitText[pr]; }
+    return own === 5 ? '#FFFFFF' : PAL.octBar;
+  }
+  /* 오선지 캔버스: 계이름 글자 위/아래 위치선 (SVG와 같은 가늠) */
+  function drawOctLabelBarsCanvas(ctx, x, ly, fs, octv) {
+    var bh = clamp(fs * 0.34, 3.2, 4.8), bw = Math.max(10, fs * 1.18), gap = 2.2;
+    ctx.save();
+    ctx.fillStyle = PAL.octBar;
+    if (octv > 0) {
+      var y1 = ly - fs * 0.95 - gap - bh;
+      rrPath(ctx, x - bw / 2, y1, bw, bh, bh / 2); ctx.fill();
+      if (octv >= 2) { rrPath(ctx, x - bw / 2, y1 - bh - gap, bw, bh, bh / 2); ctx.fill(); }
+    } else {
+      rrPath(ctx, x - bw / 2, ly + 3.2, bw, bh, bh / 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function drawOctHeadBarsCanvas(ctx, x, y, rx, ry, octv, ss) {
+    var bh = clamp(4.4 * ss, 3.2, 4.8), bw = Math.max(9, rx * 2 + 3);
+    ctx.save();
+    ctx.fillStyle = PAL.octBar;
+    if (octv > 0) {
+      var y1 = y - ry - 2 - bh;
+      rrPath(ctx, x - bw / 2, y1, bw, bh, bh / 2); ctx.fill();
+      if (octv >= 2) { rrPath(ctx, x - bw / 2, y1 - bh - 2, bw, bh, bh / 2); ctx.fill(); }
+    } else if (octv < 0) {
+      rrPath(ctx, x - bw / 2, y + ry + 2, bw, bh, bh / 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+  /* 캔버스 범례: 낮은 음(아래 줄) · 가운데 음(줄 없음) · 높은 음(위 줄) */
+  function drawOctLegendCanvas(ctx, lx, oy) {
+    var items = [
+      { kind: 'low', a: '낮은 음', b: '(아래 줄)' },
+      { kind: 'mid', a: '가운데 음', b: '(줄 없음)' },
+      { kind: 'high', a: '높은 음', b: '(위 줄)' }
+    ];
+    var x = lx, sw = 30, sh = 16, bh = 4.5;
+    for (var i = 0; i < items.length; i++) {
+      ctx.fillStyle = PAL.fill[2];
+      rrPath(ctx, x, oy, sw, sh, 5); ctx.fill();
+      if (items[i].kind !== 'mid') {
+        ctx.fillStyle = PAL.octBar;
+        rrPath(ctx, x + 3, items[i].kind === 'low' ? oy + sh - 2 - bh : oy + 2, sw - 6, bh, bh / 2); ctx.fill();
+      }
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = PAL.text; ctx.font = '800 12px ' + F_SANS;
+      var wA = ctx.measureText(items[i].a).width;
+      ctx.fillText(items[i].a, x + sw + 6, oy + 12);
+      ctx.fillStyle = PAL.quiet; ctx.font = '700 11px ' + F_SANS;
+      var wB = ctx.measureText(items[i].b).width;
+      ctx.fillText(items[i].b, x + sw + 6 + wA + 4, oy + 12);
+      x += sw + 6 + wA + 4 + wB + 22;
+    }
+  }
+
+  function fillForNote(ctx, info, own, x, y, w, h, r, hollow) {
+    /* returns {textColor} and paints the block/notehead background. For canvas colour view. */
+    if (!info.acc) {
+      ctx.fillStyle = PAL.fill[own];
+      rrPath(ctx, x, y, w, h, r); ctx.fill();
+      return PAL.fillText[own];
+    }
+    if (info.star) {
+      /* transparent cell + star + label (drawn by caller) */
+      return PAL.ink[info.starColorIdx];
+    }
+    if (info.classes.indexOf('acc-black') >= 0) {
+      ctx.fillStyle = '#212121'; rrPath(ctx, x, y, w, h, r); ctx.fill();
+      ctx.strokeStyle = PAL.base[own]; ctx.lineWidth = 4; rrPath(ctx, x + 2, y + 2, w - 4, h - 4, Math.max(2, r - 2)); ctx.stroke();
+      return '#FFFFFF';
+    }
+    /* split */
+    var pair = info.classes.indexOf('acc-split') >= 0 ? parseInt(info.classes[1].replace('pair', ''), 10) : own;
+    ctx.save();
+    rrPath(ctx, x, y, w, h, r); ctx.clip();
+    ctx.fillStyle = PAL.base[pair]; ctx.fillRect(x, y, w, h);
+    ctx.beginPath(); ctx.moveTo(x + w, y); ctx.lineTo(x + w, y + h); ctx.lineTo(x, y + h); ctx.closePath();
+    ctx.fillStyle = PAL.base[(pair + 1) % 7]; ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = PAL.edge; ctx.lineWidth = 3; rrPath(ctx, x + 1.5, y + 1.5, w - 3, h - 3, Math.max(2, r - 1.5)); ctx.stroke();
+    return PAL.splitText[pair];
+  }
+
+  function drawColorSystemCanvas(ctx, sys, layout, x0, y0) {
+    var barLen = layout.barLen, barW = layout.barW;
+    var ks = clamp(barW / 165, 0.86, 1.5);
+    var fsMap = { 0.25: 9, 0.5: 11, 0.75: 11.5, 1: 14, 1.5: 15, 2: 17, 3: 19, 4: 21 };
+    var items = [];
+    sys.bars.forEach(function (bar, bi) {
+      var bx = x0 + bi * barW;
+      ctx.strokeStyle = PAL.line; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(bx, y0 + 18); ctx.lineTo(bx, y0 + 76); ctx.stroke();
+      if (bi === sys.bars.length - 1) { ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(bx + barW, y0 + 18); ctx.lineTo(bx + barW, y0 + 76); ctx.stroke(); }
+      ctx.fillStyle = PAL.quiet; ctx.font = '700 11px ' + F_SANS; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText(String(bar.number), bx + 5, y0 + 12);
+      bar.segs.forEach(function (seg) {
+        var sx = bx + (seg.start / barLen) * barW + 1.5;
+        var sw = (seg.dur / barLen) * barW - 3;
+        var by = y0 + 20, bh = 46;
+        var n = seg.note, info = noteStyleInfo(n);
+        var cx = sx + sw / 2, cy = by + bh / 2;
+        if (n.rest) {
+          ctx.save();
+          ctx.fillStyle = PAL.restFill; rrPath(ctx, sx, by, sw, bh, 14); ctx.fill();
+          ctx.strokeStyle = PAL.restLine; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); rrPath(ctx, sx + 1, by + 1, sw - 2, bh - 2, 13); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = PAL.restText; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.font = '800 ' + (fsMap[seg.dur] || 13) * ks + 'px ' + F_SANS;
+          ctx.fillText('쉼', cx, cy + 1);
+          ctx.restore();
+          items.push({ x1: sx, x2: sx + sw, b: by + bh, ni: seg.noteIndex, tieOut: seg.tieOut, tieIn: seg.tieIn, rest: true });
+          return;
+        }
+        if (info.star) {
+          /* star + label below (clean sticker look) */
+          var octv = Math.floor(n.d / 7);
+          var barH = Math.max(3.5, Math.min(5.5, sw * 0.8));
+          var fs2 = (seg.dur <= 0.75 ? 10 : 13) * ks;
+          ctx.fillStyle = PAL.ink[info.starColorIdx];
+          ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+          if (octv === 0) {
+            var R = Math.min(sw / 2 - 1, 13 * ks, 15);
+            drawStarCanvas(ctx, cx, by + R + 1.5, R, PAL.base[info.starColorIdx], PAL.base[info.starColorIdx], 2);
+            ctx.font = '800 ' + fs2.toFixed(1) + 'px ' + F_SANS;
+            ctx.fillText(noteLabel(n), cx, by + 43);
+          } else {
+            /* 별 + 계이름을 위/아래 위치선 사이에 맞춰 넣는다 */
+            var fsz = Math.min(fs2, 12.5);
+            var topZone = 2 + barH + 2.5;
+            var botZone = bh - 2 - barH - 1.5;
+            var avail = (octv > 0) ? (bh - topZone - 1.5) : (botZone - 1.5);
+            var R2 = Math.max(4, Math.min(sw / 2 - 2, (avail - 2 - fsz) / 2, 10.5 * ks, 15));
+            var total = R2 * 2 + 2 + fsz;
+            var top0 = (octv > 0 ? topZone : 0) + Math.max(0, (avail - total) / 2);
+            drawStarCanvas(ctx, cx, top0 + R2, R2, PAL.base[info.starColorIdx], PAL.base[info.starColorIdx], 2);
+            ctx.font = '800 ' + fsz.toFixed(1) + 'px ' + F_SANS;
+            ctx.fillText(noteLabel(n), cx, top0 + R2 * 2 + 2 + fsz * 0.82);
+            drawOctBarsCanvas(ctx, octv, sx, by, sw, bh, barH, PAL.octBar);
+          }
+          items.push({ x1: sx, x2: sx + sw, b: by + bh, ni: seg.noteIndex, tieOut: seg.tieOut, tieIn: seg.tieIn, rest: false });
+          return;
+        }
+        var r = Math.min(14, sw / 2);
+        var txt = fillForNote(ctx, info, info.own, sx, by, sw, bh, r, false);
+        var fs = (fsMap[seg.dur] || 13) * ks;
+        var octv2 = Math.floor(n.d / 7);
+        var fsc = octv2 >= 2 ? Math.min(fs, 21) : (octv2 !== 0 ? Math.min(fs, 26) : fs);
+        ctx.fillStyle = txt; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = '800 ' + fsc.toFixed(1) + 'px ' + F_SANS;
+        ctx.fillText(noteLabel(n), cx, cy + 1 + (octv2 >= 2 ? 4 : 0));
+        if (octv2 !== 0) {
+          var barH2 = Math.max(3.5, Math.min(5.5, sw * 0.8));
+          drawOctBarsCanvas(ctx, octv2, sx, by, sw, bh, barH2, octBarColorCanvas(info, info.own, n.acc || 0));
+        }
+        items.push({ x1: sx, x2: sx + sw, b: by + bh, ni: seg.noteIndex, tieOut: seg.tieOut, tieIn: seg.tieIn, rest: false });
+      });
+    });
+    /* ties */
+    ctx.strokeStyle = PAL.text; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (it.tieIn && i === 0) {
+        ctx.beginPath(); ctx.moveTo(x0 - 6, it.b - 8); ctx.quadraticCurveTo(x0 - 12, it.b + 10, it.x1 + 2, it.b + 2); ctx.stroke();
+      }
+      if (!it.tieOut || it.rest) continue;
+      var nx = items[i + 1];
+      if (nx && nx.ni === it.ni) {
+        ctx.beginPath(); ctx.moveTo(it.x2 - 2, it.b + 2);
+        ctx.quadraticCurveTo((it.x2 + nx.x1) / 2, it.b + 16, nx.x1 + 2, nx.b + 2); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.moveTo(it.x2 - 2, it.b + 2);
+        ctx.quadraticCurveTo(it.x2 + 14, it.b + 10, x0 + sys.bars.length * barW - 1, it.b - 8); ctx.stroke();
+      }
+    }
+  }
+
+  function drawRestCanvas(ctx, n, x, y, dur) {
+    var TOP = staffGeom.TOP, L = STAFF.L, yc = TOP + 2 * L;
+    ctx.fillStyle = PAL.restGlyph; ctx.strokeStyle = PAL.restGlyph;
+    ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (dur === 4) { ctx.fillRect(x - 7, TOP + L + 1, 14, 4.6); }
+    else if (dur === 3) { ctx.fillRect(x - 7, yc - 5.6, 14, 4.6); ctx.beginPath(); ctx.arc(x + 11, yc - 5.6, 2.1, 0, Math.PI * 2); ctx.fill(); }
+    else if (dur === 2) { ctx.fillRect(x - 7, yc - 5.6, 14, 4.6); }
+    else if (dur === 1) { ctx.beginPath(); ctx.moveTo(x + 2.5, yc - 11); ctx.lineTo(x - 3, yc - 5); ctx.lineTo(x + 3, yc); ctx.lineTo(x - 2.5, yc + 5); ctx.lineTo(x + 2.5, yc + 11); ctx.stroke(); }
+    else if (dur === 0.75 || dur === 0.5) {
+      ctx.beginPath(); ctx.arc(x - 2.4, yc - 4, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x + 4, yc - 10); ctx.bezierCurveTo(x + 2, yc - 5, x - 1, yc + 2, x - 3, yc + 10); ctx.stroke();
+      if (dur === 0.75) { ctx.beginPath(); ctx.arc(x + 8, yc - 4, 2.1, 0, Math.PI * 2); ctx.fill(); }
+    } else if (dur === 0.25) {
+      ctx.beginPath(); ctx.arc(x - 2.4, yc - 7, 2.1, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x - 2.4, yc - 0.5, 2.1, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x + 4, yc - 11); ctx.bezierCurveTo(x + 2, yc - 6, x - 1, yc + 2, x - 3, yc + 11); ctx.stroke();
+    }
+  }
+
+  function drawNoteCanvas(ctx, nd, x0, y0) {
+    var L = STAFF.L, TOP = staffGeom.TOP;
+    var n = nd.note, x = x0 + nd.x, y = y0 + nd.y, dur = nd.seg.dur;
+    var ss = nd.ss || 1;
+    if (n.rest) {
+      var yc = y0 + TOP + 2 * L;
+      ctx.save(); ctx.translate(x, yc); ctx.scale(ss, ss); ctx.translate(-x, -yc);
+      drawRestCanvasAt(ctx, dur, x, yc);
+      ctx.restore();
+      return;
+    }
+    var own = degOf(n.d);
+    var info = noteStyleInfo(n);
+    var whole = dur === 4, hollow = dur >= 2;
+    var lsc = nd.lsc || 1;
+    var rx = (whole ? 7.2 : 5.5) * ss * lsc, ry = (whole ? 4.2 : 3.9) * ss * lsc;
+    var stemUp = n.d < 6;
+    var flags = (dur === 0.5 || dur === 0.75) ? 1 : (dur === 0.25 ? 2 : 0);
+    var hasDot = (dur === 3 || dur === 1.5 || dur === 0.75);
+    var stemLen = 26 * (0.72 + 0.28 * ss);
+    var accOffStar = rx + 15 * ss * 0.34;
+    var accOffAcc = rx + 15 * ss * 0.28;
+
+    /* ledger lines */
+    ctx.strokeStyle = PAL.staffLine; ctx.lineWidth = 1.6;
+    ledgerList(n.d).forEach(function (dd) {
+      var ly = y0 + TOP + (10 - dd) * (L / 2);
+      ctx.beginPath(); ctx.moveTo(x - 9.5 * ss, ly); ctx.lineTo(x + 9.5 * ss, ly); ctx.stroke();
+    });
+
+    var stemColor, glyphColor, dotColor;
+    var accFs = 15 * ss;
+    if (info.star) {
+      var c = info.starColorIdx;
+      stemColor = PAL.ink[c]; glyphColor = PAL.ink[c]; dotColor = PAL.ink[c];
+      var R2 = 7.0 * ss * lsc;
+      if (hollow) drawStarCanvas(ctx, x, y, R2 * 1.15, '#FFFFFF', PAL.base[c], 3.4);
+      else drawStarCanvas(ctx, x, y, R2 * 1.15, PAL.base[c], PAL.base[c], 2);
+      ctx.fillStyle = glyphColor;
+      ctx.font = '800 ' + accFs.toFixed(1) + 'px ' + F_SANS; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText(n.acc > 0 ? '♯' : '♭', x - accOffStar, y + 5 * ss);
+    } else {
+      ctx.save();
+      ctx.translate(x, y); ctx.rotate(-20 * Math.PI / 180);
+      ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      if (!info.acc) {
+        stemColor = PAL.base[own]; dotColor = PAL.base[own];
+        if (hollow) { ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.strokeStyle = PAL.base[own]; ctx.lineWidth = 2.2; ctx.stroke(); }
+        else { ctx.fillStyle = PAL.base[own]; ctx.fill(); }
+      } else if (info.classes.indexOf('acc-black') >= 0) {
+        stemColor = PAL.text; dotColor = PAL.text; glyphColor = PAL.ink[own];
+        if (hollow) {
+          ctx.fillStyle = '#212121'; ctx.fill(); ctx.strokeStyle = PAL.base[own]; ctx.lineWidth = 2.2; ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(0, 0, Math.max(0.4, rx - 2.9 * ss), Math.max(0.4, ry - 1.9 * ss), 0, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        } else { ctx.fillStyle = '#212121'; ctx.fill(); ctx.strokeStyle = PAL.base[own]; ctx.lineWidth = 2.4; ctx.stroke(); }
+      } else {
+        var pair = (n.acc > 0) ? own : (own + 6) % 7;
+        stemColor = PAL.text; dotColor = PAL.text; glyphColor = PAL.ink[own];
+        var g = ctx.createLinearGradient(-rx, -ry, rx, ry);
+        g.addColorStop(0, PAL.base[pair]); g.addColorStop(0.5, PAL.base[pair]);
+        g.addColorStop(0.5, PAL.base[(pair + 1) % 7]); g.addColorStop(1, PAL.base[(pair + 1) % 7]);
+        ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = PAL.edge; ctx.lineWidth = 1.8; ctx.stroke();
+        if (hollow) { ctx.beginPath(); ctx.ellipse(0, 0, Math.max(0.4, rx - 3 * ss), Math.max(0.4, ry - 1.9 * ss), 0, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill(); }
+      }
+      ctx.restore();
+      if (n.acc) {
+        ctx.fillStyle = glyphColor;
+        ctx.font = '800 ' + accFs.toFixed(1) + 'px ' + F_SANS; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+        ctx.fillText(n.acc > 0 ? '♯' : '♭', x - accOffAcc, y + 5 * ss);
+      }
+    }
+    /* stem + flags */
+    if (!whole) {
+      var sx = stemUp ? x + rx - 0.7 * ss : x - rx + 0.7 * ss;
+      var ty = stemUp ? y - stemLen : y + stemLen;
+      ctx.strokeStyle = stemColor; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(sx, y); ctx.lineTo(sx, ty); ctx.stroke();
+      ctx.lineWidth = 2.6;
+      for (var f = 0; f < flags; f++) {
+        var fy = stemUp ? ty + f * 6 * ss : ty - f * 6 * ss;
+        var sg = stemUp ? 1 : -1;
+        ctx.beginPath(); ctx.moveTo(sx, fy);
+        ctx.bezierCurveTo(sx + 8 * ss, fy + sg * 4 * ss, sx + 9 * ss, fy + sg * 11 * ss, sx + 4.5 * ss, fy + sg * 17 * ss); ctx.stroke();
+      }
+    }
+    if (hasDot) {
+      var dotY = (n.d % 2 === 0) ? y - 5 : y;
+      ctx.beginPath(); ctx.arc(x + (whole ? 12.5 : 10.5) * ss * lsc, dotY, 2.2 * Math.max(0.75, ss), 0, Math.PI * 2);
+      ctx.fillStyle = dotColor; ctx.fill();
+    }
+    var labelUnits = n.acc ? 1.72 : 1;
+    var labelFs = Math.min(13.5 * ss, (nd.segW * 0.88) / labelUnits);
+    var octv = Math.floor(n.d / 7);
+    if (state.labels && labelFs >= 5) {
+      var ly2 = Math.max(y0 + TOP + 4 * L + 34, y + 21);
+      var inkIdx = info.star ? info.starColorIdx : own;
+      ctx.fillStyle = PAL.ink[inkIdx];
+      ctx.font = '800 ' + labelFs.toFixed(1) + 'px ' + F_SANS; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText(noteLabel(n), x, ly2);
+      if (octv !== 0) drawOctLabelBarsCanvas(ctx, x, ly2, labelFs, octv);
+    } else if (octv !== 0) {
+      drawOctHeadBarsCanvas(ctx, x, y, rx, ry, octv, ss);
+    }
+  }
+
+  function drawRestCanvasAt(ctx, dur, x, yc) {
+    var TOP = staffGeom.TOP, L = STAFF.L;
+    ctx.fillStyle = PAL.restGlyph; ctx.strokeStyle = PAL.restGlyph;
+    ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (dur === 4) { ctx.fillRect(x - 7, TOP + L + 1, 14, 4.6); }
+    else if (dur === 3) { ctx.fillRect(x - 7, yc - 5.6, 14, 4.6); ctx.beginPath(); ctx.arc(x + 11, yc - 5.6, 2.1, 0, Math.PI * 2); ctx.fill(); }
+    else if (dur === 2) { ctx.fillRect(x - 7, yc - 5.6, 14, 4.6); }
+    else if (dur === 1) { ctx.beginPath(); ctx.moveTo(x + 2.5, yc - 11); ctx.lineTo(x - 3, yc - 5); ctx.lineTo(x + 3, yc); ctx.lineTo(x - 2.5, yc + 5); ctx.lineTo(x + 2.5, yc + 11); ctx.stroke(); }
+    else if (dur === 0.75 || dur === 0.5) {
+      ctx.beginPath(); ctx.arc(x - 2.4, yc - 4, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x + 4, yc - 10); ctx.bezierCurveTo(x + 2, yc - 5, x - 1, yc + 2, x - 3, yc + 10); ctx.stroke();
+      if (dur === 0.75) { ctx.beginPath(); ctx.arc(x + 8, yc - 4, 2.1, 0, Math.PI * 2); ctx.fill(); }
+    } else if (dur === 0.25) {
+      ctx.beginPath(); ctx.arc(x - 2.4, yc - 7, 2.1, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x - 2.4, yc - 0.5, 2.1, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x + 4, yc - 11); ctx.bezierCurveTo(x + 2, yc - 6, x - 1, yc + 2, x - 3, yc + 11); ctx.stroke();
+    }
+  }
+
+  function drawStaffSystemCanvas(ctx, sys, layout, x0, y0, allNds, si) {
+    var L = STAFF.L, TOP = staffGeom.TOP;
+    var barsStart = layout.clefW + layout.tsW;
+    var barW = layout.barW;
+    var ss = layout.ss || 1, csf = layout.csf || 1;
+    var sysW = barsStart + sys.bars.length * barW;
+    ctx.strokeStyle = PAL.staffLine; ctx.lineWidth = 1.3;
+    for (var li = 0; li < 5; li++) { var ly = y0 + TOP + li * L; ctx.beginPath(); ctx.moveTo(x0, ly); ctx.lineTo(x0 + sysW, ly); ctx.stroke(); }
+    /* clef */
+    ctx.save();
+    ctx.translate(x0 + 16.5 * (1 - ss) + 3 * ss, y0 + (TOP + 20.2) * (1 - ss) + ss * (TOP - 14));
+    ctx.scale(ss, ss);
+    ctx.strokeStyle = PAL.line; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.stroke(new Path2D(CLEF_D)); ctx.restore();
+    /* time signature (first system only) */
+    if (layout.systems[0] === sys) {
+      ctx.fillStyle = PAL.line; ctx.font = '400 ' + (20 * csf).toFixed(1) + 'px ' + F_TITLE; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      var tsx = x0 + layout.clefW + layout.tsW / 2 + 1;
+      ctx.fillText(state.timeSig.charAt(0), tsx, y0 + TOP + 2 * L - 2.5 * csf);
+      ctx.fillText(state.timeSig.charAt(2), tsx, y0 + TOP + 4 * L - 2.5 * csf);
+    }
+    /* barlines */
+    ctx.strokeStyle = PAL.line;
+    sys.bars.forEach(function (bar, bi) {
+      var bx = x0 + barsStart + bi * barW;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(bx, y0 + TOP); ctx.lineTo(bx, y0 + TOP + 4 * L); ctx.stroke();
+    });
+    var endX = x0 + barsStart + sys.bars.length * barW;
+    ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(endX, y0 + TOP); ctx.lineTo(endX, y0 + TOP + 4 * L); ctx.stroke();
+    if (layout.systems[layout.systems.length - 1] === sys) {
+      ctx.lineWidth = 3.4; ctx.beginPath(); ctx.moveTo(endX - 3.4, y0 + TOP); ctx.lineTo(endX - 3.4, y0 + TOP + 4 * L); ctx.stroke();
+    }
+
+    /* notes + ties (same system and across systems) */
+    var nds = staffSystemNotes(sys, layout);
+    nds.forEach(function (nd) { drawNoteCanvas(ctx, nd, x0, y0); });
+    ctx.strokeStyle = PAL.text; ctx.lineWidth = 2; ctx.lineCap = 'round';
+    for (var i = 0; i < nds.length - 1; i++) {
+      var A = nds[i], B = nds[i + 1];
+      if (A.noteIndex === B.noteIndex && A.seg.tieOut && !A.note.rest) {
+        var dir = A.note.d >= 6 ? -1 : 1;
+        var ax = x0 + A.x + 6.5 * ss, ay = y0 + A.y + dir * 5.5 * ss, bx2 = x0 + B.x - 6.5 * ss, by2 = y0 + B.y + dir * 5.5 * ss;
+        ctx.beginPath(); ctx.moveTo(ax, ay);
+        ctx.quadraticCurveTo((ax + bx2) / 2, (ay + by2) / 2 + dir * 15 * ss, bx2, by2); ctx.stroke();
+      }
+    }
+    if (nds.length && nds[nds.length - 1].seg.tieOut && !nds[nds.length - 1].note.rest) {
+      var L0 = nds[nds.length - 1], d0 = L0.note.d >= 6 ? -1 : 1;
+      var ex = x0 + sysW, ey = y0 + L0.y;
+      ctx.beginPath(); ctx.moveTo(x0 + L0.x + 6.5 * ss, ey + d0 * 5.5 * ss);
+      ctx.quadraticCurveTo(ex + 4, ey + d0, ex - 2, ey + d0 * 11 * ss); ctx.stroke();
+    }
+    if (nds.length && nds[0].seg.tieIn && !nds[0].note.rest) {
+      var F0 = nds[0], d1 = F0.note.d >= 6 ? -1 : 1;
+      var fy0 = y0 + F0.y;
+      ctx.beginPath(); ctx.moveTo(x0 + 2, fy0 + d1 * 11 * ss);
+      ctx.quadraticCurveTo(x0 - 6, fy0 + d1, x0 + F0.x - 6.5 * ss, fy0 + d1 * 5.5 * ss); ctx.stroke();
+    }
+    /* bar numbers last, with a white halo so high ledger lines never hide them */
+    ctx.font = '700 ' + (11 * clamp(ss, 0.85, 1.1)).toFixed(1) + 'px ' + F_SANS; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = '#FFFFFF';
+    sys.bars.forEach(function (bar, bi) {
+      var bx = x0 + barsStart + bi * barW;
+      var txt = String(bar.number);
+      ctx.strokeText(txt, bx + 4 * csf, y0 + TOP - 12 * Math.max(0.85, csf));
+      ctx.fillStyle = PAL.quiet;
+      ctx.fillText(txt, bx + 4 * csf, y0 + TOP - 12 * Math.max(0.85, csf));
+    });
+  }
+
+  function roundRectC(ctx, x, y, w, h, r) { rrPath(ctx, x, y, w, h, r); }
+
+  function buildScoreCanvas() {
+    var scale = 2;
+    var W = 720, M = 26;
+    var innerW = W - M * 2;
+    var G = updateStaffGeom();
+    var layout = layoutFor(state.notes, state.timeSig, state.view, innerW);
+    var rowH = state.view === 'staff' ? (G.H + 6) : 92;
+    var hasAcc = state.notes.some(function (n) { return !n.rest && n.acc; });
+    var legendH = hasAcc ? 112 : 52;
+    var headH = 78;
+    var totalH = M + headH + Math.max(1, layout.systems.length) * rowH + legendH + M;
+    var c = document.createElement('canvas');
+    c.width = W * scale; c.height = Math.round(totalH * scale);
+    var ctx = c.getContext('2d');
+    ctx.scale(scale, scale);
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, totalH);
+
+    /* header */
+    ctx.fillStyle = PAL.text; ctx.font = '400 30px ' + F_TITLE; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(state.title || '제목 없는 악보', M, M + 32);
+    ctx.fillStyle = PAL.quiet; ctx.font = '700 13px ' + F_SANS;
+    ctx.fillText('박자 ' + state.timeSig + '   ·   ♩ = ' + state.bpm, M, M + 56);
+
+    var y = M + headH;
+    layout.systems.forEach(function (sys, si) {
+      if (state.view === 'staff') drawStaffSystemCanvas(ctx, sys, layout, M, y, null, si);
+      else drawColorSystemCanvas(ctx, sys, layout, M, y);
+      y += rowH;
+    });
+    if (!state.notes.length) {
+      ctx.fillStyle = PAL.quiet; ctx.font = '700 15px ' + F_SANS;
+      ctx.fillText('아직 계이름이 없어요.', M, y + 24);
+      y += 44;
+    }
+
+    /* legend */
+    var lx = M, ly = y + 12;
+    ctx.strokeStyle = '#E2D5C2'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(M, ly - 6); ctx.lineTo(W - M, ly - 6); ctx.stroke(); ctx.setLineDash([]);
+    for (var i = 0; i < 7; i++) {
+      ctx.beginPath(); ctx.arc(lx + 8, ly + 12, 7, 0, Math.PI * 2); ctx.fillStyle = PAL.base[i]; ctx.fill();
+      ctx.fillStyle = PAL.ink[i]; ctx.font = '800 13px ' + F_SANS; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText(DEG_NAMES[i], lx + 19, ly + 17);
+      lx += 50;
+    }
+    ctx.fillStyle = PAL.restFill; ctx.strokeStyle = PAL.restLine; ctx.lineWidth = 1.5; ctx.setLineDash([3, 2]);
+    roundRectC(ctx, lx, ly + 3, 34, 18, 6); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = PAL.restText; ctx.font = '800 12px ' + F_SANS; ctx.textAlign = 'center';
+    ctx.fillText('쉼', lx + 17, ly + 16.5);
+
+    if (hasAcc) {
+      var ly2 = ly + 44;
+      if (state.accStyle === 'star') {
+        var cols = [0, 1, 3, 4, 5], labs = ['도♯·레♭', '레♯·미♭', '파♯·솔♭', '솔♯·라♭', '라♯·시♭'];
+        var sx2 = M;
+        for (var k = 0; k < 5; k++) {
+          drawStarCanvas(ctx, sx2 + 9, ly2 + 8, 9, PAL.base[cols[k]], PAL.base[cols[k]], 2);
+          ctx.fillStyle = PAL.ink[cols[k]]; ctx.font = '800 12px ' + F_SANS; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+          ctx.fillText(labs[k], sx2 + 23, ly2 + 12);
+          sx2 += 128;
+        }
+        ctx.fillStyle = PAL.text; ctx.font = '700 13px ' + F_SANS; ctx.textAlign = 'left';
+        ctx.fillText('★ 별 = 바로 왼쪽 흰 건반 위 검은 건반', M, ly2 + 42);
+      } else {
+        var cols2 = [0, 1, 3, 4, 5];
+        var labs2 = state.accStyle === 'black' ? ['도♯', '레♯', '파♯', '솔♯', '라♯'] : ['도♯·레♭', '레♯·미♭', '파♯·솔♭', '솔♯·라♭', '라♯·시♭'];
+        var sx3 = M;
+        for (var k2 = 0; k2 < 5; k2++) {
+          if (state.accStyle === 'black') {
+            ctx.fillStyle = '#212121'; rrPath(ctx, sx3, ly2, 28, 18, 6); ctx.fill();
+            ctx.strokeStyle = PAL.base[cols2[k2]]; ctx.lineWidth = 3; rrPath(ctx, sx3 + 1.5, ly2 + 1.5, 25, 15, 5); ctx.stroke();
+          } else {
+            ctx.save(); rrPath(ctx, sx3, ly2, 28, 18, 6); ctx.clip();
+            ctx.fillStyle = PAL.base[k2]; ctx.fillRect(sx3, ly2, 28, 18);
+            ctx.beginPath(); ctx.moveTo(sx3 + 28, ly2); ctx.lineTo(sx3 + 28, ly2 + 18); ctx.lineTo(sx3, ly2 + 18); ctx.closePath();
+            ctx.fillStyle = PAL.base[k2 + 1]; ctx.fill(); ctx.restore();
+            ctx.strokeStyle = PAL.edge; ctx.lineWidth = 2; rrPath(ctx, sx3 + 1, ly2 + 1, 26, 16, 5); ctx.stroke();
+          }
+          ctx.fillStyle = PAL.ink[cols2[k2]]; ctx.font = '800 12px ' + F_SANS; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+          ctx.fillText(labs2[k2], sx3 + 36, ly2 + 13);
+          sx3 += 128;
+        }
+        ctx.fillStyle = PAL.text; ctx.font = '700 13px ' + F_SANS; ctx.textAlign = 'left';
+        ctx.fillText(state.accStyle === 'black' ? '♯·♭ = 검은 건반 · 테두리 색 = 그 음의 무지개 색' : '♯·♭ = 양옆 두 흰 건반 색을 반씩', M, ly2 + 42);
+      }
+    }
+    /* 옥타브 위치선 안내 — 낮은 음(아래 줄) · 가운데 음(줄 없음) · 높은 음(위 줄) */
+    drawOctLegendCanvas(ctx, M, hasAcc ? (ly + 44 + 58) : (ly + 44));
+    return c;
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  print / image preview modal
+   *  (iOS WKWebView ignores window.print() and <a download> silently, so the
+   *   preview shows the PNG right in the app: long-press to save, Web Share
+   *   to send/print, plus window.print / download where they work)
+   * ------------------------------------------------------------------ */
+  var previewOpen = false;
+  var previewReturnFocus = null;
+  var previewUrl = '';
+  var previewBlob = null;
+  var previewFile = null;
+  var previewToken = 0;
+  var PREVIEW_PRINT_HINT = '인쇄 창이 열리지 않으면 그림을 길게 눌러 사진에 저장하거나, 공유를 눌러 주세요.';
+  var PREVIEW_MANUAL_HINT = '그림을 길게 눌러 사진에 저장해 주세요.';
+
+  function previewMsg(msg, isBad) {
+    previewStatus.textContent = msg || '';
+    previewStatus.classList.toggle('bad', !!isBad);
+  }
+
+  function dataUrlToBlob(url) {
+    try {
+      var s = String(url || '');
+      var comma = s.indexOf(',');
+      if (comma < 0) return null;
+      var bin = atob(s.slice(comma + 1));
+      var len = bin.length;
+      var bytes = new Uint8Array(len);
+      for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      return new Blob([bytes], { type: 'image/png' });
+    } catch (e) { return null; }
+  }
+
+  function makePngFile(blob, name) {
+    if (!blob || typeof File !== 'function') return null;
+    try { return new File([blob], name, { type: 'image/png' }); } catch (e) { return null; }
+  }
+
+  function shareSupported() {
+    try {
+      if (!navigator.share || !navigator.canShare || typeof File !== 'function') return false;
+      var probe = makePngFile(new Blob(['png'], { type: 'image/png' }), 'probe.png');
+      if (!probe) return false;
+      return !!navigator.canShare({ files: [probe] });
+    } catch (e) { return false; }
+  }
+
+  /* iOS WKWebView (in-app browsers) ignores window.print() and <a download> silently.
+     There, hide those dead buttons and show a clear long-press note instead. */
+  function isSilentPrintWebView() {
+    try {
+      if (window.webkit && window.webkit.messageHandlers) return true;
+      var ua = navigator.userAgent || '';
+      if (/iPhone|iPad|iPod/i.test(ua) && !/Safari/i.test(ua)) return true;
+    } catch (e) {}
+    return false;
+  }
+
+  function openPreview(trigger) {
+    flushText();
+    if (!state.notes.length) { toast('먼저 계이름을 넣어 주세요'); return; }
+    var canvas, url;
+    try {
+      canvas = buildScoreCanvas();
+      url = canvas.toDataURL('image/png');
+    } catch (e) {
+      toast('이미지를 만들지 못했어요');
+      return;
+    }
+    previewToken++;
+    var token = previewToken;
+    var fname = safeFileName(state.title) + '.png';
+    previewUrl = url;
+    previewBlob = dataUrlToBlob(url);
+    previewFile = makePngFile(previewBlob, fname);
+    try {
+      if (canvas.toBlob) {
+        canvas.toBlob(function (blob) {
+          if (token !== previewToken) return;
+          if (blob) previewBlob = blob;
+          var f = makePngFile(blob, fname);
+          if (f) previewFile = f;
+        }, 'image/png');
+      }
+    } catch (e2) {}
+    previewImg.src = url;
+    previewImg.alt = (state.title || '무지개 계이름 악보') + ' 악보 그림';
+    previewMsg('');
+    previewShareBtn.hidden = !shareSupported();
+    var silent = isSilentPrintWebView();
+    previewPrintBtn.hidden = silent;
+    previewSaveBtn.hidden = silent;
+    previewLimitNote.hidden = !silent;
+
+    previewReturnFocus = trigger || document.activeElement;
+    previewOpen = true;
+    previewModal.hidden = false;
+    document.documentElement.classList.add('preview-open');
+    document.body.classList.add('preview-open');
+    appEl.setAttribute('aria-hidden', 'true');
+    try { if ('inert' in appEl) appEl.inert = true; } catch (e3) {}
+    try { previewDialog.focus(); } catch (e4) {}
+  }
+
+  function closePreview() {
+    if (!previewOpen) return;
+    previewOpen = false;
+    previewModal.hidden = true;
+    document.documentElement.classList.remove('preview-open');
+    document.body.classList.remove('preview-open');
+    appEl.removeAttribute('aria-hidden');
+    try { if ('inert' in appEl) appEl.inert = false; } catch (e) {}
+    var back = previewReturnFocus;
+    previewReturnFocus = null;
+    if (back && back.focus && document.contains(back)) { try { back.focus(); } catch (e2) {} }
+  }
+
+  function sharePreview() {
+    if (!previewOpen) return;
+    var title = state.title || '무지개 계이름 악보';
+    if (!navigator.share) {
+      previewMsg('이 화면에서는 공유를 열 수 없어요. ' + PREVIEW_MANUAL_HINT, true);
+      return;
+    }
+    var file = previewFile;
+    if (!file) file = makePngFile(previewBlob || dataUrlToBlob(previewUrl), safeFileName(state.title) + '.png');
+    if (!file) {
+      previewMsg('공유할 그림을 준비하지 못했어요. ' + PREVIEW_MANUAL_HINT, true);
+      return;
+    }
+    try {
+      var p = navigator.share({ files: [file], title: title });
+      if (p && typeof p.then === 'function') {
+        p.then(function () {
+          if (previewOpen) previewMsg('공유 창을 열었어요');
+        }).catch(function (err) {
+          var nm = err && err.name;
+          if (nm === 'AbortError') previewMsg('공유를 취소했어요');
+          else previewMsg('공유 창을 열지 못했어요. ' + PREVIEW_MANUAL_HINT, true);
+        });
+      }
+    } catch (e) {
+      previewMsg('공유 창을 열지 못했어요. ' + PREVIEW_MANUAL_HINT, true);
+    }
+  }
+
+  function downloadPreviewPng() {
+    if (!previewUrl) return;
+    var href = previewUrl;
+    var revoke = '';
+    try {
+      if (previewBlob && window.URL && URL.createObjectURL) {
+        href = URL.createObjectURL(previewBlob);
+        revoke = href;
+      }
+    } catch (e0) {}
+    try {
+      var a = document.createElement('a');
+      a.href = href;
+      a.download = safeFileName(state.title) + '.png';
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        if (a.parentNode) a.parentNode.removeChild(a);
+        if (revoke) { try { URL.revokeObjectURL(revoke); } catch (e2) {} }
+      }, 4000);
+      previewMsg('PNG 파일 저장을 시작했어요. 저장되지 않으면 그림을 길게 눌러 사진에 저장해 주세요.');
+    } catch (e) {
+      if (revoke) { try { URL.revokeObjectURL(revoke); } catch (e3) {} }
+      previewMsg('파일로 저장하지 못했어요. ' + PREVIEW_MANUAL_HINT, true);
+    }
+  }
+
+  function printFromPreview() {
+    if (typeof window.print !== 'function') {
+      previewMsg(PREVIEW_PRINT_HINT, true);
+      return;
+    }
+    try {
+      window.print();
+    } catch (e) {
+      previewMsg(PREVIEW_PRINT_HINT, true);
+      return;
+    }
+    /* WKWebView's window.print() can silently do nothing: hint the other routes if print never starts */
+    setTimeout(function () {
+      if (previewOpen) previewMsg(PREVIEW_PRINT_HINT);
+    }, 700);
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  events
+   * ------------------------------------------------------------------ */
+  viewSeg.addEventListener('click', function (e) {
+    var b = e.target.closest('.seg-btn');
+    if (!b) return;
+    state.view = b.getAttribute('data-view') === 'staff' ? 'staff' : 'color';
+    savePrefs();
+    updateUI();
+    refreshScore();
+  });
+
+  barsSeg.addEventListener('click', function (e) {
+    var b = e.target.closest('.seg-btn');
+    if (!b) return;
+    var v = parseInt(b.getAttribute('data-bars'), 10) === 2 ? 2 : 4;
+    if (v === state.barsPerLine) return;
+    state.barsPerLine = v;
+    savePrefs();
+    updateUI();
+    refreshScore();
+  });
+
+  labelToggle.addEventListener('change', function () {
+    state.labels = !!labelToggle.checked;
+    savePrefs();
+    if (state.view === 'staff') refreshScore();
+  });
+
+  accSeg.addEventListener('click', function (e) {
+    var b = e.target.closest('.seg-btn');
+    if (!b) return;
+    setAccStyle(b.getAttribute('data-acc'), true);
+  });
+
+  tsSeg.addEventListener('click', function (e) {
+    var b = e.target.closest('.seg-btn');
+    if (!b) return;
+    state.timeSig = b.getAttribute('data-ts');
+    state.edited = true;
+    state.activeExample = -1;
+    updateUI();
+    refreshScore();
+    scheduleAutoSave();
+  });
+
+  durGrid.addEventListener('click', function (e) {
+    var b = e.target.closest('.dur-chip');
+    if (!b) return;
+    if (b.id === 'restAddBtn') { addRest(); return; }
+    var v = parseFloat(b.getAttribute('data-dur'));
+    if (v) { state.selectedDur = v; updateUI(); }
+  });
+
+  piano.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-d]');
+    if (!b) return;
+    var d = parseInt(b.getAttribute('data-d'), 10);
+    var acc = parseInt(b.getAttribute('data-acc') || '0', 10) || 0;
+    onKeyTap(d, acc);
+  });
+
+  undoBtn.addEventListener('click', function () {
+    flushText();
+    if (!state.notes.length) { kbNote.textContent = '지울 음이 없어요'; return; }
+    state.notes.pop();
+    state.edited = true;
+    state.activeExample = -1;
+    kbNote.textContent = '마지막 음을 지웠어요';
+    afterNotesChanged(-1);
+    updateUI();
+  });
+
+  clearBtn.addEventListener('click', function () {
+    flushText();
+    if (!state.notes.length) return;
+    state.notes = [];
+    state.edited = true;
+    state.activeExample = -1;
+    kbNote.textContent = '악보를 비웠어요';
+    afterNotesChanged(-1);
+    updateUI();
+  });
+
+  noteText.addEventListener('input', function () {
+    state.text = noteText.value;
+    state.edited = true;
+    state.activeExample = -1;
+    clearTimeout(textTimer);
+    textTimer = setTimeout(function () { textTimer = null; reparse(true); updateUI(); }, 280);
+  });
+  noteText.addEventListener('change', function () {
+    state.text = noteText.value;
+    clearTimeout(textTimer);
+    textTimer = null;
+    reparse(true);
+    updateUI();
+  });
+  applyTextBtn.addEventListener('click', function () {
+    state.text = noteText.value;
+    clearTimeout(textTimer);
+    textTimer = null;
+    reparse(true);
+    updateUI();
+    if (state.bad.length) toast('이해하지 못한 부분이 있어요');
+    else if (!state.notes.length) toast('계이름을 적어 주세요');
+    else toast('악보를 그렸어요');
+  });
+
+  songTitle.addEventListener('input', function () {
+    state.title = songTitle.value;
+    state.edited = true;
+    state.activeExample = -1;
+    printTitle.textContent = state.title || '제목 없는 악보';
+    scheduleAutoSave();
+  });
+
+  bpmRange.addEventListener('input', function () {
+    state.bpm = clamp(parseInt(bpmRange.value, 10) || 100, 60, 140);
+    bpmOut.textContent = String(state.bpm);
+    printMeta.textContent = '박자 ' + state.timeSig + ' · ♩ = ' + state.bpm;
+    if (playing) stopPlay();
+    scheduleAutoSave();
+  });
+
+  playBtn.addEventListener('click', startPlay);
+  stopBtn.addEventListener('click', stopPlay);
+  saveBtn.addEventListener('click', function () { flushText(); if (persistCurrent(true)) { state.edited = false; } });
+  printBtn.addEventListener('click', function () { openPreview(printBtn); });
+  pngBtn.addEventListener('click', function () { openPreview(pngBtn); });
+  previewCloseBtn.addEventListener('click', closePreview);
+  previewCloseX.addEventListener('click', closePreview);
+  previewModal.addEventListener('click', function (e) { if (e.target === previewModal) closePreview(); });
+  previewShareBtn.addEventListener('click', sharePreview);
+  previewPrintBtn.addEventListener('click', printFromPreview);
+  previewSaveBtn.addEventListener('click', downloadPreviewPng);
+
+  document.addEventListener('keydown', function (e) {
+    if (!previewOpen) return;
+    var k = e.key;
+    if (k === 'Escape' || k === 'Esc') { e.preventDefault(); closePreview(); return; }
+    if (k !== 'Tab') return;
+    var nodes = previewDialog.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+    var list = [];
+    for (var i = 0; i < nodes.length; i++) {
+      if (nodes[i].hidden || nodes[i].disabled) continue;
+      var st = getComputedStyle(nodes[i]);
+      if (st.display === 'none' || st.visibility === 'hidden') continue;
+      list.push(nodes[i]);
+    }
+    if (!list.length) { e.preventDefault(); try { previewDialog.focus(); } catch (e1) {} return; }
+    var first = list[0], last = list[list.length - 1];
+    var active = document.activeElement;
+    if (e.shiftKey) {
+      if (active === previewDialog || active === first || !previewDialog.contains(active)) { e.preventDefault(); try { last.focus(); } catch (e2) {} }
+    } else if (active === last || !previewDialog.contains(active)) {
+      e.preventDefault(); try { first.focus(); } catch (e3) {}
+    }
+  });
+
+  exampleChips.addEventListener('click', function (e) {
+    var b = e.target.closest('.ex-chip');
+    if (!b) return;
+    var i = parseInt(b.getAttribute('data-ex'), 10);
+    requestReplace(function () { applyExample(i); });
+  });
+  confirmYes.addEventListener('click', function () { var fn = pendingReplace; hideConfirm(); if (fn) fn(); });
+  confirmNo.addEventListener('click', hideConfirm);
+
+  newBtn.addEventListener('click', function () { requestReplace(applyNew); });
+
+  window.addEventListener('beforeprint', function () {
+    if (previewOpen) closePreview();
+    flushText();
+    state.printing = true;
+    refreshScore();
+  });
+  window.addEventListener('afterprint', function () {
+    state.printing = false;
+    refreshScore();
+  });
+  /* fallback for browsers that switch the print media query without firing beforeprint */
+  try {
+    var printMq = window.matchMedia ? window.matchMedia('print') : null;
+    if (printMq) {
+      var onPrintMq = function (m) {
+        var on = !!(m && m.matches);
+        if (on === !!state.printing) return;
+        if (on && previewOpen) closePreview();
+        if (on) flushText();
+        state.printing = on;
+        refreshScore();
+      };
+      if (printMq.addEventListener) printMq.addEventListener('change', onPrintMq);
+      else if (printMq.addListener) printMq.addListener(onPrintMq);
+    }
+  } catch (ePrint) {}
+
+  var lastW = 0;
+  window.addEventListener('resize', function () {
+    if (state.printing) return;
+    var w = hostWidth();
+    if (w !== lastW) { lastW = w; refreshScore(); }
+  });
+
+  /* ------------------------------------------------------------------ *
+   *  init
+   * ------------------------------------------------------------------ */
+  function applyTheme() {
+    var dark = false;
+    try { dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  }
+
+  function init() {
+    applyTheme();
+    try {
+      if (window.matchMedia) {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        if (mq.addEventListener) mq.addEventListener('change', function () { applyTheme(); if (state.view === 'staff') refreshScore(); });
+      }
+    } catch (e) {}
+
+    /* prefs — read only; nothing is written at load */
+    var prefs = null;
+    try { prefs = JSON.parse(lsGet(K_PREFS) || 'null'); } catch (e2) { prefs = null; }
+    if (prefs && typeof prefs === 'object') {
+      state.view = prefs.view === 'staff' ? 'staff' : 'color';
+      state.labels = prefs.labels !== false;
+      state.barsPerLine = prefs.barsPerLine === 2 ? 2 : 4;
+    }
+    var accRaw = lsGet(K_ACC);
+    state.accStyle = (accRaw === 'black' || accRaw === 'split' || accRaw === 'star') ? accRaw : 'star';
+
+    buildExampleChips();
+    renderPiano();
+
+    var cur = lsGet(K_CUR);
+    var loaded = false;
+    if (cur) {
+      var raw = lsGet(K_SONG + cur);
+      if (raw) {
+        try { applySong(JSON.parse(raw), cur); loaded = true; } catch (e3) {}
+      }
+    }
+    if (!loaded) {
+      var ex = EXAMPLES[0];
+      state.songId = null;
+      state.title = ex.title;
+      state.timeSig = ex.timeSig;
+      state.bpm = ex.bpm;
+      state.text = ex.text;
+      state.edited = false;
+      state.activeExample = 0;
+      var res = parseSong(state.text);
+      state.notes = res.notes;
+      state.bad = res.bad;
+      state.rangeBad = res.rangeBad || [];
+      refreshScore();
+      updateUI();
+    } else {
+      state.activeExample = -1;
+    }
+    renderSavedList();
+    lastW = hostWidth();
+  }
+
+  /* debug hook for verification */
+  window.__rb = {
+    state: state,
+    parseSong: parseSong,
+    serializeNotes: serializeNotes,
+    layoutFor: layoutFor,
+    layoutBars: layoutBars,
+    noteStyleInfo: noteStyleInfo,
+    midiOf: midiOf,
+    refreshScore: refreshScore,
+    applyExample: applyExample,
+    buildScoreCanvas: buildScoreCanvas,
+    openPreview: openPreview,
+    closePreview: closePreview,
+    hostWidth: hostWidth,
+    staffMetrics: staffMetrics,
+    currentStaffGeom: function () { return staffGeom; },
+    get measuresPerLine() { return barsPerLine(); },
+    get barsPerLine() { return barsPerLine(); },
+    colorBlockMetrics: colorBlockMetrics,
+    octBarColorCanvas: octBarColorCanvas,
+    PAL: PAL
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
