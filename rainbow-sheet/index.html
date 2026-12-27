@@ -2970,6 +2970,50 @@ html.preview-open, body.preview-open { overflow: hidden; }
     }
   }
 
+  function savePngHref(href, fname, revoke) {
+    var a = document.createElement('a');
+    a.href = href;
+    a.download = fname;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      if (revoke) { try { URL.revokeObjectURL(revoke); } catch (e2) {} }
+    }, 4000);
+  }
+
+  /* 「이미지 저장」 in a real browser: build the PNG and download it right away
+     (the click stays inside the tap so Safari allows the download). */
+  function downloadPngDirect() {
+    flushText();
+    if (!state.notes.length) { toast('먼저 계이름을 넣어 주세요'); return; }
+    var canvas, url;
+    try {
+      canvas = buildScoreCanvas();
+      url = canvas.toDataURL('image/png');
+    } catch (e) {
+      toast('이미지를 만들지 못했어요');
+      return;
+    }
+    var href = url;
+    var revoke = '';
+    try {
+      var blob = dataUrlToBlob(url);
+      if (blob && window.URL && URL.createObjectURL) {
+        href = URL.createObjectURL(blob);
+        revoke = href;
+      }
+    } catch (e0) {}
+    try {
+      savePngHref(href, safeFileName(state.title) + '.png', revoke);
+      toast('PNG 파일 저장을 시작했어요');
+    } catch (e1) {
+      if (revoke) { try { URL.revokeObjectURL(revoke); } catch (e3) {} }
+      toast('파일로 저장하지 못했어요. 인쇄를 눌러 그림을 길게 눌러 저장해 주세요');
+    }
+  }
+
   function downloadPreviewPng() {
     if (!previewUrl) return;
     var href = previewUrl;
@@ -2981,16 +3025,7 @@ html.preview-open, body.preview-open { overflow: hidden; }
       }
     } catch (e0) {}
     try {
-      var a = document.createElement('a');
-      a.href = href;
-      a.download = safeFileName(state.title) + '.png';
-      a.rel = 'noopener';
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(function () {
-        if (a.parentNode) a.parentNode.removeChild(a);
-        if (revoke) { try { URL.revokeObjectURL(revoke); } catch (e2) {} }
-      }, 4000);
+      savePngHref(href, safeFileName(state.title) + '.png', revoke);
       previewMsg('PNG 파일 저장을 시작했어요. 저장되지 않으면 그림을 길게 눌러 사진에 저장해 주세요.');
     } catch (e) {
       if (revoke) { try { URL.revokeObjectURL(revoke); } catch (e3) {} }
@@ -3144,7 +3179,7 @@ html.preview-open, body.preview-open { overflow: hidden; }
   stopBtn.addEventListener('click', stopPlay);
   saveBtn.addEventListener('click', function () { flushText(); if (persistCurrent(true)) { state.edited = false; } });
   printBtn.addEventListener('click', function () { openPreview(printBtn); });
-  pngBtn.addEventListener('click', function () { openPreview(pngBtn); });
+  pngBtn.addEventListener('click', downloadPngDirect);
   previewCloseBtn.addEventListener('click', closePreview);
   previewCloseX.addEventListener('click', closePreview);
   previewModal.addEventListener('click', function (e) { if (e.target === previewModal) closePreview(); });
