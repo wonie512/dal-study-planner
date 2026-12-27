@@ -3179,7 +3179,11 @@ html.preview-open, body.preview-open { overflow: hidden; }
   stopBtn.addEventListener('click', stopPlay);
   saveBtn.addEventListener('click', function () { flushText(); if (persistCurrent(true)) { state.edited = false; } });
   printBtn.addEventListener('click', function () { openPreview(printBtn); });
-  pngBtn.addEventListener('click', downloadPngDirect);
+  pngBtn.addEventListener('click', function () {
+    /* in a WKWebView (in-app browser) <a download> silently does nothing: show the long-press preview instead */
+    if (isSilentPrintWebView()) openPreview(pngBtn);
+    else downloadPngDirect();
+  });
   previewCloseBtn.addEventListener('click', closePreview);
   previewCloseX.addEventListener('click', closePreview);
   previewModal.addEventListener('click', function (e) { if (e.target === previewModal) closePreview(); });
