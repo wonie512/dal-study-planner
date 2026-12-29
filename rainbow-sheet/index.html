@@ -597,10 +597,14 @@ html.preview-open, body.preview-open { overflow: hidden; }
   font-size: 13.5px; font-weight: 800; line-height: 1.45; color: var(--text);
 }
 .preview-note[hidden] { display: none; }
+.preview-orient { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.preview-orient-cap { font-size: 13.5px; font-weight: 800; color: var(--text); white-space: nowrap; }
+.preview-orient .seg { flex: 0 0 auto; }
+.preview-orient .seg-btn { padding: 0 14px; }
 
 /* ---------- print ---------- */
+/* 종이 방향(@page)은 <style id="printPageStyle">에서 세로/가로 선택에 맞춰 바꾼다 */
 @media print {
-  @page { size: A4 portrait; margin: 10mm; }
   html.preview-open, body.preview-open { overflow: visible !important; }
   .preview-modal { display: none !important; }
   :root, :root[data-theme="dark"] {
@@ -634,8 +638,14 @@ html.preview-open, body.preview-open { overflow: hidden; }
   .color-sys, .staff-svg { break-inside: avoid; page-break-inside: avoid; }
   .legend { break-inside: avoid; page-break-inside: avoid; margin-top: 8px; }
   .blk.playing { box-shadow: none !important; transform: none !important; }
+  /* A4 가로: 넓어진 폭에 맞춰 제목을 조금 키우고, 세로 공간이 좁으므로 위아래 여백을 살짝 줄인다 */
+  html[data-print-orient="landscape"] .print-head { margin-bottom: 3px; }
+  html[data-print-orient="landscape"] .print-title { font-size: 32px; }
+  html[data-print-orient="landscape"] .score-staff { gap: 0; }
+  html[data-print-orient="landscape"] .legend { margin-top: 1px; padding-top: 4px; gap: 3px; }
 }
 </style>
+<style id="printPageStyle">@page { size: A4 landscape; margin: 10mm; }</style>
 </head>
 <body>
 <div id="app">
@@ -813,6 +823,13 @@ html.preview-open, body.preview-open { overflow: hidden; }
       <button type="button" class="btn small preview-x" id="previewCloseX" aria-label="닫기">✕</button>
     </div>
     <p class="preview-guide" id="previewGuide">그림을 길게 눌러 사진에 저장하거나, 아래 버튼으로 인쇄하거나 PNG 파일로 저장할 수 있어요.</p>
+    <div class="preview-orient">
+      <span class="preview-orient-cap">A4 인쇄 방향</span>
+      <div class="seg" id="orientSeg" role="group" aria-label="A4 인쇄 방향">
+        <button type="button" class="seg-btn" data-orient="portrait" aria-pressed="false">세로</button>
+        <button type="button" class="seg-btn" data-orient="landscape" aria-pressed="true">가로</button>
+      </div>
+    </div>
     <img class="preview-img" id="previewImg" alt="악보 미리보기">
     <p class="preview-status" id="previewStatus" role="status" aria-live="polite"></p>
     <div class="preview-actions">
@@ -847,13 +864,16 @@ html.preview-open, body.preview-open { overflow: hidden; }
   var WHITE_STEP = 54; /* 52px key + 2px gap */
   var STAFF = { L: 10, TOP: 26, H: 136, CLEF_W: 30, TS_W: 22 };
   var staffGeom = { L: STAFF.L, TOP: STAFF.TOP, H: STAFF.H }; /* updated per score by updateStaffGeom() */
-  var PRINT_W = 690;
+  var PRINT_W = 690;              /* A4 세로 인쇄 폭(px) — 190mm 여백 안에 들어가는 기존 폭 */
+  var PRINT_W_LANDSCAPE = 1040;   /* A4 가로 인쇄 폭(px) — 277mm 안에 들어가는 폭 */
+  var LANDSCAPE_W = 1040;         /* 가로 미리보기·PNG 캔버스 폭 */
 
   var K_INDEX = 'rb_song_index_v1';
   var K_SONG = 'rb_song_';
   var K_CUR = 'rb_current_v1';
   var K_PREFS = 'rb_prefs_v1';
   var K_ACC = 'rb_acc_style_v1';
+  var K_PRINT_ORIENT = 'rb_print_orient_v1';
 
   var EXAMPLES = [
     {
@@ -892,6 +912,7 @@ html.preview-open, body.preview-open { overflow: hidden; }
     selectedDur: 1,
     edited: false,
     printing: false,
+    printOrient: 'landscape', /* landscape(기본, A4 가로) | portrait(A4 세로) */
     activeExample: -1
   };
 
@@ -949,6 +970,8 @@ html.preview-open, body.preview-open { overflow: hidden; }
   var previewLimitNote = $('previewLimitNote');
   var previewCloseBtn = $('previewCloseBtn');
   var previewCloseX = $('previewCloseX');
+  var orientSeg = $('orientSeg');
+  var printPageStyleEl = $('printPageStyle');
 
   /* ------------------------------------------------------------------ *
    *  small helpers
@@ -1210,15 +1233,19 @@ html.preview-open, body.preview-open { overflow: hidden; }
     var barW, ss = 1, csf = 1;
     if (view === 'staff') {
       /* 오선지: 마디가 좁아지면(390px 등) 음표·계이름 글씨·음자리표를 그 폭에 맞춰 줄인다.
-         ss = 음표/글씨 배율 (barW 130px일 때 1), csf = 음자리표·박자표 배율 */
+         ss = 음표/글씨 배율 (barW 130px일 때 1), csf = 음자리표·박자표 배율.
+         A4 가로처럼 아주 넓을 때(W>=960)는 한 줄 4마디가 커 보이도록 상한을 조금 높인다. */
+      var wide = W >= 960;
+      var ssCap = wide ? 1.3 : 1.15;
+      var csCap = wide ? 1.1 : 1;
       var wS = Math.max(160, W);
       var bw0 = Math.floor((wS - clefW - tsW) / nPer);
-      ss = clamp(bw0 / 130, 0.62, 1.15);
-      csf = clamp(ss, 0.72, 1);
+      ss = clamp(bw0 / 130, 0.62, ssCap);
+      csf = clamp(ss, 0.72, csCap);
       clefW = Math.round(STAFF.CLEF_W * csf);
       tsW = Math.round(STAFF.TS_W * csf);
       barW = Math.floor((wS - clefW - tsW) / nPer);
-      ss = clamp(barW / 130, 0.62, 1.15);
+      ss = clamp(barW / 130, 0.62, ssCap);
     } else {
       barW = Math.floor(Math.max(120, W) / nPer);
     }
@@ -1833,9 +1860,14 @@ html.preview-open, body.preview-open { overflow: hidden; }
     return Math.max(240, Math.floor(scoreHost.clientWidth || 318));
   }
 
+  /* 인쇄 시 악보를 그리는 폭 — 선택한 종이 방향에 맞춘다 */
+  function printWidth() {
+    return state.printOrient === 'portrait' ? PRINT_W : PRINT_W_LANDSCAPE;
+  }
+
   function refreshScore() {
     if (playing) stopPlay();
-    var W = state.printing ? PRINT_W : hostWidth();
+    var W = state.printing ? printWidth() : hostWidth();
     if (!state.notes.length) {
       scoreHost.innerHTML = '<div class="empty-score">계이름을 넣으면 여기에 색깔 악보가 그려져요</div>';
       renderLegend();
@@ -2448,7 +2480,7 @@ html.preview-open, body.preview-open { overflow: hidden; }
           ctx.fillStyle = PAL.restFill; rrPath(ctx, sx, by, sw, bh, 14); ctx.fill();
           ctx.strokeStyle = PAL.restLine; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); rrPath(ctx, sx + 1, by + 1, sw - 2, bh - 2, 13); ctx.stroke(); ctx.setLineDash([]);
           ctx.fillStyle = PAL.restText; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.font = '800 ' + (fsMap[seg.dur] || 13) * ks + 'px ' + F_SANS;
+          ctx.font = '800 ' + Math.min((fsMap[seg.dur] || 13) * ks, Math.max(6, sw * 0.88)).toFixed(1) + 'px ' + F_SANS;
           ctx.fillText('쉼', cx, cy + 1);
           ctx.restore();
           items.push({ x1: sx, x2: sx + sw, b: by + bh, ni: seg.noteIndex, tieOut: seg.tieOut, tieIn: seg.tieIn, rest: true });
@@ -2462,10 +2494,14 @@ html.preview-open, body.preview-open { overflow: hidden; }
           ctx.fillStyle = PAL.ink[info.starColorIdx];
           ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
           if (octv === 0) {
-            var R = Math.min(sw / 2 - 1, 13 * ks, 15);
-            drawStarCanvas(ctx, cx, by + R + 1.5, R, PAL.base[info.starColorIdx], PAL.base[info.starColorIdx], 2);
-            ctx.font = '800 ' + fs2.toFixed(1) + 'px ' + F_SANS;
-            ctx.fillText(noteLabel(n), cx, by + 43);
+            /* 별 + 이름을 칸 폭·높이(46px) 안에 맞춰 가운데 정렬 (가로 넓은 칸에서도 안 겹치게) */
+            var fs2b = Math.min(fs2, (sw * 0.88) / (n.acc ? 1.72 : 1), bh - 12);
+            var R = Math.max(4, Math.min(sw / 2 - 1, 13 * ks, 15, (bh - 1 - fs2b * 1.05) / 2));
+            var totalH2 = R * 2 + 1 + fs2b * 1.05;
+            var top2 = by + Math.max(1, (bh - totalH2) / 2);
+            drawStarCanvas(ctx, cx, top2 + R, R, PAL.base[info.starColorIdx], PAL.base[info.starColorIdx], 2);
+            ctx.font = '800 ' + fs2b.toFixed(1) + 'px ' + F_SANS;
+            ctx.fillText(noteLabel(n), cx, top2 + R * 2 + 1 + fs2b * 0.82);
           } else {
             /* 별 + 계이름을 위/아래 위치선 사이에 맞춰 넣는다 */
             var fsz = Math.min(fs2, 12.5);
@@ -2485,7 +2521,8 @@ html.preview-open, body.preview-open { overflow: hidden; }
         }
         var r = Math.min(14, sw / 2);
         var txt = fillForNote(ctx, info, info.own, sx, by, sw, bh, r, false);
-        var fs = (fsMap[seg.dur] || 13) * ks;
+        /* 글자가 칸 폭을 넘치지 않게 폭 기준으로도 줄인다(16분음표·임시표). 넓은 A4 가로에서도 안전 */
+        var fs = Math.min((fsMap[seg.dur] || 13) * ks, Math.max(6, (sw * 0.88) / (n.acc ? 1.72 : 1)));
         var octv2 = Math.floor(n.d / 7);
         var fsc = octv2 >= 2 ? Math.min(fs, 21) : (octv2 !== 0 ? Math.min(fs, 26) : fs);
         ctx.fillStyle = txt; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -2735,14 +2772,16 @@ html.preview-open, body.preview-open { overflow: hidden; }
 
   function buildScoreCanvas() {
     var scale = 2;
-    var W = 720, M = 26;
+    /* 가로(기본)는 A4 가로 비율에 맞춘 넉넉한 폭 1040, 세로는 기존 720 */
+    var landscape = state.printOrient !== 'portrait';
+    var W = landscape ? LANDSCAPE_W : 720, M = landscape ? 32 : 26;
     var innerW = W - M * 2;
     var G = updateStaffGeom();
     var layout = layoutFor(state.notes, state.timeSig, state.view, innerW);
     var rowH = state.view === 'staff' ? (G.H + 6) : 92;
     var hasAcc = state.notes.some(function (n) { return !n.rest && n.acc; });
     var legendH = hasAcc ? 112 : 52;
-    var headH = 78;
+    var headH = landscape ? 84 : 78;
     var totalH = M + headH + Math.max(1, layout.systems.length) * rowH + legendH + M;
     var c = document.createElement('canvas');
     c.width = W * scale; c.height = Math.round(totalH * scale);
@@ -2751,10 +2790,11 @@ html.preview-open, body.preview-open { overflow: hidden; }
     ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, totalH);
 
     /* header */
-    ctx.fillStyle = PAL.text; ctx.font = '400 30px ' + F_TITLE; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    ctx.fillText(state.title || '제목 없는 악보', M, M + 32);
-    ctx.fillStyle = PAL.quiet; ctx.font = '700 13px ' + F_SANS;
-    ctx.fillText('박자 ' + state.timeSig + '   ·   ♩ = ' + state.bpm, M, M + 56);
+    var titleFs = landscape ? 34 : 30, metaFs = landscape ? 14 : 13;
+    ctx.fillStyle = PAL.text; ctx.font = '400 ' + titleFs + 'px ' + F_TITLE; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(state.title || '제목 없는 악보', M, M + (landscape ? 34 : 32));
+    ctx.fillStyle = PAL.quiet; ctx.font = '700 ' + metaFs + 'px ' + F_SANS;
+    ctx.fillText('박자 ' + state.timeSig + '   ·   ♩ = ' + state.bpm, M, M + (landscape ? 59 : 56));
 
     var y = M + headH;
     layout.systems.forEach(function (sys, si) {
@@ -2882,16 +2922,47 @@ html.preview-open, body.preview-open { overflow: hidden; }
     return false;
   }
 
-  function openPreview(trigger) {
-    flushText();
-    if (!state.notes.length) { toast('먼저 계이름을 넣어 주세요'); return; }
+  /* ------------------------------------------------------------------ *
+   *  print orientation (A4 가로 기본 / 세로 선택)
+   *  <style id="printPageStyle">의 @page size를 바꿔 브라우저 인쇄 창이
+   *  바로 그 방향으로 열리게 하고, 미리보기·PNG 그림도 같은 방향으로 그린다.
+   * ------------------------------------------------------------------ */
+  function applyPrintOrientation() {
+    var land = state.printOrient !== 'portrait';
+    if (printPageStyleEl) {
+      printPageStyleEl.textContent = '@page { size: A4 ' + (land ? 'landscape' : 'portrait') + '; margin: 10mm; }';
+    }
+    document.documentElement.setAttribute('data-print-orient', land ? 'landscape' : 'portrait');
+    if (orientSeg) {
+      var bs = orientSeg.querySelectorAll('.seg-btn');
+      for (var i = 0; i < bs.length; i++) {
+        var on = bs[i].getAttribute('data-orient') === (land ? 'landscape' : 'portrait');
+        bs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    }
+  }
+
+  function setPrintOrient(v, persist) {
+    var next = v === 'portrait' ? 'portrait' : 'landscape';
+    var changed = next !== state.printOrient;
+    state.printOrient = next;
+    if (persist !== false) lsSet(K_PRINT_ORIENT, next);
+    applyPrintOrientation();
+    if (changed && state.printing) refreshScore();
+    if (changed && previewOpen) {
+      if (renderPreviewImage()) previewMsg('');
+      else previewMsg('그림을 다시 그리지 못했어요', true);
+    }
+  }
+
+  /* 미리보기 그림을 현재 인쇄 방향(가로/세로)으로 새로 만든다 */
+  function renderPreviewImage() {
     var canvas, url;
     try {
       canvas = buildScoreCanvas();
       url = canvas.toDataURL('image/png');
     } catch (e) {
-      toast('이미지를 만들지 못했어요');
-      return;
+      return false;
     }
     previewToken++;
     var token = previewToken;
@@ -2911,6 +2982,13 @@ html.preview-open, body.preview-open { overflow: hidden; }
     } catch (e2) {}
     previewImg.src = url;
     previewImg.alt = (state.title || '무지개 계이름 악보') + ' 악보 그림';
+    return true;
+  }
+
+  function openPreview(trigger) {
+    flushText();
+    if (!state.notes.length) { toast('먼저 계이름을 넣어 주세요'); return; }
+    if (!renderPreviewImage()) { toast('이미지를 만들지 못했어요'); return; }
     previewMsg('');
     previewShareBtn.hidden = !shareSupported();
     var silent = isSilentPrintWebView();
@@ -3190,6 +3268,11 @@ html.preview-open, body.preview-open { overflow: hidden; }
   previewShareBtn.addEventListener('click', sharePreview);
   previewPrintBtn.addEventListener('click', printFromPreview);
   previewSaveBtn.addEventListener('click', downloadPreviewPng);
+  orientSeg.addEventListener('click', function (e) {
+    var b = e.target.closest('.seg-btn');
+    if (!b) return;
+    setPrintOrient(b.getAttribute('data-orient'), true);
+  });
 
   document.addEventListener('keydown', function (e) {
     if (!previewOpen) return;
@@ -3287,6 +3370,9 @@ html.preview-open, body.preview-open { overflow: hidden; }
     }
     var accRaw = lsGet(K_ACC);
     state.accStyle = (accRaw === 'black' || accRaw === 'split' || accRaw === 'star') ? accRaw : 'star';
+    /* 인쇄 방향: 저장된 값(세로)이 없으면 A4 가로가 기본 */
+    state.printOrient = lsGet(K_PRINT_ORIENT) === 'portrait' ? 'portrait' : 'landscape';
+    applyPrintOrientation();
 
     buildExampleChips();
     renderPiano();
@@ -3335,6 +3421,10 @@ html.preview-open, body.preview-open { overflow: hidden; }
     buildScoreCanvas: buildScoreCanvas,
     openPreview: openPreview,
     closePreview: closePreview,
+    setPrintOrient: setPrintOrient,
+    applyPrintOrientation: applyPrintOrientation,
+    printWidth: printWidth,
+    get printOrient() { return state.printOrient; },
     hostWidth: hostWidth,
     staffMetrics: staffMetrics,
     currentStaffGeom: function () { return staffGeom; },
