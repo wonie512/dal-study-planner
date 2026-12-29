@@ -49,6 +49,8 @@
   /* 옥타브 위치선: 밝은 색 블록 위 = 짙은 먹색 / 종이(오선지·별) 위 = 짙은 먹색 (어두운 테마에선 흰색) */
   --octbar: #1E1915;
   --octbar-sheet: #1E1915;
+  /* 흑백 오선지 먹색: 밝은 화면 = 짙은 먹색, 어두운 화면 = 아이보리, 인쇄 = 순검정 */
+  --mono-ink: #1E1915;
 
   --ground: #FFF7EA;
   --ground-2: #FFEFD5;
@@ -89,6 +91,7 @@
   --acc-edge: #F1E6D8;
   --octbar: #1E1915;
   --octbar-sheet: #FFFFFF;
+  --mono-ink: #EAE4D8;
   --ground: #1C1722;
   --ground-2: #241D2D;
   --card: #272130;
@@ -215,6 +218,7 @@ main { display: flex; flex-direction: column; gap: 12px; }
 }
 .check-chip input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
 .acc-row { display: flex; flex-direction: column; gap: 4px; }
+.acc-row[hidden] { display: none; }
 .acc-cap { font-size: 12px; font-weight: 700; color: var(--quiet); padding-left: 4px; }
 .seg-acc { display: flex; width: 100%; }
 .seg-acc .seg-btn { padding: 0 6px; font-size: 13px; }
@@ -372,6 +376,17 @@ main { display: flex; flex-direction: column; gap: 12px; }
 .sn.playing .st-hl { opacity: 1; }
 .st-rest-fill { fill: var(--rest-glyph); }
 .st-rest-stroke { fill: none; stroke: var(--rest-glyph); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+/* 흑백 오선지: 오선·기호·쉼표를 모두 한 가지 먹색으로 (음표는 noteMarkupSvg에서 같은 먹색으로 그림) */
+:root[data-staff-mono="1"] .score-staff .st-line,
+:root[data-staff-mono="1"] .score-staff .st-ledger { stroke: var(--mono-ink); }
+:root[data-staff-mono="1"] .score-staff .st-bar,
+:root[data-staff-mono="1"] .score-staff .st-bar-final { stroke: var(--mono-ink); }
+:root[data-staff-mono="1"] .score-staff .st-clef { stroke: var(--mono-ink); }
+:root[data-staff-mono="1"] .score-staff .st-ts,
+:root[data-staff-mono="1"] .score-staff .st-barnum { fill: var(--mono-ink); }
+:root[data-staff-mono="1"] .score-staff .st-oct-bar { fill: var(--mono-ink); }
+:root[data-staff-mono="1"] .score-staff .st-rest-fill { fill: var(--mono-ink); }
+:root[data-staff-mono="1"] .score-staff .st-rest-stroke { stroke: var(--mono-ink); }
 
 /* ---------- legend ---------- */
 .legend { margin-top: 4px; padding-top: 10px; border-top: 1.5px dashed var(--line); display: flex; flex-direction: column; gap: 7px; }
@@ -396,6 +411,17 @@ main { display: flex; flex-direction: column; gap: 12px; }
 .lg-oct-sw.sw-high .lg-oct-bar { top: 2px; }
 .legend-acc { display: flex; flex-direction: column; gap: 6px; }
 .legend-note { font-size: 12.5px; color: var(--text); font-weight: 700; margin: 0; }
+/* 흑백 오선지 범례 */
+.lg-ink-dot { width: 15px; height: 15px; border-radius: 50%; background: var(--mono-ink); flex: none; }
+.lg-mono-text { font-size: 13px; font-weight: 800; color: var(--mono-ink); }
+.legend.legend-mono .lg-oct-sw { background: var(--sheet-bg); border: 1.5px solid var(--mono-ink); }
+.legend.legend-mono .lg-oct-sw .lg-oct-bar { background: var(--mono-ink); }
+.legend.legend-mono { border-top-color: var(--mono-ink); }
+.legend.legend-mono .lg-oct,
+.legend.legend-mono .lg-oct b span,
+.legend.legend-mono .lg-rest-t,
+.legend.legend-mono .legend-note { color: var(--mono-ink); }
+.legend.legend-mono .lg-rest { background: var(--sheet-bg); border-color: var(--mono-ink); }
 
 /* ---------- playbar / actionbar ---------- */
 .playbar { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
@@ -614,6 +640,7 @@ html.preview-open, body.preview-open { overflow: hidden; }
     --acc-edge: #1E1814;
     --octbar: #1E1915;
     --octbar-sheet: #1E1915;
+    --mono-ink: #000000;
     --ground: #FFFFFF; --card: #FFFFFF; --card-soft: #FFFFFF; --fill: #F3EFE8; --line: #D8CCBA;
     --text: #2B211A; --quiet: #5E5045; --faint: #6E6052;
     --sheet-bg: #FFFFFF; --staff-ink: #2B2320; --staff-line: #7C6F66; --barline: #2B211A;
@@ -635,6 +662,8 @@ html.preview-open, body.preview-open { overflow: hidden; }
   .print-head { display: block; margin-bottom: 8px; }
   .print-title { font-family: Jua, Pretendard, sans-serif; font-size: 28px; line-height: 1.2; color: #2B211A; }
   .print-meta { font-size: 13px; color: #5E5045; font-weight: 700; margin-top: 2px; }
+  :root[data-staff-mono="1"] .print-title,
+  :root[data-staff-mono="1"] .print-meta { color: var(--mono-ink); }
   .color-sys, .staff-svg { break-inside: avoid; page-break-inside: avoid; }
   .legend { break-inside: avoid; page-break-inside: avoid; margin-top: 8px; }
   .blk.playing { box-shadow: none !important; transform: none !important; }
@@ -679,6 +708,13 @@ html.preview-open, body.preview-open { overflow: hidden; }
             <input type="checkbox" id="labelToggle" checked>
             <span>계이름 글자</span>
           </label>
+        </div>
+        <div class="acc-row" id="staffColorRow" hidden>
+          <span class="acc-cap">오선지 색</span>
+          <div class="seg seg-acc" id="staffColorSeg" role="group" aria-label="오선지 색 (컬러·흑백)">
+            <button type="button" class="seg-btn" data-staff-color="color" aria-pressed="true">컬러</button>
+            <button type="button" class="seg-btn" data-staff-color="mono" aria-pressed="false">흑백</button>
+          </div>
         </div>
         <div class="acc-row">
           <span class="acc-cap">한 줄 마디</span>
@@ -906,6 +942,7 @@ html.preview-open, body.preview-open { overflow: hidden; }
     notes: [],
     bad: [],
     view: 'color',      /* color | staff */
+    staffColor: 'color', /* color | mono — 오선지 컬러/흑백 */
     labels: true,
     barsPerLine: 4,     /* 2 | 4 — 한 줄에 그리는 마디 수 */
     accStyle: 'star',   /* star | black | split */
@@ -939,6 +976,8 @@ html.preview-open, body.preview-open { overflow: hidden; }
   var applyTextBtn = $('applyTextBtn');
   var labelToggle = $('labelToggle');
   var viewSeg = $('viewSeg');
+  var staffColorRow = $('staffColorRow');
+  var staffColorSeg = $('staffColorSeg');
   var barsSeg = $('barsSeg');
   var accSeg = $('accSeg');
   var tsSeg = $('tsSeg');
@@ -1011,6 +1050,8 @@ html.preview-open, body.preview-open { overflow: hidden; }
   function safeFileName(s) {
     return String(s || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').trim().slice(0, 40) || '무지개악보';
   }
+  /* 흑백 오선지: 오선지 보기에서 '흑백'을 고른 때만 참 */
+  function staffMono() { return state.view === 'staff' && state.staffColor === 'mono'; }
 
   /* ------------------------------------------------------------------ *
    *  parsing: text  ->  notes
@@ -1583,6 +1624,8 @@ html.preview-open, body.preview-open { overflow: hidden; }
     var stemLen = 26 * (0.72 + 0.28 * ss);
     var accOffStar = rx + 15 * ss * 0.34;
     var accOffAcc = rx + 15 * ss * 0.28;
+    var mono = staffMono();
+    var INK = 'var(--mono-ink)';
 
     /* ledger lines */
     ledgerList(n.d).forEach(function (dd) {
@@ -1595,37 +1638,38 @@ html.preview-open, body.preview-open { overflow: hidden; }
     var stemColor, glyphColor, dotColor;
     if (info.star) {
       var c = info.starColorIdx;
-      stemColor = 'var(--i' + c + ')';
-      glyphColor = 'var(--i' + c + ')';
-      dotColor = 'var(--i' + c + ')';
+      stemColor = mono ? INK : 'var(--i' + c + ')';
+      glyphColor = mono ? INK : 'var(--i' + c + ')';
+      dotColor = mono ? INK : 'var(--i' + c + ')';
       /* chubby star notehead, centred at (x, y) */
       var s2 = 0.632 * ss * lsc;
-      s += '<path class="st-star-head" d="' + STAR_D + '" transform="translate(' + (x - 12 * s2).toFixed(2) + ' ' + (y - 12.4 * s2).toFixed(2) + ') scale(' + s2.toFixed(4) + ')" style="fill:' + (hollow ? 'var(--sheet-bg)' : 'var(--n' + c + ')') + ';stroke:var(--n' + c + ')" stroke-width="' + (2.4 / (ss * lsc)).toFixed(2) + '" stroke-linejoin="round"/>';
+      var starInk = mono ? INK : 'var(--n' + c + ')';
+      s += '<path class="st-star-head" d="' + STAR_D + '" transform="translate(' + (x - 12 * s2).toFixed(2) + ' ' + (y - 12.4 * s2).toFixed(2) + ') scale(' + s2.toFixed(4) + ')" style="fill:' + (hollow ? 'var(--sheet-bg)' : starInk) + ';stroke:' + starInk + '" stroke-width="' + (2.4 / (ss * lsc)).toFixed(2) + '" stroke-linejoin="round"/>';
       if (hollow) s += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + (2.6 * ss * lsc).toFixed(1) + '" ry="' + (1.8 * ss * lsc).toFixed(1) + '" style="fill:var(--sheet-bg)"/>';
       s += '<text class="st-acc" x="' + (x - accOffStar).toFixed(1) + '" y="' + (y + 5 * ss).toFixed(1) + '" style="fill:' + glyphColor + ';font-size:' + accFs + 'px">' + (n.acc > 0 ? '♯' : '♭') + '</text>';
     } else if (info.acc) {
-      glyphColor = 'var(--i' + own + ')';
+      glyphColor = mono ? INK : 'var(--i' + own + ')';
       var isSplit = info.classes.indexOf('acc-split') >= 0;
       if (isSplit) {
         var pair = (n.acc > 0) ? own : (own + 6) % 7;
-        stemColor = 'var(--acc-stem)';
-        dotColor = 'var(--acc-stem)';
-        s += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + rx.toFixed(1) + '" ry="' + ry.toFixed(1) + '" transform="rotate(-20 ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" fill="url(#rbg' + pair + ')" stroke="var(--acc-edge)" stroke-width="1.8"/>';
+        stemColor = mono ? INK : 'var(--acc-stem)';
+        dotColor = mono ? INK : 'var(--acc-stem)';
+        s += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + rx.toFixed(1) + '" ry="' + ry.toFixed(1) + '" transform="rotate(-20 ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" fill="' + (mono ? INK : 'url(#rbg' + pair + ')') + '" stroke="' + (mono ? INK : 'var(--acc-edge)') + '" stroke-width="' + (mono ? '2.2' : '1.8') + '"/>';
         if (hollow) s += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + Math.max(0.4, rx - 3 * ss).toFixed(1) + '" ry="' + Math.max(0.4, ry - 1.9 * ss).toFixed(1) + '" transform="rotate(-20 ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" style="fill:var(--sheet-bg)"/>';
       } else {
-        stemColor = 'var(--acc-stem)';
-        dotColor = 'var(--acc-stem)';
-        s += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + rx.toFixed(1) + '" ry="' + ry.toFixed(1) + '" transform="rotate(-20 ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" fill="#212121" stroke="var(--n' + own + ')" stroke-width="2.4"/>';
+        stemColor = mono ? INK : 'var(--acc-stem)';
+        dotColor = mono ? INK : 'var(--acc-stem)';
+        s += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + rx.toFixed(1) + '" ry="' + ry.toFixed(1) + '" transform="rotate(-20 ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" fill="' + (mono ? INK : '#212121') + '" stroke="' + (mono ? INK : 'var(--n' + own + ')') + '" stroke-width="' + (mono ? '2.2' : '2.4') + '"/>';
         if (hollow) s += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + Math.max(0.4, rx - 2.9 * ss).toFixed(1) + '" ry="' + Math.max(0.4, ry - 1.9 * ss).toFixed(1) + '" transform="rotate(-20 ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" style="fill:var(--sheet-bg)"/>';
       }
       s += '<text class="st-acc" x="' + (x - accOffAcc).toFixed(1) + '" y="' + (y + 5 * ss).toFixed(1) + '" style="fill:' + glyphColor + ';font-size:' + accFs + 'px">' + (n.acc > 0 ? '♯' : '♭') + '</text>';
     } else {
-      stemColor = 'var(--n' + own + ')';
-      dotColor = 'var(--n' + own + ')';
+      stemColor = mono ? INK : 'var(--n' + own + ')';
+      dotColor = mono ? INK : 'var(--n' + own + ')';
       if (hollow) {
-        s += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + rx.toFixed(1) + '" ry="' + ry.toFixed(1) + '" transform="rotate(-20 ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" style="fill:var(--sheet-bg);stroke:var(--n' + own + ')" stroke-width="2.2"/>';
+        s += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + rx.toFixed(1) + '" ry="' + ry.toFixed(1) + '" transform="rotate(-20 ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" style="fill:var(--sheet-bg);stroke:' + (mono ? INK : 'var(--n' + own + ')') + '" stroke-width="2.2"/>';
       } else {
-        s += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + rx.toFixed(1) + '" ry="' + ry.toFixed(1) + '" transform="rotate(-20 ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" style="fill:var(--n' + own + ')"/>';
+        s += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + rx.toFixed(1) + '" ry="' + ry.toFixed(1) + '" transform="rotate(-20 ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" style="fill:' + (mono ? INK : 'var(--n' + own + ')') + '"/>';
       }
     }
 
@@ -1654,7 +1698,7 @@ html.preview-open, body.preview-open { overflow: hidden; }
     if (state.labels && labelFs >= 5) {
       var ly2 = Math.max(TOP + 4 * L + 34, y + 21);
       var inkIdx = info.star ? info.starColorIdx : own;
-      s += '<text class="st-note-label" x="' + x.toFixed(1) + '" y="' + ly2.toFixed(1) + '" style="fill:var(--i' + inkIdx + ');font-size:' + labelFs.toFixed(1) + 'px">' + noteLabel(n) + '</text>';
+      s += '<text class="st-note-label" x="' + x.toFixed(1) + '" y="' + ly2.toFixed(1) + '" style="fill:' + (mono ? INK : 'var(--i' + inkIdx + ')') + ';font-size:' + labelFs.toFixed(1) + 'px">' + noteLabel(n) + '</text>';
       if (octv !== 0) s += octLabelBarsSvg(x, ly2, labelFs, octv);
     } else if (octv !== 0) {
       s += octHeadBarsSvg(x, y, rx, ry, octv, ss);
@@ -1669,6 +1713,7 @@ html.preview-open, body.preview-open { overflow: hidden; }
     var barsStart = layout.clefW + layout.tsW;
     var barW = layout.barW;
     var ss = layout.ss || 1, csf = layout.csf || 1;
+    var tieCol = staffMono() ? 'var(--mono-ink)' : 'var(--tie)';
 
     /* gradient defs (two-colour half-half noteheads) */
     var defs = '<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>';
@@ -1749,7 +1794,7 @@ html.preview-open, body.preview-open { overflow: hidden; }
         out += '</g>';
         p.push(out);
       });
-      ties[si].forEach(function (d) { p.push('<path class="st-tie" d="' + d + '" style="fill:none;stroke:var(--tie);stroke-width:2;stroke-linecap:round"/>'); });
+      ties[si].forEach(function (d) { p.push('<path class="st-tie" d="' + d + '" style="fill:none;stroke:' + tieCol + ';stroke-width:2;stroke-linecap:round"/>'); });
       /* bar numbers on top of high ledger lines (white halo) */
       for (var ni2 = 0; ni2 < numMarkup.length; ni2++) p.push(numMarkup[ni2]);
       p.push('</svg>');
@@ -1764,6 +1809,27 @@ html.preview-open, body.preview-open { overflow: hidden; }
    * ------------------------------------------------------------------ */
   function renderLegend() {
     var hasAcc = state.notes.some(function (n) { return !n.rest && n.acc; });
+    var mono = staffMono();
+    legendEl.classList.toggle('legend-mono', mono);
+    if (mono) {
+      /* 흑백 오선지 범례: 컬러 점 대신 한 가지 먹색 안내 + 옥타브 위치선 */
+      var mh = '<div class="legend-row">' +
+        '<span class="lg-item"><i class="lg-ink-dot" aria-hidden="true"></i><b class="lg-mono-text">흑백 오선지</b></span>' +
+        '<span class="lg-item"><i class="lg-rest"></i><b class="lg-rest-t">쉼</b></span>' +
+        '<span class="lg-mono-text" style="font-weight:700">음표와 계이름을 한 가지 먹색으로 그려요</span></div>';
+      mh += '<div class="legend-row legend-oct" aria-label="옥타브 위치선 안내">' +
+        '<span class="lg-oct"><i class="lg-oct-sw sw-low" aria-hidden="true"><i class="lg-oct-bar"></i></i><b>낮은 음 <span>(아래 줄)</span></b></span>' +
+        '<span class="lg-oct"><i class="lg-oct-sw sw-mid" aria-hidden="true"></i><b>가운데 음 <span>(줄 없음)</span></b></span>' +
+        '<span class="lg-oct"><i class="lg-oct-sw sw-high" aria-hidden="true"><i class="lg-oct-bar"></i></i><b>높은 음 <span>(위 줄)</span></b></span>' +
+        '</div>';
+      if (hasAcc) {
+        mh += '<div class="legend-acc">';
+        if (state.accStyle === 'star') mh += '<p class="legend-note">★ 별 모양 = 검은 건반 (바로 왼쪽 흰 건반 위)</p>';
+        mh += '<p class="legend-note">♯·♭ = 검은 건반 (반음 올림·내림)</p></div>';
+      }
+      legendEl.innerHTML = mh;
+      return;
+    }
     var html = '<div class="legend-row">';
     for (var i = 0; i < 7; i++) {
       html += '<span class="lg-item"><i class="lg-dot" style="background:var(--n' + i + ')"></i><b style="color:var(--i' + i + ')">' + DEG_NAMES[i] + '</b></span>';
@@ -1810,6 +1876,10 @@ html.preview-open, body.preview-open { overflow: hidden; }
   function updateUI() {
     var bs = viewSeg.querySelectorAll('.seg-btn');
     for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', bs[i].getAttribute('data-view') === state.view ? 'true' : 'false');
+    staffColorRow.hidden = state.view !== 'staff';
+    bs = staffColorSeg.querySelectorAll('.seg-btn');
+    for (i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', bs[i].getAttribute('data-staff-color') === (state.staffColor === 'mono' ? 'mono' : 'color') ? 'true' : 'false');
+    document.documentElement.setAttribute('data-staff-mono', staffMono() ? '1' : '0');
     bs = barsSeg.querySelectorAll('.seg-btn');
     for (i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', parseInt(bs[i].getAttribute('data-bars'), 10) === barsPerLine() ? 'true' : 'false');
     bs = accSeg.querySelectorAll('.seg-btn');
@@ -2199,6 +2269,7 @@ html.preview-open, body.preview-open { overflow: hidden; }
     state.view = d.view === 'staff' ? 'staff' : 'color';
     state.labels = d.labels !== false;
     state.barsPerLine = d.barsPerLine === 2 ? 2 : 4;
+    state.staffColor = d.staffColor === 'mono' ? 'mono' : 'color';
     var acc = d.accStyle === 'key' ? 'black' : d.accStyle; /* 'key' = the 검은 건반 style (called 'black' in this page) */
     state.accStyle = (acc === 'black' || acc === 'split' || acc === 'star') ? acc : 'star';
 
@@ -2360,7 +2431,7 @@ html.preview-open, body.preview-open { overflow: hidden; }
    *  prefs + accStyle
    * ------------------------------------------------------------------ */
   function savePrefs() {
-    lsSet(K_PREFS, JSON.stringify({ view: state.view, labels: state.labels, barsPerLine: barsPerLine() }));
+    lsSet(K_PREFS, JSON.stringify({ view: state.view, labels: state.labels, barsPerLine: barsPerLine(), staffColor: state.staffColor === 'mono' ? 'mono' : 'color' }));
   }
 
   function setAccStyle(v, persist) {
@@ -2395,7 +2466,8 @@ html.preview-open, body.preview-open { overflow: hidden; }
     text: '#2B211A', quiet: '#5E5045', line: '#2B2320', staffLine: '#7C6F66',
     restFill: '#F3EEE6', restLine: '#B8AC9D', restText: '#4E4339', restGlyph: '#7E736A',
     edge: '#1E1814',
-    octBar: '#1E1915'
+    octBar: '#1E1915',
+    mono: '#000000'
   };
   var F_SANS = 'Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif';
   var F_TITLE = 'Jua, Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
@@ -2445,10 +2517,10 @@ html.preview-open, body.preview-open { overflow: hidden; }
     return own === 5 ? '#FFFFFF' : PAL.octBar;
   }
   /* 오선지 캔버스: 계이름 글자 위/아래 위치선 (SVG와 같은 가늠) */
-  function drawOctLabelBarsCanvas(ctx, x, ly, fs, octv) {
+  function drawOctLabelBarsCanvas(ctx, x, ly, fs, octv, color) {
     var bh = clamp(fs * 0.34, 3.2, 4.8), bw = Math.max(10, fs * 1.18), gap = 2.2;
     ctx.save();
-    ctx.fillStyle = PAL.octBar;
+    ctx.fillStyle = color || PAL.octBar;
     if (octv > 0) {
       var y1 = ly - fs * 0.95 - gap - bh;
       rrPath(ctx, x - bw / 2, y1, bw, bh, bh / 2); ctx.fill();
@@ -2458,10 +2530,10 @@ html.preview-open, body.preview-open { overflow: hidden; }
     }
     ctx.restore();
   }
-  function drawOctHeadBarsCanvas(ctx, x, y, rx, ry, octv, ss) {
+  function drawOctHeadBarsCanvas(ctx, x, y, rx, ry, octv, ss, color) {
     var bh = clamp(4.4 * ss, 3.2, 4.8), bw = Math.max(9, rx * 2 + 3);
     ctx.save();
-    ctx.fillStyle = PAL.octBar;
+    ctx.fillStyle = color || PAL.octBar;
     if (octv > 0) {
       var y1 = y - ry - 2 - bh;
       rrPath(ctx, x - bw / 2, y1, bw, bh, bh / 2); ctx.fill();
@@ -2472,7 +2544,7 @@ html.preview-open, body.preview-open { overflow: hidden; }
     ctx.restore();
   }
   /* 캔버스 범례: 낮은 음(아래 줄) · 가운데 음(줄 없음) · 높은 음(위 줄) */
-  function drawOctLegendCanvas(ctx, lx, oy) {
+  function drawOctLegendCanvas(ctx, lx, oy, mono) {
     var items = [
       { kind: 'low', a: '낮은 음', b: '(아래 줄)' },
       { kind: 'mid', a: '가운데 음', b: '(줄 없음)' },
@@ -2480,17 +2552,25 @@ html.preview-open, body.preview-open { overflow: hidden; }
     ];
     var x = lx, sw = 30, sh = 16, bh = 4.5;
     for (var i = 0; i < items.length; i++) {
-      ctx.fillStyle = PAL.fill[2];
-      rrPath(ctx, x, oy, sw, sh, 5); ctx.fill();
+      if (mono) {
+        /* 흑백: 흰 견본 + 검정 테두리 */
+        ctx.fillStyle = '#FFFFFF';
+        rrPath(ctx, x, oy, sw, sh, 5); ctx.fill();
+        ctx.strokeStyle = PAL.mono; ctx.lineWidth = 1.5;
+        rrPath(ctx, x + 0.75, oy + 0.75, sw - 1.5, sh - 1.5, 4.5); ctx.stroke();
+      } else {
+        ctx.fillStyle = PAL.fill[2];
+        rrPath(ctx, x, oy, sw, sh, 5); ctx.fill();
+      }
       if (items[i].kind !== 'mid') {
-        ctx.fillStyle = PAL.octBar;
+        ctx.fillStyle = mono ? PAL.mono : PAL.octBar;
         rrPath(ctx, x + 3, items[i].kind === 'low' ? oy + sh - 2 - bh : oy + 2, sw - 6, bh, bh / 2); ctx.fill();
       }
       ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = PAL.text; ctx.font = '800 12px ' + F_SANS;
+      ctx.fillStyle = mono ? PAL.mono : PAL.text; ctx.font = '800 12px ' + F_SANS;
       var wA = ctx.measureText(items[i].a).width;
       ctx.fillText(items[i].a, x + sw + 6, oy + 12);
-      ctx.fillStyle = PAL.quiet; ctx.font = '700 11px ' + F_SANS;
+      ctx.fillStyle = mono ? PAL.mono : PAL.quiet; ctx.font = '700 11px ' + F_SANS;
       var wB = ctx.measureText(items[i].b).width;
       ctx.fillText(items[i].b, x + sw + 6 + wA + 4, oy + 12);
       x += sw + 6 + wA + 4 + wB + 22;
@@ -2641,14 +2721,14 @@ html.preview-open, body.preview-open { overflow: hidden; }
     }
   }
 
-  function drawNoteCanvas(ctx, nd, x0, y0) {
+  function drawNoteCanvas(ctx, nd, x0, y0, mono) {
     var L = STAFF.L, TOP = staffGeom.TOP;
     var n = nd.note, x = x0 + nd.x, y = y0 + nd.y, dur = nd.seg.dur;
     var ss = nd.ss || 1;
     if (n.rest) {
       var yc = y0 + TOP + 2 * L;
       ctx.save(); ctx.translate(x, yc); ctx.scale(ss, ss); ctx.translate(-x, -yc);
-      drawRestCanvasAt(ctx, dur, x, yc);
+      drawRestCanvasAt(ctx, dur, x, yc, mono);
       ctx.restore();
       return;
     }
@@ -2665,7 +2745,7 @@ html.preview-open, body.preview-open { overflow: hidden; }
     var accOffAcc = rx + 15 * ss * 0.28;
 
     /* ledger lines */
-    ctx.strokeStyle = PAL.staffLine; ctx.lineWidth = 1.6;
+    ctx.strokeStyle = mono ? PAL.mono : PAL.staffLine; ctx.lineWidth = 1.6;
     ledgerList(n.d).forEach(function (dd) {
       var ly = y0 + TOP + (10 - dd) * (L / 2);
       ctx.beginPath(); ctx.moveTo(x - 9.5 * ss, ly); ctx.lineTo(x + 9.5 * ss, ly); ctx.stroke();
@@ -2675,10 +2755,15 @@ html.preview-open, body.preview-open { overflow: hidden; }
     var accFs = 15 * ss;
     if (info.star) {
       var c = info.starColorIdx;
-      stemColor = PAL.ink[c]; glyphColor = PAL.ink[c]; dotColor = PAL.ink[c];
+      stemColor = mono ? PAL.mono : PAL.ink[c]; glyphColor = mono ? PAL.mono : PAL.ink[c]; dotColor = mono ? PAL.mono : PAL.ink[c];
       var R2 = 7.0 * ss * lsc;
-      if (hollow) drawStarCanvas(ctx, x, y, R2 * 1.15, '#FFFFFF', PAL.base[c], 3.4);
-      else drawStarCanvas(ctx, x, y, R2 * 1.15, PAL.base[c], PAL.base[c], 2);
+      if (mono) {
+        if (hollow) drawStarCanvas(ctx, x, y, R2 * 1.15, '#FFFFFF', PAL.mono, 3.4);
+        else drawStarCanvas(ctx, x, y, R2 * 1.15, PAL.mono, PAL.mono, 2);
+      } else {
+        if (hollow) drawStarCanvas(ctx, x, y, R2 * 1.15, '#FFFFFF', PAL.base[c], 3.4);
+        else drawStarCanvas(ctx, x, y, R2 * 1.15, PAL.base[c], PAL.base[c], 2);
+      }
       ctx.fillStyle = glyphColor;
       ctx.font = '800 ' + accFs.toFixed(1) + 'px ' + F_SANS; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
       ctx.fillText(n.acc > 0 ? '♯' : '♭', x - accOffStar, y + 5 * ss);
@@ -2687,22 +2772,26 @@ html.preview-open, body.preview-open { overflow: hidden; }
       ctx.translate(x, y); ctx.rotate(-20 * Math.PI / 180);
       ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
       if (!info.acc) {
-        stemColor = PAL.base[own]; dotColor = PAL.base[own];
-        if (hollow) { ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.strokeStyle = PAL.base[own]; ctx.lineWidth = 2.2; ctx.stroke(); }
-        else { ctx.fillStyle = PAL.base[own]; ctx.fill(); }
+        stemColor = mono ? PAL.mono : PAL.base[own]; dotColor = mono ? PAL.mono : PAL.base[own];
+        if (hollow) { ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.strokeStyle = mono ? PAL.mono : PAL.base[own]; ctx.lineWidth = 2.2; ctx.stroke(); }
+        else { ctx.fillStyle = mono ? PAL.mono : PAL.base[own]; ctx.fill(); }
       } else if (info.classes.indexOf('acc-black') >= 0) {
-        stemColor = PAL.text; dotColor = PAL.text; glyphColor = PAL.ink[own];
+        stemColor = mono ? PAL.mono : PAL.text; dotColor = mono ? PAL.mono : PAL.text; glyphColor = mono ? PAL.mono : PAL.ink[own];
         if (hollow) {
-          ctx.fillStyle = '#212121'; ctx.fill(); ctx.strokeStyle = PAL.base[own]; ctx.lineWidth = 2.2; ctx.stroke();
+          ctx.fillStyle = mono ? PAL.mono : '#212121'; ctx.fill(); ctx.strokeStyle = mono ? PAL.mono : PAL.base[own]; ctx.lineWidth = 2.2; ctx.stroke();
           ctx.beginPath(); ctx.ellipse(0, 0, Math.max(0.4, rx - 2.9 * ss), Math.max(0.4, ry - 1.9 * ss), 0, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
-        } else { ctx.fillStyle = '#212121'; ctx.fill(); ctx.strokeStyle = PAL.base[own]; ctx.lineWidth = 2.4; ctx.stroke(); }
+        } else { ctx.fillStyle = mono ? PAL.mono : '#212121'; ctx.fill(); ctx.strokeStyle = mono ? PAL.mono : PAL.base[own]; ctx.lineWidth = 2.4; ctx.stroke(); }
       } else {
         var pair = (n.acc > 0) ? own : (own + 6) % 7;
-        stemColor = PAL.text; dotColor = PAL.text; glyphColor = PAL.ink[own];
-        var g = ctx.createLinearGradient(-rx, -ry, rx, ry);
-        g.addColorStop(0, PAL.base[pair]); g.addColorStop(0.5, PAL.base[pair]);
-        g.addColorStop(0.5, PAL.base[(pair + 1) % 7]); g.addColorStop(1, PAL.base[(pair + 1) % 7]);
-        ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = PAL.edge; ctx.lineWidth = 1.8; ctx.stroke();
+        stemColor = mono ? PAL.mono : PAL.text; dotColor = mono ? PAL.mono : PAL.text; glyphColor = mono ? PAL.mono : PAL.ink[own];
+        if (mono) {
+          ctx.fillStyle = PAL.mono; ctx.fill(); ctx.strokeStyle = PAL.mono; ctx.lineWidth = 2.2; ctx.stroke();
+        } else {
+          var g = ctx.createLinearGradient(-rx, -ry, rx, ry);
+          g.addColorStop(0, PAL.base[pair]); g.addColorStop(0.5, PAL.base[pair]);
+          g.addColorStop(0.5, PAL.base[(pair + 1) % 7]); g.addColorStop(1, PAL.base[(pair + 1) % 7]);
+          ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = PAL.edge; ctx.lineWidth = 1.8; ctx.stroke();
+        }
         if (hollow) { ctx.beginPath(); ctx.ellipse(0, 0, Math.max(0.4, rx - 3 * ss), Math.max(0.4, ry - 1.9 * ss), 0, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill(); }
       }
       ctx.restore();
@@ -2737,18 +2826,18 @@ html.preview-open, body.preview-open { overflow: hidden; }
     if (state.labels && labelFs >= 5) {
       var ly2 = Math.max(y0 + TOP + 4 * L + 34, y + 21);
       var inkIdx = info.star ? info.starColorIdx : own;
-      ctx.fillStyle = PAL.ink[inkIdx];
+      ctx.fillStyle = mono ? PAL.mono : PAL.ink[inkIdx];
       ctx.font = '800 ' + labelFs.toFixed(1) + 'px ' + F_SANS; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
       ctx.fillText(noteLabel(n), x, ly2);
-      if (octv !== 0) drawOctLabelBarsCanvas(ctx, x, ly2, labelFs, octv);
+      if (octv !== 0) drawOctLabelBarsCanvas(ctx, x, ly2, labelFs, octv, mono ? PAL.mono : null);
     } else if (octv !== 0) {
-      drawOctHeadBarsCanvas(ctx, x, y, rx, ry, octv, ss);
+      drawOctHeadBarsCanvas(ctx, x, y, rx, ry, octv, ss, mono ? PAL.mono : null);
     }
   }
 
-  function drawRestCanvasAt(ctx, dur, x, yc) {
+  function drawRestCanvasAt(ctx, dur, x, yc, mono) {
     var TOP = staffGeom.TOP, L = STAFF.L;
-    ctx.fillStyle = PAL.restGlyph; ctx.strokeStyle = PAL.restGlyph;
+    ctx.fillStyle = mono ? PAL.mono : PAL.restGlyph; ctx.strokeStyle = mono ? PAL.mono : PAL.restGlyph;
     ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     if (dur === 4) { ctx.fillRect(x - 7, TOP + L + 1, 14, 4.6); }
     else if (dur === 3) { ctx.fillRect(x - 7, yc - 5.6, 14, 4.6); ctx.beginPath(); ctx.arc(x + 11, yc - 5.6, 2.1, 0, Math.PI * 2); ctx.fill(); }
@@ -2771,23 +2860,24 @@ html.preview-open, body.preview-open { overflow: hidden; }
     var barW = layout.barW;
     var ss = layout.ss || 1, csf = layout.csf || 1;
     var sysW = barsStart + sys.bars.length * barW;
-    ctx.strokeStyle = PAL.staffLine; ctx.lineWidth = 1.3;
+    var mono = staffMono();
+    ctx.strokeStyle = mono ? PAL.mono : PAL.staffLine; ctx.lineWidth = 1.3;
     for (var li = 0; li < 5; li++) { var ly = y0 + TOP + li * L; ctx.beginPath(); ctx.moveTo(x0, ly); ctx.lineTo(x0 + sysW, ly); ctx.stroke(); }
     /* clef */
     ctx.save();
     ctx.translate(x0 + 16.5 * (1 - ss) + 3 * ss, y0 + (TOP + 20.2) * (1 - ss) + ss * (TOP - 14));
     ctx.scale(ss, ss);
-    ctx.strokeStyle = PAL.line; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = mono ? PAL.mono : PAL.line; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.stroke(new Path2D(CLEF_D)); ctx.restore();
     /* time signature (first system only) */
     if (layout.systems[0] === sys) {
-      ctx.fillStyle = PAL.line; ctx.font = '400 ' + (20 * csf).toFixed(1) + 'px ' + F_TITLE; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = mono ? PAL.mono : PAL.line; ctx.font = '400 ' + (20 * csf).toFixed(1) + 'px ' + F_TITLE; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
       var tsx = x0 + layout.clefW + layout.tsW / 2 + 1;
       ctx.fillText(state.timeSig.charAt(0), tsx, y0 + TOP + 2 * L - 2.5 * csf);
       ctx.fillText(state.timeSig.charAt(2), tsx, y0 + TOP + 4 * L - 2.5 * csf);
     }
     /* barlines */
-    ctx.strokeStyle = PAL.line;
+    ctx.strokeStyle = mono ? PAL.mono : PAL.line;
     sys.bars.forEach(function (bar, bi) {
       var bx = x0 + barsStart + bi * barW;
       ctx.lineWidth = 1.5;
@@ -2801,8 +2891,8 @@ html.preview-open, body.preview-open { overflow: hidden; }
 
     /* notes + ties (same system and across systems) */
     var nds = staffSystemNotes(sys, layout);
-    nds.forEach(function (nd) { drawNoteCanvas(ctx, nd, x0, y0); });
-    ctx.strokeStyle = PAL.text; ctx.lineWidth = 2; ctx.lineCap = 'round';
+    nds.forEach(function (nd) { drawNoteCanvas(ctx, nd, x0, y0, mono); });
+    ctx.strokeStyle = mono ? PAL.mono : PAL.text; ctx.lineWidth = 2; ctx.lineCap = 'round';
     for (var i = 0; i < nds.length - 1; i++) {
       var A = nds[i], B = nds[i + 1];
       if (A.noteIndex === B.noteIndex && A.seg.tieOut && !A.note.rest) {
@@ -2831,7 +2921,7 @@ html.preview-open, body.preview-open { overflow: hidden; }
       var bx = x0 + barsStart + bi * barW;
       var txt = String(bar.number);
       ctx.strokeText(txt, bx + 4 * csf, y0 + TOP - 12 * Math.max(0.85, csf));
-      ctx.fillStyle = PAL.quiet;
+      ctx.fillStyle = mono ? PAL.mono : PAL.quiet;
       ctx.fillText(txt, bx + 4 * csf, y0 + TOP - 12 * Math.max(0.85, csf));
     });
   }
@@ -2848,6 +2938,7 @@ html.preview-open, body.preview-open { overflow: hidden; }
     var layout = layoutFor(state.notes, state.timeSig, state.view, innerW);
     var rowH = state.view === 'staff' ? (G.H + 6) : 92;
     var hasAcc = state.notes.some(function (n) { return !n.rest && n.acc; });
+    var mono = staffMono();
     var legendH = hasAcc ? 112 : 52;
     var headH = landscape ? 84 : 78;
     var totalH = M + headH + Math.max(1, layout.systems.length) * rowH + legendH + M;
@@ -2859,9 +2950,9 @@ html.preview-open, body.preview-open { overflow: hidden; }
 
     /* header */
     var titleFs = landscape ? 34 : 30, metaFs = landscape ? 14 : 13;
-    ctx.fillStyle = PAL.text; ctx.font = '400 ' + titleFs + 'px ' + F_TITLE; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = mono ? PAL.mono : PAL.text; ctx.font = '400 ' + titleFs + 'px ' + F_TITLE; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     ctx.fillText(state.title || '제목 없는 악보', M, M + (landscape ? 34 : 32));
-    ctx.fillStyle = PAL.quiet; ctx.font = '700 ' + metaFs + 'px ' + F_SANS;
+    ctx.fillStyle = mono ? PAL.mono : PAL.quiet; ctx.font = '700 ' + metaFs + 'px ' + F_SANS;
     ctx.fillText('박자 ' + state.timeSig + '   ·   ♩ = ' + state.bpm, M, M + (landscape ? 59 : 56));
 
     var y = M + headH;
@@ -2871,29 +2962,47 @@ html.preview-open, body.preview-open { overflow: hidden; }
       y += rowH;
     });
     if (!state.notes.length) {
-      ctx.fillStyle = PAL.quiet; ctx.font = '700 15px ' + F_SANS;
+      ctx.fillStyle = mono ? PAL.mono : PAL.quiet; ctx.font = '700 15px ' + F_SANS;
       ctx.fillText('아직 계이름이 없어요.', M, y + 24);
       y += 44;
     }
 
     /* legend */
     var lx = M, ly = y + 12;
-    ctx.strokeStyle = '#E2D5C2'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = mono ? PAL.mono : '#E2D5C2'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
     ctx.beginPath(); ctx.moveTo(M, ly - 6); ctx.lineTo(W - M, ly - 6); ctx.stroke(); ctx.setLineDash([]);
-    for (var i = 0; i < 7; i++) {
-      ctx.beginPath(); ctx.arc(lx + 8, ly + 12, 7, 0, Math.PI * 2); ctx.fillStyle = PAL.base[i]; ctx.fill();
-      ctx.fillStyle = PAL.ink[i]; ctx.font = '800 13px ' + F_SANS; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-      ctx.fillText(DEG_NAMES[i], lx + 19, ly + 17);
-      lx += 50;
+    if (mono) {
+      /* 흑백 오선지: 컬러 점 대신 한 가지 먹색 안내 */
+      var monoCap = '흑백 오선지 · 음표와 계이름을 한 가지 먹색으로 그려요';
+      ctx.fillStyle = PAL.mono; ctx.font = '800 13px ' + F_SANS; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText(monoCap, lx, ly + 17);
+      var mw = ctx.measureText(monoCap).width;
+      lx = Math.min(W - M - 44, lx + mw + 14);
+      ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = PAL.mono; ctx.lineWidth = 1.5; ctx.setLineDash([3, 2]);
+      roundRectC(ctx, lx, ly + 3, 34, 18, 6); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = PAL.mono; ctx.font = '800 12px ' + F_SANS; ctx.textAlign = 'center';
+      ctx.fillText('쉼', lx + 17, ly + 16.5);
+    } else {
+      for (var i = 0; i < 7; i++) {
+        ctx.beginPath(); ctx.arc(lx + 8, ly + 12, 7, 0, Math.PI * 2); ctx.fillStyle = PAL.base[i]; ctx.fill();
+        ctx.fillStyle = PAL.ink[i]; ctx.font = '800 13px ' + F_SANS; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        ctx.fillText(DEG_NAMES[i], lx + 19, ly + 17);
+        lx += 50;
+      }
+      ctx.fillStyle = PAL.restFill; ctx.strokeStyle = PAL.restLine; ctx.lineWidth = 1.5; ctx.setLineDash([3, 2]);
+      roundRectC(ctx, lx, ly + 3, 34, 18, 6); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = PAL.restText; ctx.font = '800 12px ' + F_SANS; ctx.textAlign = 'center';
+      ctx.fillText('쉼', lx + 17, ly + 16.5);
     }
-    ctx.fillStyle = PAL.restFill; ctx.strokeStyle = PAL.restLine; ctx.lineWidth = 1.5; ctx.setLineDash([3, 2]);
-    roundRectC(ctx, lx, ly + 3, 34, 18, 6); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = PAL.restText; ctx.font = '800 12px ' + F_SANS; ctx.textAlign = 'center';
-    ctx.fillText('쉼', lx + 17, ly + 16.5);
 
     if (hasAcc) {
       var ly2 = ly + 44;
-      if (state.accStyle === 'star') {
+      if (mono) {
+        ctx.fillStyle = PAL.mono; ctx.font = '800 13px ' + F_SANS; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        var accTxt = '♯·♭ = 검은 건반 (반음 올림·내림)';
+        if (state.accStyle === 'star') accTxt += '   ·   ★ 별 모양 = 검은 건반';
+        ctx.fillText(accTxt, M, ly2 + 12);
+      } else if (state.accStyle === 'star') {
         var cols = [0, 1, 3, 4, 5], labs = ['도♯·레♭', '레♯·미♭', '파♯·솔♭', '솔♯·라♭', '라♯·시♭'];
         var sx2 = M;
         for (var k = 0; k < 5; k++) {
@@ -2928,7 +3037,7 @@ html.preview-open, body.preview-open { overflow: hidden; }
       }
     }
     /* 옥타브 위치선 안내 — 낮은 음(아래 줄) · 가운데 음(줄 없음) · 높은 음(위 줄) */
-    drawOctLegendCanvas(ctx, M, hasAcc ? (ly + 44 + 58) : (ly + 44));
+    drawOctLegendCanvas(ctx, M, hasAcc ? (ly + 44 + 58) : (ly + 44), mono);
     return c;
   }
 
@@ -3208,6 +3317,17 @@ html.preview-open, body.preview-open { overflow: hidden; }
     refreshScore();
   });
 
+  staffColorSeg.addEventListener('click', function (e) {
+    var b = e.target.closest('.seg-btn');
+    if (!b) return;
+    var v = b.getAttribute('data-staff-color') === 'mono' ? 'mono' : 'color';
+    if (v === state.staffColor) return;
+    state.staffColor = v;
+    savePrefs();
+    updateUI();
+    refreshScore();
+  });
+
   barsSeg.addEventListener('click', function (e) {
     var b = e.target.closest('.seg-btn');
     if (!b) return;
@@ -3439,6 +3559,7 @@ html.preview-open, body.preview-open { overflow: hidden; }
       state.view = prefs.view === 'staff' ? 'staff' : 'color';
       state.labels = prefs.labels !== false;
       state.barsPerLine = prefs.barsPerLine === 2 ? 2 : 4;
+      state.staffColor = prefs.staffColor === 'mono' ? 'mono' : 'color';
     }
     var accRaw = lsGet(K_ACC);
     state.accStyle = (accRaw === 'black' || accRaw === 'split' || accRaw === 'star') ? accRaw : 'star';
@@ -3500,6 +3621,7 @@ html.preview-open, body.preview-open { overflow: hidden; }
     printWidth: printWidth,
     get printOrient() { return state.printOrient; },
     hostWidth: hostWidth,
+    staffMono: staffMono,
     staffMetrics: staffMetrics,
     currentStaffGeom: function () { return staffGeom; },
     get measuresPerLine() { return barsPerLine(); },
