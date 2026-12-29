@@ -2125,6 +2125,10 @@ html.preview-open, body.preview-open { overflow: hidden; }
     idx.unshift({ id: state.songId, title: data.title, updatedAt: data.updatedAt });
     saveIndex(idx);
     lsSet(K_CUR, state.songId);
+    /* a sheet opened from a shared #s= link is now saved here: drop the hash so reloads open the saved copy */
+    if (sharedPayloadFromHash()) {
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (eHash) {}
+    }
     renderSavedList();
     if (showToast) toast('저장했어요');
     return true;
@@ -2145,6 +2149,70 @@ html.preview-open, body.preview-open { overflow: hidden; }
     state.rangeBad = res.rangeBad || [];
     refreshScore();
     updateUI();
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  shared song in the URL hash:  #s=<base64url(UTF-8 JSON)>
+   *  Carries the mini-app's current song to this web page without storing
+   *  it anywhere. The saved song list of this browser is never touched:
+   *  the shared song is loaded as an unsaved sheet (songId = null).
+   * ------------------------------------------------------------------ */
+  var SHARED_MAX_PAYLOAD = 60000;   /* chars of base64url accepted in the hash */
+  var SHARED_MAX_TEXT = 20000;      /* chars of 계이름 text accepted */
+  var SHARED_TIME_SIGS = { '4/4': 1, '3/4': 1, '2/4': 1, '6/8': 1 };
+
+  function b64UrlToUtf8(b64) {
+    var s = String(b64 || '').replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    var bin = atob(s);
+    if (typeof TextDecoder === 'function') {
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder('utf-8').decode(bytes);
+    }
+    /* older Safari (no TextDecoder): decode UTF-8 bytes through percent-encoding */
+    var pct = '';
+    for (var j = 0; j < bin.length; j++) pct += '%' + ('00' + bin.charCodeAt(j).toString(16)).slice(-2);
+    return decodeURIComponent(pct);
+  }
+
+  function sharedPayloadFromHash() {
+    var h = String(location.hash || '');
+    if (h.charAt(0) === '#') h = h.slice(1);
+    var m = /(?:^|&)s=([A-Za-z0-9_=-]+)/.exec(h);
+    return m ? m[1] : '';
+  }
+
+  function applySharedFromHash(announce) {
+    var payload = sharedPayloadFromHash();
+    if (!payload) return false;
+    if (payload.length > SHARED_MAX_PAYLOAD) { toast('공유 링크가 너무 길어 열지 못했어요'); return false; }
+    var d = null;
+    try { d = JSON.parse(b64UrlToUtf8(payload)); } catch (e) { d = null; }
+    if (!d || typeof d !== 'object' || Array.isArray(d)) { toast('공유 링크를 읽지 못했어요'); return false; }
+
+    var text = typeof d.text === 'string' ? d.text.slice(0, SHARED_MAX_TEXT) : '';
+    var title = typeof d.title === 'string' ? d.title.slice(0, 40) : '';
+    var timeSig = SHARED_TIME_SIGS[d.timeSig] ? d.timeSig : '4/4';
+    var bpm = clamp(parseInt(d.bpm, 10) || 100, 60, 140);
+    /* look settings carried with the song (same names the mini-app saves) */
+    state.view = d.view === 'staff' ? 'staff' : 'color';
+    state.labels = d.labels !== false;
+    state.barsPerLine = d.barsPerLine === 2 ? 2 : 4;
+    var acc = d.accStyle === 'key' ? 'black' : d.accStyle; /* 'key' = the 검은 건반 style (called 'black' in this page) */
+    state.accStyle = (acc === 'black' || acc === 'split' || acc === 'star') ? acc : 'star';
+
+    clearTimeout(textTimer);
+    textTimer = null;
+    hideConfirm();
+    state.songId = null;            /* not in the saved list — nothing is overwritten */
+    state.activeExample = -1;
+    applySong({ title: title, timeSig: timeSig, bpm: bpm, text: text }, null);
+    state.edited = false;
+    renderPiano();
+    renderSavedList();
+    if (announce !== false) toast('「' + (title || '제목 없는 악보') + '」 악보를 불러왔어요');
+    return true;
   }
 
   function loadSavedSong(id) {
@@ -3335,6 +3403,10 @@ html.preview-open, body.preview-open { overflow: hidden; }
     }
   } catch (ePrint) {}
 
+  window.addEventListener('hashchange', function () {
+    if (sharedPayloadFromHash()) applySharedFromHash(true);
+  });
+
   var lastW = 0;
   window.addEventListener('resize', function () {
     if (state.printing) return;
@@ -3405,6 +3477,8 @@ html.preview-open, body.preview-open { overflow: hidden; }
     }
     renderSavedList();
     lastW = hostWidth();
+    /* a shared song in the URL hash (#s=...) opens right away, without touching saved songs */
+    applySharedFromHash(true);
   }
 
   /* debug hook for verification */
